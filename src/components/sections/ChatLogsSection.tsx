@@ -1,3 +1,4 @@
+import { ChatReader } from '../reader/ResourceReader';
 import { ManagementSearch, ManagementHeader, ManagementToolbarFrame, ManagementBatchBar, ManagementGrid, ManagementBatchOverlay } from '../ui/ManagementChrome';
 import { DetailTabBar, DetailTabButton, DetailPanel, DetailHeader, DetailBody, DetailFooter } from '../ui/DetailChrome';
 import { ActionButton } from '../ui/ActionButton';
@@ -758,65 +759,7 @@ export const ChatLogsSection = React.memo<ChatLogsSectionProps>(({
             <DetailBody className="p-4 flex-1 overflow-y-auto">
               {readerTab === 'viewer' && (
                 <div className="space-y-4 max-w-3xl mx-auto">
-                  {(activeLog.messages || []).map((msg, idx) => {
-                    const isUser = !!msg.is_user;
-                    const isSystem = !!msg.is_system;
-                    const content = msg.mes || msg.content || '';
-                    const tokens = estimateTokens(content);
-
-                    if (isSystem) {
-                      return (
-                        <div key={idx} className="flex justify-center my-3">
-                          <div className="px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/60 text-[10px] text-zinc-500 max-w-lg text-center font-mono">
-                            {content}
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <div
-                        key={idx}
-                        className={`flex gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
-                      >
-                        {/* Avatar Icon */}
-                        <div
-                          className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${
-                            isUser
-                              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                              : 'bg-zinc-200 text-zinc-800 dark:bg-zinc-700 dark:text-zinc-200'
-                          }`}
-                        >
-                          {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
-                        </div>
-
-                        {/* Bubble Message */}
-                        <div className={`flex flex-col max-w-[80%] ${isUser ? 'items-end' : 'items-start'}`}>
-                          <div className="flex items-center gap-2 mb-1 text-[10px] text-zinc-400">
-                            <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-                              {msg.name || (isUser ? 'User' : 'Assistant')}
-                            </span>
-                            {msg.send_date && (
-                              <span className="flex items-center gap-0.5">
-                                <Clock className="w-3 h-3" /> {msg.send_date}
-                              </span>
-                            )}
-                            <span className="font-mono">~{tokens} tok</span>
-                          </div>
-
-                          <div
-                            className={`p-3.5 rounded-2xl text-[10px] leading-relaxed whitespace-pre-wrap ${
-                              isUser
-                                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 rounded-tr-none shadow-sm'
-                                : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-tl-none border border-zinc-200 dark:border-zinc-700/60 shadow-sm'
-                            }`}
-                          >
-                            {content}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
+                  <ChatReader key={activeLog.id} log={activeLog} appData={appData} />
                 </div>
               )}
 
@@ -843,6 +786,27 @@ export const ChatLogsSection = React.memo<ChatLogsSectionProps>(({
 
               {readerTab === 'info' && (
                 <div className="space-y-4 text-[10px]">
+                  <div className="space-y-2">
+                    <label className="block">关联角色卡
+                      <select aria-label="聊天关联角色卡" value={activeLog.sourceCardId || ''} onChange={event => {
+                        const card = appData.cards.find(card => card.id === event.target.value);
+                        setActiveLog({ ...activeLog, sourceCardId: card?.id, sourceCardName: card?.name });
+                      }} className="block w-full bg-transparent border rounded p-2 mt-1">
+                        <option value="">不关联</option>
+                        {activeLog.sourceCardId && !appData.cards.some(card => card.id === activeLog.sourceCardId) && <option value={activeLog.sourceCardId}>原关联角色已删除</option>}
+                        {appData.cards.map(card => <option key={card.id} value={card.id}>{card.name} · {card.author || '未知作者'}</option>)}
+                      </select>
+                    </label>
+                    <label className="block">阅读时使用的人设
+                      <select aria-label="聊天阅读人设" value={activeLog.useOriginalPersona ? '__original' : activeLog.userPersonaId || ''} onChange={event => setActiveLog({ ...activeLog, useOriginalPersona: event.target.value === '__original', userPersonaId: event.target.value && event.target.value !== '__original' ? event.target.value : undefined })} className="block w-full bg-transparent border rounded p-2 mt-1">
+                        <option value="">跟随角色默认人设</option><option value="__original">保留聊天原始名字</option>
+                        {activeLog.userPersonaId && !appData.userPersonas?.some(persona => persona.id === activeLog.userPersonaId) && <option value={activeLog.userPersonaId}>原绑定人设已删除</option>}
+                        {(appData.userPersonas || []).map(persona => <option key={persona.id} value={persona.id}>{persona.name}</option>)}
+                      </select>
+                    </label>
+                    <p className="text-zinc-500">保存全部修改后生效；关联和人设不会改写原始消息。</p>
+                  </div>
+
                   <div>
                     <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                       聊天标题

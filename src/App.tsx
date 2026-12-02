@@ -469,7 +469,7 @@ export default function App() {
   // Modals State
   const [detailCardId, setDetailCardId] = useState<string | null>(null);
   const [jumpTargetId, setJumpTargetId] = useState<string | null>(null);
-  const [detailTab, setDetailTab] = useState<'overview' | 'versions' | 'links' | 'personality' | 'greetings' | 'worldbook' | 'regex' | 'qr' | 'raw' | 'extras'>('overview');
+  const [detailTab, setDetailTab] = useState<'overview' | 'resources' | 'versions' | 'links' | 'personality' | 'greetings' | 'worldbook' | 'regex' | 'qr' | 'raw' | 'extras'>('overview');
   const [previewVersionId, setPreviewVersionId] = useState<string | null>(null);
 
   const originalDetailCardRef = useRef<CardEntry | null>(null);

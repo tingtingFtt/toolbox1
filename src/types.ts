@@ -29,6 +29,8 @@ export interface CardAssociation {
 }
 
 export interface CardEntry {
+  defaultUserPersonaId?: string;
+  resourceNotes?: { id: string; text: string; createdAt: number; updatedAt: number }[];
   historyBindings?: Partial<Record<'boundWorldBooks' | 'boundRegexes' | 'boundScripts', string[]>>;
   payloadKey?: string;
   coverFileKey?: string;
@@ -518,6 +520,8 @@ export interface STRegexEntry {
 }
 
 export interface ChatLogEntry {
+  userPersonaId?: string;
+  useOriginalPersona?: boolean;
   id: string;
   title: string;
   fileName?: string;
