@@ -1,3 +1,4 @@
+import { CardVersionCompare } from '../reader/CardVersionCompare';
 import { CardResourceCenter } from '../reader/CardResourceCenter';
 import { GreetingReader } from '../reader/ResourceReader';
 import { CardCoverHistory } from '../reader/CardCoverHistory';
@@ -244,6 +245,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
               {/* TAB: 版本历史 (Versions) */}
               {detailTab === 'versions' && (
                 <div className="space-y-6">
+                  <CardVersionCompare card={displayDetailCard} appData={appData} updateAppData={updateAppData} readOnly={!!previewVersionId} />
                   <CardCoverHistory card={displayDetailCard} readOnly={!!previewVersionId} onRestore={(cover) => {
                     updateAppData(prev => ({ ...prev, cards: prev.cards.map(c => c.id === displayDetailCard.id ? reviseLoadedCardCover(c, displayDetailCard, { coverImage: cover, coverFileKey: undefined, thumbnailKey: undefined }, '从历史恢复卡面') : c) }));
                     showToast('卡面已恢复，当前正文与绑定保留', 'success');

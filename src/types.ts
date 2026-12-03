@@ -48,6 +48,8 @@ export interface RoleNote {
 export interface MiuImportSource { sourceId: string; sourcePath: string; signature: string }
 
 export interface CardEntry {
+  aiSummary?: string;
+  aiRecommendations?: string;
   miuImport?: MiuImportSource;
   miuSources?: MiuImportSource[];
   defaultUserPersonaId?: string;

@@ -1,4 +1,4 @@
-export type StorageProviderType = 'webdav' | 's3' | 'baidu';
+export type StorageProviderType = 'webdav' | 's3' | 'baidu' | 'google_drive';
 
 export interface WebDAVConfig {
   url: string;
@@ -38,7 +38,10 @@ export interface BaiduConfig {
 
 export type EncryptionMode = 'device_auto' | 'custom_password';
 
+export interface GoogleDriveConfig { clientId: string; rootPath: string }
+
 export interface CloudStorageConfig {
+  googleDrive?: GoogleDriveConfig;
   provider: StorageProviderType;
   webdav: WebDAVConfig;
   s3: S3Config;
