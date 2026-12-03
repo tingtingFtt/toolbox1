@@ -1,3 +1,7 @@
+import { CardResourceCenter } from '../reader/CardResourceCenter';
+import { GreetingReader } from '../reader/ResourceReader';
+import { CardCoverHistory } from '../reader/CardCoverHistory';
+import { reviseLoadedCardCover } from '../../utils/roleWorkspace';
 import { useCardCover } from '../../hooks/useCardPayload';
 import { DetailPanel, DetailBody, DetailFooter, DetailHeader, DetailTabs } from '../ui/DetailChrome';
 import { ActionButton } from '../ui/ActionButton';
@@ -224,6 +228,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
     designPrefix="card-detail" label="角色卡详情页签" activeTab={detailTab} onChange={setDetailTab}
     tabs={[
       { id: 'overview', name: '概览' },
+      { id: 'resources', name: '聊天 / 人设 / 备忘录' },
       { id: 'versions', name: `版本历史${(displayDetailCard.versions?.length || 0) > 0 ? ` (${(displayDetailCard.versions?.length || 0) + 1})` : ''}` },
       { id: 'links', name: '外部关联' }, { id: 'greetings', name: '开场白' },
       { id: 'worldbook', name: '世界书' }, { id: 'regex', name: '正则' },
@@ -234,9 +239,15 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
             {/* Modal Body: Scrollable Vertical Area within Fixed Height */}
             <DetailBody key={`${displayDetailCard.id}:${detailTab}`} className="flex-1 overflow-y-auto p-6 space-y-6">
 
+              {detailTab === 'resources' && <CardResourceCenter key={displayDetailCard.id} card={displayDetailCard} appData={appData} updateAppData={updateAppData} requestDelete={requestDelete} readOnly={!!previewVersionId} />}
+
               {/* TAB: 版本历史 (Versions) */}
               {detailTab === 'versions' && (
                 <div className="space-y-6">
+                  <CardCoverHistory card={displayDetailCard} readOnly={!!previewVersionId} onRestore={(cover) => {
+                    updateAppData(prev => ({ ...prev, cards: prev.cards.map(c => c.id === displayDetailCard.id ? reviseLoadedCardCover(c, displayDetailCard, { coverImage: cover, coverFileKey: undefined, thumbnailKey: undefined }, '从历史恢复卡面') : c) }));
+                    showToast('卡面已恢复，当前正文与绑定保留', 'success');
+                  }} />
                   <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
                     <div>
                       <h3 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
@@ -1052,12 +1063,11 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                       className="hidden"
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
-                        if (file) {
+                        if (file && !previewVersionId) {
                           const original = await fileToDataURL(file);
-                          const updatedCards = appData.cards.map((c) =>
-                            c.id === displayDetailCard.id ? { ...c, ...displayDetailCard, coverImage: original, coverFileKey: undefined, payloadStub: false, thumbnailKey: undefined } : c
-                          );
-                          updateAppData({ ...appData, cards: updatedCards });
+                          updateAppData(prev => ({ ...prev, cards: prev.cards.map(c =>
+                            c.id === displayDetailCard.id ? reviseLoadedCardCover(c, displayDetailCard, { coverImage: original, coverFileKey: undefined, thumbnailKey: undefined }, '替换封面') : c
+                          ) }));
                           showToast('封面更新成功', 'success');
                         }
                         e.target.value = '';
@@ -1212,6 +1222,11 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
               {/* TAB 2: 开场白 (Greetings - Editable) */}
               {detailTab === 'greetings' && (
                 <div className="space-y-6">
+                  <GreetingReader key={displayDetailCard.id} card={displayDetailCard} appData={appData} greetings={[getCardGreeting(displayDetailCard), ...getCardAlternateGreetings(displayDetailCard)].map(text => {
+                    const persona = appData.userPersonas?.find(item => item.id === displayDetailCard.defaultUserPersonaId);
+                    return customGreetingUsername ? applyCustomGreetingUsername(text) : persona ? text.replace(/\{\{user\}\}/gi, () => persona.name) : text;
+                  })} />
+
                   {/* 自定义用户名：只替换界面中的 {{user}}，导出仍保留 {{user}} */}
                   <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-800/40">
                     <div className="flex items-center justify-between gap-3">
