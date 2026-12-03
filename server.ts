@@ -1,3 +1,4 @@
+import { createGoogleAuthHandler } from './google-backend/handler.mjs';
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
@@ -8,6 +9,7 @@ async function startServer() {
   const PORT = Number(process.env.PORT) || 3000;
 
   // Reuse the same implementation as the independently deployable Baidu service.
+  app.use(createGoogleAuthHandler({ passthrough: true }));
   app.use(createBaiduHandler({ passthrough: true }));
   app.use(cors());
   app.use(express.json({ limit: '100mb' }));

@@ -38,7 +38,7 @@ export interface BaiduConfig {
 
 export type EncryptionMode = 'device_auto' | 'custom_password';
 
-export interface GoogleDriveConfig { clientId: string; rootPath: string }
+export interface GoogleDriveConfig { authBaseUrl?: string; clientId: string; rootPath: string }
 
 export interface CloudStorageConfig {
   googleDrive?: GoogleDriveConfig;

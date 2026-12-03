@@ -13,7 +13,10 @@
     "test:card-surfaces": "node scripts/test-card-surfaces.mjs",
     "test:role-workspace": "node scripts/test-role-workspace.mjs",
     "test:miu-batch": "node scripts/test-miu-batch.mjs",
-    "test:third-batch": "node scripts/test-third-batch.mjs"
+    "test:third-batch": "node scripts/test-third-batch.mjs",
+    "test:google-auth": "node --test google-backend/handler.test.mjs && node --import tsx --test scripts/test-google-redirect-unit.mjs",
+    "test:google-redirect": "node scripts/test-google-redirect.mjs",
+    "start:google-auth": "node google-backend/server.mjs"
   },
   "dependencies": {
     "@types/cors": "^2.8.19",

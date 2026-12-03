@@ -145,7 +145,7 @@ try {
  // Retry the failed row rather than the cancelled row.
  await page.evaluate(() => [...document.querySelectorAll('[aria-label="AI 任务中心"] article')][3].querySelector('button').click());
  await page.waitForFunction(() => window.__jobs()[3]?.status === 'done');
- await clickText('连接 Google Drive'); await page.waitForFunction(() => document.querySelector('[aria-label="Google Drive 连接"]').textContent.includes('连接成功'));
+ await page.click('[aria-label="Google Drive 连接"] summary'); await page.waitForFunction(() => [...document.querySelectorAll('button')].some(button => button.textContent.trim() === '弹窗登录（备用）' && !button.disabled)); await clickText('弹窗登录（备用）'); await page.waitForFunction(() => document.querySelector('[aria-label="Google Drive 连接"]').textContent.includes('已连接（本次页面会话）'));
  const cloud = await page.evaluate(() => window.__roundTrip());
  assert.equal(cloud.bytes, 'original-doc-bytes'); assert.equal(cloud.reloaded.resourceNotes[0].attachments[0].name, '原始文件.doc');
  assert.equal(cloud.reloaded.versions.length, 2); assert.deepEqual(cloud.reloaded.boundWorldBooks, ['wb']);
