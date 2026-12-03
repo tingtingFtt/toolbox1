@@ -45,3 +45,39 @@ test('worldbook clearing removes legacy aliases without losing later tag changes
   assert.equal(readRevisionField(next, 'character_book'), null); assert.deepEqual(next.rawData.data.tags, ['new']);
   assert.deepEqual(next.rawData.data.extensions.unrelated, {keep:true});
 });
+
+test('worldbook restore never changes embedded regex unless its separate checkbox is chosen', () => {
+  const current = card(), old = card();
+  current.rawData.data.character_book = { name: 'current', entries: [{content:'now'}], extensions: { regex_scripts: [{findRegex:'current-regex'}], vendor: 1 } };
+  old.rawData.data.character_book = { name: 'old', entries: [{content:'then'}], extensions: { regex_scripts: [{findRegex:'old-regex'}], vendor: 2 } };
+  const originalRegex = readRevisionField(current, 'worldbook_regex');
+  const textOnly = applyCardPatch(current, revisionPatch(old, ['character_book']), 'book');
+  assert.equal(readRevisionField(textOnly, 'character_book').name, 'old');
+  assert.deepEqual(readRevisionField(textOnly, 'worldbook_regex'), originalRegex);
+  assert.equal(current.rawData.data.character_book.name, 'current');
+  const rulesOnly = applyCardPatch(current, revisionPatch(old, ['worldbook_regex']), 'rules');
+  assert.equal(readRevisionField(rulesOnly, 'character_book').name, 'current');
+  assert.equal(rulesOnly.rawData.data.character_book.extensions.regex_scripts[0].findRegex, 'old-regex');
+  const removed = applyCardPatch(current, {character_book: null}, 'remove book');
+  assert.equal(readRevisionField(removed, 'character_book'), null); assert.deepEqual(readRevisionField(removed, 'worldbook_regex'), originalRegex);
+  const together = applyCardPatch(current, revisionPatch(old, ['character_book','worldbook_regex']), 'both');
+  assert.equal(together.rawData.data.character_book.extensions.regex_scripts[0].findRegex, 'old-regex');
+});
+test('script wrapper variables restore independently across object and tuple-list formats', () => {
+  for (const pairs of [false, true]) {
+    const current = card(), old = card();
+    const helper = (code: string, value: number) => pairs ? [['scripts',[{type:'script',name:'S',content:code}]],['variables',{value}]] : {scripts:[{type:'script',name:'S',content:code}],variables:{value}};
+    current.rawData.data.extensions.tavern_helper = helper('current-code',1);
+    old.rawData.data.extensions.tavern_helper = helper('old-code',2);
+    const vars = readRevisionField(current,'script_variables'), scripts = readRevisionField(current,'scripts');
+    const scriptsOnly = applyCardPatch(current,revisionPatch(old,['scripts']),'scripts');
+    assert.deepEqual(readRevisionField(scriptsOnly,'script_variables'),vars);
+    assert.deepEqual(readRevisionField(scriptsOnly,'scripts'),readRevisionField(old,'scripts'));
+    const varsOnly = applyCardPatch(current,revisionPatch(old,['script_variables']),'vars');
+    assert.deepEqual(readRevisionField(varsOnly,'scripts'),scripts);
+    assert.deepEqual(readRevisionField(varsOnly,'script_variables'),readRevisionField(old,'script_variables'));
+    const cleared = applyCardPatch(current, {scripts:{}},'clear scripts');
+    assert.deepEqual(readRevisionField(cleared,'script_variables'),vars);
+    assert.deepEqual(current.rawData.data.extensions.tavern_helper,helper('current-code',1));
+  }
+});

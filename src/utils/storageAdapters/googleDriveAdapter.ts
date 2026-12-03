@@ -1,3 +1,4 @@
+import { DriveRequestError, pruneDriveUploadCache, sha256Bytes, uploadResumable, UploadResumeOptions } from '../googleDriveResumable';
 import { GoogleDriveConfig } from '../../types/cloudSync';
 import { disconnectGoogleDrive, googleDriveToken } from '../googleDriveAuth';
 import { IStorageAdapter, RemoteFileInfo } from './baseAdapter';
@@ -15,15 +16,19 @@ export class GoogleDriveAdapter implements IStorageAdapter {
     const bytes = new TextEncoder().encode(this.config.rootPath.trim() || 'toolbox1');
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
   }
-  private async request(url: string, init: RequestInit = {}) {
-    const headers = new Headers(init.headers); headers.set('Authorization', `Bearer ${googleDriveToken(this.config.clientId)}`);
+  private async request(url: string, init: RequestInit = {}, accepted: number[] = [], expectedToken?: string) {
+    let token: string;
+    try { token = googleDriveToken(this.config.clientId); } catch { throw new DriveRequestError('Google Drive 授权已过期，请重新连接后继续同步', 401); }
+    if (expectedToken && token !== expectedToken) throw new DriveRequestError('Google Drive 账号或授权已切换，请重新同步', 401);
+    const headers = new Headers(init.headers); headers.set('Authorization', `Bearer ${token}`);
     const res = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(120000) });
-    if (res.status === 401) { disconnectGoogleDrive(this.config.clientId); throw new Error('Google Drive 授权已过期，请重新连接'); }
+    if (res.status === 401) { disconnectGoogleDrive(this.config.clientId); throw new DriveRequestError('Google Drive 授权已过期，请重新连接后继续同步', 401); }
+    if (accepted.includes(res.status)) return res;
     if (!res.ok) {
-      if (res.status === 404) throw new Error('Google Drive 备份文件不存在（404）');
-      if (res.status === 403) throw new Error('Google Drive 拒绝访问，请检查 Drive API、授权范围或存储配额');
-      if (res.status === 429) throw new Error('Google Drive 请求过于频繁，请稍后重试');
-      throw new Error(`Google Drive 请求失败：HTTP ${res.status}`);
+      if (res.status === 404) throw new DriveRequestError('Google Drive 备份文件不存在（404）', 404);
+      if (res.status === 403) throw new DriveRequestError('Google Drive 拒绝访问，请检查 Drive API、授权范围或存储配额', 403);
+      if (res.status === 429) throw new DriveRequestError('Google Drive 请求过于频繁，请稍后重试', 429);
+      throw new DriveRequestError(`Google Drive 请求失败：HTTP ${res.status}`, res.status);
     }
     return res;
   }
@@ -50,20 +55,36 @@ export class GoogleDriveAdapter implements IStorageAdapter {
     return { success: true, latencyMs: Date.now() - started, message: 'Google Drive 应用数据空间连接成功' };
   }
   async ensureDirectory(_dirPath: string) { googleDriveToken(this.config.clientId); }
-  async uploadFile(remotePath: string, content: string | ArrayBuffer | Uint8Array, mimeType = 'application/octet-stream') {
-    const name = drivePath(remotePath), existing = await this.find(name);
-    const metadata = existing ? { name } : { name, parents: ['appDataFolder'], appProperties: { vault: await this.namespace() } };
-    const start = await this.request(`https://www.googleapis.com/upload/drive/v3/files${existing ? `/${encodeURIComponent(existing.id)}` : ''}?uploadType=resumable`, {
-      method: existing ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json', 'X-Upload-Content-Type': mimeType }, body: JSON.stringify(metadata),
-    });
-    const location = start.headers.get('Location');
-    if (!location || new URL(location).origin !== 'https://www.googleapis.com') throw new Error('Google Drive 未返回有效的上传地址');
+  private account?: { token: string; id: string };
+  private async accountId(token: string) {
+    if (this.account?.token === token) return this.account.id;
+    await pruneDriveUploadCache();
+    const data = await (await this.request('https://www.googleapis.com/drive/v3/about?fields=user(permissionId)', {}, [], token)).json();
+    if (!data.user?.permissionId) throw new DriveRequestError('无法确认 Google Drive 账号，已停止续传', 400);
+    this.account = { token, id: data.user.permissionId }; return this.account.id;
+  }
+  async uploadFile(remotePath: string, content: string | ArrayBuffer | Uint8Array, mimeType = 'application/octet-stream', resume?: UploadResumeOptions) {
+    const name = drivePath(remotePath), token = googleDriveToken(this.config.clientId);
+    const account = await this.accountId(token);
+    const key = 'toolbox_drive_upload:v1:' + await sha256Bytes(new TextEncoder().encode(JSON.stringify([this.config.clientId, account, await this.namespace(), name])).buffer);
     const blob = new Blob([typeof content === 'string' ? content : content instanceof Uint8Array ? new Uint8Array(content).buffer : content], { type: mimeType });
-    await this.request(location, { method: 'PUT', headers: { 'Content-Type': mimeType }, body: blob });
+    const upload = () => uploadResumable({ key, blob, mimeType, resume,
+      create: async () => {
+        const existing = await this.find(name);
+        const metadata = existing ? { name } : { name, parents: ['appDataFolder'], appProperties: { vault: await this.namespace() } };
+        const start = await this.request(`https://www.googleapis.com/upload/drive/v3/files${existing ? `/${encodeURIComponent(existing.id)}` : ''}?uploadType=resumable`, {
+          method: existing ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json', 'X-Upload-Content-Type': mimeType, 'X-Upload-Content-Length': String(blob.size) }, body: JSON.stringify(metadata),
+        }, [], token);
+        return start.headers.get('Location') || '';
+      },
+      request: (url, init, accepted) => this.request(url, init, accepted, token),
+    });
+    if (typeof navigator !== 'undefined' && navigator.locks) await navigator.locks.request(key, upload);
+    else await upload();
   }
   async downloadFile(remotePath: string): Promise<ArrayBuffer> {
     const file = await this.find(drivePath(remotePath));
-    if (!file) throw new Error('Google Drive 备份文件不存在（404）');
+    if (!file) throw new DriveRequestError('Google Drive 备份文件不存在（404）', 404);
     return (await this.request(`${API}/${encodeURIComponent(file.id)}?alt=media`)).arrayBuffer();
   }
   async deleteFile(remotePath: string) {

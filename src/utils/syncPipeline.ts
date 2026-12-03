@@ -13,6 +13,8 @@ import { WebDAVAdapter } from './storageAdapters/webdavAdapter';
 import { S3Adapter } from './storageAdapters/s3Adapter';
 import { BaiduAdapter } from './storageAdapters/baiduAdapter';
 import {
+  deriveCloudObjectNameKey,
+  immutableCloudObjectPath,
   encryptPayload,
   decryptPayload,
   generateAuthVerificationTag,
@@ -820,6 +822,8 @@ export async function executeSequentialUpload(
     }
   });
 
+  const authTag = await generateAuthVerificationTag(password);
+  const objectNameKey = await deriveCloudObjectNameKey(password);
   // Execute Direct Encrypted Upload
   for (let i = 0; i < totalTasks; i++) {
     const task = tasks[i];
@@ -849,6 +853,8 @@ export async function executeSequentialUpload(
     const payloadString = typeof portablePayload === 'string' ? portablePayload : JSON.stringify(portablePayload);
     const container: EncryptedContainer = await encryptPayload(payloadString, password, task.meta.mimeType);
 
+    // New content or a different encryption key must never overwrite any older snapshot object.
+    task.meta.remotePath = await immutableCloudObjectPath(task.meta.remotePath, container.sha256, objectNameKey);
     task.meta.size = container.originalSize;
     task.meta.sha256 = container.sha256;
     totalUploadedBytes += container.originalSize;
@@ -902,7 +908,7 @@ export async function executeSequentialUpload(
     });
 
     const fileContent = JSON.stringify(container);
-    await adapter.uploadFile(`raw_encrypted_assets/${task.meta.remotePath}`, fileContent, 'application/json');
+    await adapter.uploadFile(`raw_encrypted_assets/${task.meta.remotePath}`, fileContent, 'application/json', { contentId: `${container.sha256}:${container.mimeType}`, verificationTag: authTag, verifyTag: tag => verifyPassword(password, tag) });
 
     uploadedAssetMetas.push(task.meta);
 
@@ -916,8 +922,7 @@ export async function executeSequentialUpload(
 
   summary.totalSize = totalUploadedBytes;
 
-  // Generate Auth Verification Tag
-  const authTag = await generateAuthVerificationTag(password);
+  // Reuse the verification probe for the final manifest; no plaintext password is stored in resume state.
 
   // Generate Manifest
   const manifest: SnapshotManifest = {
@@ -952,7 +957,7 @@ export async function executeSequentialUpload(
     percent: 92,
   });
 
-  const manifestFileName = `manifest_${snapshotDate.replace(/[: ]/g, '-')}.json`;
+  const manifestFileName = `manifest_${snapshotDate.replace(/[: ]/g, '-')}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.json`;
   const encryptedManifestContainer = await encryptPayload(JSON.stringify(manifest), password, 'application/json');
   await adapter.uploadFile(
     `metadata_manifests/${manifestFileName}`,
@@ -1176,7 +1181,8 @@ export async function executeSequentialRollback(
       try {
         const rawEncryptedBuffer = await adapter.downloadFile(downloadPath);
         const container: EncryptedContainer = JSON.parse(new TextDecoder().decode(rawEncryptedBuffer));
-        const { buffer } = await decryptPayload(container, password);
+        const { buffer, sha256 } = await decryptPayload(container, password);
+        if (asset.sha256 && sha256 !== asset.sha256) throw new Error('快照内容校验失败：云端资源与所选历史快照不匹配');
         const parsedContent = JSON.parse(new TextDecoder().decode(buffer));
 
         // Hydrate into reconstructed app data

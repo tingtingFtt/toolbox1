@@ -15,12 +15,25 @@ import { writeCollection, readCollection } from './src/utils/recordPersistence';
 import { hydrateCard } from './src/utils/largeCardStore';
 import { storeRoleAttachments } from './src/utils/roleAttachments';
 import { get } from 'idb-keyval';
+import { uploadResumable, driveUploadStore, DriveRequestError } from './src/utils/googleDriveResumable';
+import { encryptPayload, decryptPayload, generateAuthVerificationTag, verifyPassword } from './src/utils/cryptoEngine';
 window.google = { accounts: { oauth2: { initTokenClient: config => ({ requestAccessToken: () => config.callback({ access_token: 'test-google-token', expires_in: 3600, scope: GOOGLE_DRIVE_SCOPE }) }) } } };
 localStorage.setItem('tavern_vault_default_api_url', 'https://ai.test/v1');
 localStorage.setItem('tavern_vault_default_api_key', 'ai-secret');
 localStorage.setItem('tavern_vault_default_api_model', 'model');
 const remote = [], originalFetch = window.fetch; let counter = 0;
 window.__aiCalls = 0;
+window.__flushTasks = () => aiTaskQueue.flush();
+window.__resumeUpload = async () => {
+  const password = 'browser-encryption-password', container = await encryptPayload('resume-data'.repeat(700000), password, 'text/plain');
+  const blob = new Blob([JSON.stringify(container)]);
+  try {
+    await uploadResumable({key:'browser-resume-key',blob,mimeType:'application/json',resume:{contentId:container.sha256,verificationTag:await generateAuthVerificationTag(password),verifyTag:tag=>verifyPassword(password,tag)},create:async()=>'https://www.googleapis.com/resume-session',request:async(_url,init,accepted)=>{const response=await originalFetch('/resume-session',init);if(!response.ok&&!accepted.includes(response.status))throw new DriveRequestError('upload HTTP '+response.status,response.status);return response;},wait:async()=>{}});
+    return {complete:true,pending:!!await driveUploadStore.load('browser-resume-key')};
+  } catch(error) { return {complete:false,pending:!!await driveUploadStore.load('browser-resume-key'),error:error.message}; }
+};
+window.__decodeResume = async container => new TextDecoder().decode((await decryptPayload(container,'browser-encryption-password')).buffer).length;
+
 window.fetch = async (input, init = {}) => {
   const url = new URL(String(input), location.href);
   if (url.hostname === 'ai.test') {
@@ -31,6 +44,7 @@ window.fetch = async (input, init = {}) => {
     return Response.json({ choices: [{ message: { content: JSON.stringify(task.includes('当前任务：生成摘要') ? { summary: '测试摘要' } : task.includes('当前任务：提取标签') ? { tags: ['测试标签'] } : { description: 'AI 修改的描述', personality: '', scenario: '', first_mes: 'AI 修改的开场白', alternate_greetings: [], character_book: null, tags: ['AI 标签'] }) } }] });
   }
   if (url.hostname === 'www.googleapis.com') {
+    if (url.pathname === '/drive/v3/about') return Response.json({ user: { permissionId: 'account-1' } });
     if (new Headers(init.headers).get('Authorization') !== 'Bearer test-google-token') throw new Error('missing bearer');
     if (url.searchParams.get('uploadType') === 'resumable') {
       const metadata = JSON.parse(init.body); let file;
@@ -64,6 +78,14 @@ function App() {
    const snapshots = await fetchRemoteSnapshotsList(config);
    if (!snapshots.length || !snapshots[0].manifest) throw new Error('snapshot missing');
    const restored = await executeSequentialRollback(config, snapshots[0].path);
+   const changed = {...full,updatedAt:Date.now(),rawData:{data:{description:'second-snapshot-description',first_mes:'new greeting'}}};
+   const secondUpload = await executeSequentialUpload(config,{...data,cards:[changed]});
+   const secondSnapshots = await fetchRemoteSnapshotsList(config);
+   if (secondSnapshots.length !== 2 || secondUpload.skippedFiles < 1) throw new Error('snapshot identity or incremental reuse failed');
+   const originalAfterUpdate = await executeSequentialRollback(config,snapshots[0].path);
+   if (originalAfterUpdate.cards[0].rawData.data.description !== '原始描述') throw new Error('old snapshot overwritten by new upload');
+   const newest = await executeSequentialRollback(config,secondSnapshots[0].path);
+   if (newest.cards[0].rawData.data.description !== 'second-snapshot-description') throw new Error('new snapshot missing');
    await writeCollection('third-restored', 'cards', restored.cards);
    const restoredCards = await readCollection('cards', await get('third-restored'));
    const reloaded = await hydrateCard(restoredCards[0]);
@@ -75,12 +97,27 @@ function App() {
 }
 createRoot(document.getElementById('root')).render(<App/>);
 ` }, bundle: true, write: false, format: 'iife', minify: true, define: { 'process.env.NODE_ENV': '"production"' } });
-const server = http.createServer((req, res) => { res.setHeader('Content-Type', req.url === '/app.js' ? 'application/javascript' : 'text/html'); res.end(req.url === '/app.js' ? bundle.outputFiles[0].text : '<!doctype html><div id="root"></div><script src="/app.js"></script>'); });
+let resumeBytes = Buffer.alloc(0), resumeOffline = false, interruptUpload = true;
+const resumeRanges = [];
+const server = http.createServer(async (req, res) => {
+ if (req.url === '/resume-session') {
+   const chunks=[]; for await (const chunk of req) chunks.push(chunk); const body=Buffer.concat(chunks);
+   if(resumeOffline){res.writeHead(503);res.end();return;}
+   const range=req.headers['content-range'];
+   if(range.startsWith('bytes */')){res.writeHead(308,resumeBytes.length?{Range:'bytes=0-'+(resumeBytes.length-1)}:{});res.end();return;}
+   const match=/bytes (\d+)-(\d+)\/(\d+)/.exec(range),offset=Number(match[1]),total=Number(match[3]);
+   if(offset!==resumeBytes.length){res.writeHead(409);res.end();return;}
+   resumeRanges.push(range);resumeBytes=Buffer.concat([resumeBytes,body]);
+   if(interruptUpload){interruptUpload=false;resumeOffline=true;res.writeHead(503);res.end();return;}
+   res.writeHead(resumeBytes.length===total?200:308,{Range:'bytes=0-'+(resumeBytes.length-1)});res.end();return;
+ }
+ res.setHeader('Content-Type', req.url === '/app.js' ? 'application/javascript' : 'text/html'); res.end(req.url === '/app.js' ? bundle.outputFiles[0].text : '<!doctype html><div id="root"></div><script src="/app.js"></script>');
+});
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 let browser;
 try {
  browser = await puppeteer.launch({ executablePath: process.env.CHROME_BIN || await puppeteer.executablePath(), headless: true, args: ['--no-sandbox'] });
- const page = await browser.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
+ let page = await browser.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
  await page.goto(`http://127.0.0.1:${server.address().port}`, {waitUntil:'networkidle0'});
  const clickText = async text => { const handle = await page.evaluateHandle(text => [...document.querySelectorAll('button')].find(button => button.textContent.trim() === text), text); assert.ok(handle.asElement(), text); await handle.asElement().click(); await handle.dispose(); };
  await clickText('加入队列（1）'); await page.waitForFunction(() => window.__jobs()[0]?.status === 'done');
@@ -116,6 +153,33 @@ try {
  assert.ok(cloud.remote.some(file => file.name.startsWith('metadata_manifests/')));
  for (const file of cloud.remote) assert.ok(!file.text.includes('原始描述') && !file.text.includes('original-doc-bytes'), 'cloud stores ciphertext');
  assert.ok(!cloud.storage.includes('test-google-token'), 'Google token never persisted');
+ // A real page reload reads the same IndexedDB task workspace, without issuing another AI call.
+ await page.evaluate(() => window.__flushTasks());
+ await page.reload({waitUntil:'networkidle0'});
+ await page.waitForFunction(() => window.__jobs().length === 4);
+ assert.equal(await page.evaluate(()=>window.__jobs()[1].patch.summary),'测试摘要');
+ assert.equal(await page.evaluate(()=>window.__aiCalls),0);
+ await page.evaluate(()=>{window.__aiWait=true;});await clickText('加入队列（1）');
+ await page.waitForFunction(()=>window.__jobs()[4]?.status==='running');await page.evaluate(()=>window.__flushTasks());
+ await page.reload({waitUntil:'networkidle0'});
+ await page.waitForFunction(()=>window.__jobs()[4]?.status==='interrupted');
+ assert.equal(await page.evaluate(()=>window.__aiCalls),0);
+ await clickText('继续任务');await page.waitForFunction(()=>window.__jobs()[4]?.status==='done');
+ assert.equal(await page.evaluate(()=>window.__aiCalls),1);
+ // A second tab cannot overwrite a running workspace; after closing the owner, a fresh tab restores it.
+ const second = await browser.newPage();await second.goto(page.url(),{waitUntil:'networkidle0'});
+ await second.waitForFunction(()=>document.body.textContent.includes('另一个页面打开'));
+ assert.equal(await second.evaluate(()=>window.__aiCalls),0);await second.close();
+ const reopenUrl=page.url();await page.evaluate(()=>window.__flushTasks());await page.close();
+ page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(reopenUrl,{waitUntil:'networkidle0'});
+ await page.waitForFunction(()=>window.__jobs().length===5);assert.equal(await page.evaluate(()=>window.__aiCalls),0);
+ // Store exact ciphertext in real IndexedDB, restart the page, and continue at the server's acknowledged byte.
+ const interrupted = await page.evaluate(()=>window.__resumeUpload());assert.equal(interrupted.complete,false);assert.equal(interrupted.pending,true);
+ const confirmedBeforeReload=resumeBytes.length;assert.ok(confirmedBeforeReload>0);
+ resumeOffline=false;await page.reload({waitUntil:'networkidle0'});
+ const resumed=await page.evaluate(()=>window.__resumeUpload());assert.equal(resumed.complete,true);assert.equal(resumed.pending,false);
+ assert.ok(resumeRanges[1].startsWith('bytes '+confirmedBeforeReload+'-'));
+ assert.equal(await page.evaluate(container=>window.__decodeResume(container),JSON.parse(resumeBytes.toString())),7700000);
  assert.deepEqual(errors, []);
- console.log('Third batch browser checks passed: AI preview/selective save, revision restore, stale-result rejection, cancel/retry, Google login and encrypted snapshot with original attachment bytes.');
+ console.log('Third batch browser checks passed: AI preview/selective save, revision restore, stale-result rejection, cancel/retry, Google login, encrypted snapshots, persisted task reload/explicit resume, and IndexedDB-backed ciphertext continuation across a real reload.');
 } finally { if (browser) await browser.close(); await new Promise(resolve => server.close(resolve)); }

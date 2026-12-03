@@ -9,6 +9,7 @@ test('Google Drive adapter paginates, creates/updates, downloads, deletes and is
   globalThis.fetch = async (input, init = {}) => {
     assert.equal(new Headers(init.headers).get('Authorization'), 'Bearer test-token');
     const url = new URL(String(input));
+    if (url.pathname === '/drive/v3/about') return Response.json({ user: { permissionId: 'account-1' } });
     if (url.searchParams.get('uploadType') === 'resumable') {
       uploads++; const meta = JSON.parse(String(init.body)); let entry = files.find(file => url.pathname.endsWith('/' + file.id));
       if (init.method === 'POST') { entry = { id: 'f' + ++counter, name: meta.name, namespace: meta.appProperties.vault }; files.push(entry); }
