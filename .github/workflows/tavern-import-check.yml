@@ -2,9 +2,9 @@ name: Tavern import checks
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
+    paths: ['src/**', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'scripts/test-miu-batch.mjs', 'scripts/miu-backup-fixture.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
   pull_request:
-    paths: ['src/**', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
+    paths: ['src/**', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'scripts/test-miu-batch.mjs', 'scripts/miu-backup-fixture.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
 permissions:
   contents: read
 jobs:
@@ -22,5 +22,7 @@ jobs:
       - run: npm run test:card-surfaces
       - run: node --import tsx --test src/utils/roleWorkspace.test.ts
       - run: npm run test:role-workspace
+      - run: node --import tsx --test src/utils/chatAssociations.test.ts src/utils/miuBackup.test.ts
+      - run: npm run test:miu-batch
       - run: npm run test:imports
       - run: npm run build

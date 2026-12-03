@@ -1,3 +1,4 @@
+import { ChatAssociationWorkbench } from '../reader/ChatAssociationWorkbench';
 import { ChatReader } from '../reader/ResourceReader';
 import { ManagementSearch, ManagementHeader, ManagementToolbarFrame, ManagementBatchBar, ManagementGrid, ManagementBatchOverlay } from '../ui/ManagementChrome';
 import { DetailTabBar, DetailTabButton, DetailPanel, DetailHeader, DetailBody, DetailFooter } from '../ui/DetailChrome';
@@ -54,6 +55,7 @@ export const ChatLogsSection = React.memo<ChatLogsSectionProps>(({
     sessionStore.chatLogs.sortOrder = sortOrder;
   }, [sortOrder]);
 
+  const [showAssociationWorkbench, setShowAssociationWorkbench] = useState(false);
   const [batchMode, setBatchMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [showBatchTagModal, setShowBatchTagModal] = React.useState(false);
@@ -445,6 +447,7 @@ export const ChatLogsSection = React.memo<ChatLogsSectionProps>(({
               管理与备份酒馆聊天对话记录 (JSON/JSONL)，支持对话气泡沉浸式回看、Token 统计与角色卡关联
             </>}
         actions={<>
+          <ActionButton action="custom" onClick={() => setShowAssociationWorkbench(true)}>批量关联角色</ActionButton>
           <ActionButton type="button" onClick={() => fileInputRef.current?.click()} title="导入聊天记录 (.json, .jsonl)" action="import" context="toolbar" tone="primary">
             <Upload className="w-3 h-3" />
             <span>导入记录 (JSON/JSONL)</span>
@@ -698,6 +701,8 @@ export const ChatLogsSection = React.memo<ChatLogsSectionProps>(({
           })}
         </ManagementGrid>
       )}
+
+      {showAssociationWorkbench && <ChatAssociationWorkbench appData={appData} onApply={updateAppData} onClose={() => setShowAssociationWorkbench(false)} />}
 
       {/* Chat Reader Modal */}
       {activeLog && (
