@@ -1,3 +1,4 @@
+import { AITaskCenter } from '../ai/AITaskCenter';
 import { streamSillyTavernFiles } from '../../utils/sillyTavernApi';
 import { runTavernImport, isTavernImportRunning } from '../../utils/tavernImportPipeline';
 import { createSafeJsonBlob } from '../../utils';
@@ -3514,6 +3515,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             )}
           </BaseCard>
 
+          <BaseCard className="p-5 space-y-4"><h3 className="font-semibold">AI 任务中心</h3><AITaskCenter appData={appData} updateAppData={updateAppData} showToast={showToast} /></BaseCard>
           {/* AI Character Card Refine Prompt Presets & Feature Config */}
           <AIRefineSettingsPanel
             appData={appData}

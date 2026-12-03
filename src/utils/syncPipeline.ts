@@ -1,3 +1,4 @@
+import { GoogleDriveAdapter } from './storageAdapters/googleDriveAdapter';
 import { portableCard } from './largeCardStore';
 import {
   CloudStorageConfig,
@@ -23,6 +24,8 @@ import { syncLogger } from './cloudSyncLogger';
 
 export function createStorageAdapter(config: CloudStorageConfig): IStorageAdapter {
   switch (config.provider) {
+    case 'google_drive':
+      return new GoogleDriveAdapter(config.googleDrive);
     case 'webdav':
       return new WebDAVAdapter(config.webdav);
     case 's3':

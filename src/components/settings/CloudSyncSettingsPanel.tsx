@@ -1,3 +1,5 @@
+import { GoogleDriveConnection } from './GoogleDriveConnection';
+import { isGoogleDriveConnected } from '../../utils/googleDriveAuth';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Cloud,
@@ -149,6 +151,9 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
     };
   });
 
+  const remoteListGeneration = useRef(0);
+  const latestSyncConfig = useRef(config); latestSyncConfig.current = config;
+  const [googleSession, setGoogleSession] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
@@ -360,12 +365,15 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
 
   // Refresh remote snapshots list
   const handleRefreshRemoteSnapshots = async () => {
+    const generation = ++remoteListGeneration.current;
     setLoadingRemoteSnapshots(true);
     try {
       const list = await fetchRemoteSnapshotsList(config);
-      setRemoteSnapshots(list as any);
+      if (latestSyncConfig.current === config && remoteListGeneration.current === generation) setRemoteSnapshots(list as any);
     } catch (err: any) {
-      console.warn('Refresh remote snapshots error:', err);
+      if (latestSyncConfig.current !== config || remoteListGeneration.current !== generation) return;
+      setRemoteSnapshots([]);
+      showNotification?.(err.message || '读取云端快照失败', 'error');
     } finally {
       setLoadingRemoteSnapshots(false);
     }
@@ -375,11 +383,12 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
     if (
       (config.provider === 'webdav' && config.webdav.url) ||
       (config.provider === 's3' && config.s3.endpoint) ||
-      (config.provider === 'baidu' && config.baidu.accessToken)
+      (config.provider === 'baidu' && config.baidu.accessToken) ||
+      (config.provider === 'google_drive' && isGoogleDriveConnected(config.googleDrive?.clientId || ''))
     ) {
       handleRefreshRemoteSnapshots();
     }
-  }, [config.provider, config.baidu.accessToken]);
+  }, [config.provider, config.baidu.accessToken, config.googleDrive?.rootPath, config.googleDrive?.clientId, googleSession]);
 
   // Save local snapshot protection point
   const saveLocalSnapshot = (data: any, summary: string) => {
@@ -688,17 +697,17 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
 
           {/* 桌面界面保留分段选择 */}
           <div className="hidden md:flex bg-stone-100 dark:bg-stone-800 p-0.5 rounded-lg text-xs font-medium -translate-y-0.5">
-            {(['baidu', 'webdav', 's3'] as const).map((p) => (
+            {(['baidu', 'google_drive', 'webdav', 's3'] as const).map((p) => (
               <button
                 key={p}
-                onClick={() => updateConfig({ provider: p })}
+                disabled={isProcessing} onClick={() => { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); updateConfig({ provider: p }); }}
                 className={`px-3 py-1 rounded-md transition ${
                   config.provider === p
                     ? 'bg-white dark:bg-stone-700 shadow-sm text-amber-600 dark:text-amber-400 font-bold'
                     : 'text-stone-500 hover:text-stone-900 dark:hover:text-stone-200'
                 }`}
               >
-                {p === 'baidu' ? '百度网盘 (支持跳转登录)' : p === 'webdav' ? 'WebDAV 网盘' : 'S3 对象存储'}
+                {p === 'google_drive' ? 'Google Drive' : p === 'baidu' ? '百度网盘 (支持跳转登录)' : p === 'webdav' ? 'WebDAV 网盘' : 'S3 对象存储'}
               </button>
             ))}
           </div>
@@ -782,8 +791,9 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
         <div className="block md:hidden w-full -mt-2">
           <CustomSelect
             value={config.provider}
-            onChange={(val) => updateConfig({ provider: val })}
+            onChange={(val) => { if (!isProcessing) { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); updateConfig({ provider: val }); } }}
             options={[
+              { value: 'google_drive', label: 'Google Drive' },
               { value: 'baidu', label: '百度网盘 (支持跳转登录)' },
               { value: 'webdav', label: 'WebDAV 网盘 (坚果云/Nextcloud等)' },
               { value: 's3', label: 'S3 对象存储 (Cloudflare R2/AWS/MinIO)' },
@@ -791,6 +801,8 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
             className="w-full justify-between py-1.5 px-3 bg-stone-100 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-xs font-semibold"
           />
         </div>
+
+        {config.provider === 'google_drive' && <GoogleDriveConnection config={config.googleDrive} disabled={isProcessing} onChange={googleDrive => { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); setTestResult(null); updateConfig({ googleDrive }); }} onSessionChange={() => { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); setGoogleSession(n => n + 1); }} />}
 
         {/* 百度网盘：一键跳转登录与配置 */}
         {config.provider === 'baidu' && (

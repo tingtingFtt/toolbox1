@@ -12,7 +12,8 @@
     "test:imports": "node scripts/test-tavern-import.mjs",
     "test:card-surfaces": "node scripts/test-card-surfaces.mjs",
     "test:role-workspace": "node scripts/test-role-workspace.mjs",
-    "test:miu-batch": "node scripts/test-miu-batch.mjs"
+    "test:miu-batch": "node scripts/test-miu-batch.mjs",
+    "test:third-batch": "node scripts/test-third-batch.mjs"
   },
   "dependencies": {
     "@types/cors": "^2.8.19",

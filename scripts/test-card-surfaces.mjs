@@ -15,6 +15,7 @@ class HookHost {
   flush() { const pending = this.pending.splice(0); for (const effect of pending) effect(); }
   dispose() { for (const slot of this.slots) slot?.cleanup?.(); }
   useState(initial) { const i = this.index++; if (!this.slots[i]) this.slots[i] = { value: typeof initial === 'function' ? initial() : initial }; return [this.slots[i].value, value => { this.slots[i].value = typeof value === 'function' ? value(this.slots[i].value) : value; }]; }
+  useSyncExternalStore(subscribe, getSnapshot) { return getSnapshot(); }
   useRef(value) { return this.useState(() => ({ current: value }))[0]; }
   useMemo(create, deps) { const i = this.index++, old = this.slots[i]; if (!old || !deps || deps.some((value, j) => !Object.is(value, old.deps?.[j]))) this.slots[i] = { value: create(), deps }; return this.slots[i].value; }
   useCallback(fn, deps) { return this.useMemo(() => fn, deps); }
@@ -29,7 +30,7 @@ globalThis.__cardTestReact = React;
 globalThis.__cardTestDB = new Map(); globalThis.__cardTestReads = [];
 globalThis.localStorage = { getItem: () => null };
 globalThis.window = { addEventListener() {}, removeEventListener() {} };
-const hooks = `const r=globalThis.__cardTestReact; ${['useState','useEffect','useMemo','useCallback','useRef'].map(name => `export const ${name}=(...args)=>globalThis.__cardHookHost ? globalThis.__cardHookHost.${name}(...args):r.${name}(...args);`).join('\n')} export default {...r,useState,useEffect,useMemo,useCallback,useRef};`;
+const hooks = `const r=globalThis.__cardTestReact; ${['useState','useEffect','useMemo','useCallback','useRef','useSyncExternalStore'].map(name => `export const ${name}=(...args)=>globalThis.__cardHookHost ? globalThis.__cardHookHost.${name}(...args):r.${name}(...args);`).join('\n')} export default {...r,useState,useEffect,useMemo,useCallback,useRef,useSyncExternalStore};`;
 try {
   const result = await build({ stdin: { contents: `export {HomeSection} from './src/components/sections/HomeSection'; export {GachaModal} from './src/components/ui/GachaModal'; export {CardCover} from './src/components/ui/CardCover'; export {CardDetailModal} from './src/components/modals/CardDetailModal'; export {CardActionModals} from './src/components/modals/CardActionModals'; export {useCardCover} from './src/hooks/useCardPayload';`, resolveDir: root }, bundle: true, platform: 'node', format: 'cjs', packages: 'external', write: false, plugins: [{ name: 'browser-contracts', setup(b) {
     b.onResolve({ filter: /^react$/ }, () => ({ path: 'hooks', namespace: 'contracts' }));
