@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom';
 import { TavernImportContext } from './hooks/TavernImportContext';
-import { setTavernImportCheckpoint } from './utils/tavernImportPipeline';
+import { setTavernImportCheckpoint, isTavernImportRunning } from './utils/tavernImportPipeline';
 import { useCardPayload } from './hooks/useCardPayload';
 import { prepareCardDetailSection } from './utils/cardDetailSections';
 import { hydrateCard, hydrateCardAsset, hydrateCardBoundAssets } from './utils/largeCardStore';
@@ -5529,7 +5529,14 @@ export default function App() {
         requireAcknowledgement
       />
 
-      <ImportCenter open={showImportCenter} onClose={() => setShowImportCenter(false)} onOpenDuplicateStaging={() => { setShowImportCenter(false); setShowStagingVaultModal(true); }} onReviewUnclassified={(recordId, kind) => { setShowImportCenter(false); setCurrentPage(IMPORT_KIND_PAGES[kind]); setImportReviewRecordId(recordId); }} onImportBackup={() => importBackupInputRef.current?.click()} appData={appData} updateAppData={updateAppData} showToast={showToast} />
+      <ImportCenter open={showImportCenter} onClose={() => setShowImportCenter(false)} onOpenDuplicateStaging={() => { setShowImportCenter(false); setShowStagingVaultModal(true); }} onReviewUnclassified={(recordId, kind) => { setShowImportCenter(false); setCurrentPage(IMPORT_KIND_PAGES[kind]); setImportReviewRecordId(recordId); }} onImportBackup={() => importBackupInputRef.current?.click()} onCommitMiu={async apply => {
+        if (isTavernImportRunning()) throw new Error('请等待当前导入完成后重试 MIU 导入');
+        const next = apply(appDataRef.current);
+        flushSync(() => updateAppData(next));
+        const snapshot = appDataRef.current;
+        if (!await saveAppData(snapshot, true)) throw new Error('导入数据保存失败，请释放空间并保留本页面');
+        flushSync(() => setAppData(previous => { if (previous !== snapshot) return previous; appDataDirtyRef.current = false; return loadAppData(); }));
+      }} appData={appData} updateAppData={updateAppData} showToast={showToast} />
       {(detailLoading || detailLoadError) && <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40"><div className="bg-[var(--modal-solid-bg)] p-6 max-w-md w-[calc(100%-2rem)]"><p>{detailLoading ? '正在读取完整卡片数据…' : detailLoadError}</p><button className="mt-4 underline" onClick={() => setDetailCardId(null)}>关闭</button></div></div>}
       <GlobalModals {...appModalProps} />
     </div>

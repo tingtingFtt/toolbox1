@@ -28,9 +28,30 @@ export interface CardAssociation {
   createdAt: number;
 }
 
+export interface RoleAttachment {
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+  fileKey?: string;
+  dataUrl?: string;
+}
+export interface RoleNote {
+  id: string;
+  text: string;
+  createdAt: number;
+  updatedAt: number;
+  pinned?: boolean;
+  attachments?: RoleAttachment[];
+  sourceId?: string;
+}
+export interface MiuImportSource { sourceId: string; sourcePath: string; signature: string }
+
 export interface CardEntry {
+  miuImport?: MiuImportSource;
+  miuSources?: MiuImportSource[];
   defaultUserPersonaId?: string;
-  resourceNotes?: { id: string; text: string; createdAt: number; updatedAt: number }[];
+  resourceNotes?: RoleNote[];
   historyBindings?: Partial<Record<'boundWorldBooks' | 'boundRegexes' | 'boundScripts', string[]>>;
   payloadKey?: string;
   coverFileKey?: string;
@@ -520,6 +541,7 @@ export interface STRegexEntry {
 }
 
 export interface ChatLogEntry {
+  miuImport?: MiuImportSource;
   userPersonaId?: string;
   useOriginalPersona?: boolean;
   id: string;
@@ -769,6 +791,7 @@ export type STChatLog = ChatLogEntry;
 export type BeautificationEntry = ThemeEntry;
 
 export interface UserPersonaEntry {
+  miuImport?: MiuImportSource;
   id: string;
   name: string;
   category: string;

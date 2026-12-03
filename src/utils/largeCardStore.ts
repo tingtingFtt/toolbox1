@@ -1,6 +1,7 @@
 import { get, set, setMany } from 'idb-keyval';
 import { getCardCoreSignature } from './diffEngine';
 import { AppData, CardEntry } from '../types';
+import { attachmentReferenceKeys, offloadRoleNotes, portableRoleNotes } from './roleAttachments';
 
 export interface StoredCard extends CardEntry {
   payloadKey?: string;
@@ -16,6 +17,7 @@ function retainedHistoryKeys(entry: any): string[] {
     if (!value) return;
     for (const key of [value.payloadKey, value.coverFileKey, value.thumbnailKey, value.assetPayloadKey, value.fileKey, ...(value.referencedBodyKeys || [])]) if (key) keys.add(key);
     if (value.importInfo?.hash) keys.add(`tavern_import_file:${value.importInfo.hash}`);
+    attachmentReferenceKeys(value.resourceNotes).forEach(key => keys.add(key));
     for (const version of value.versions || []) visit(version.data);
   };
   for (const version of entry.versions || []) visit(version.data);
@@ -25,6 +27,12 @@ function retainedHistoryKeys(entry: any): string[] {
 const bodyFields = ['rawData', 'coverImage', 'extraCovers', 'screenshots', 'versions', 'qrData'] as const;
 export async function storeCardBody(card: StoredCard, original?: Blob): Promise<StoredCard> {
   if (card.payloadStub) return card;
+  card = { ...card, resourceNotes: await offloadRoleNotes(card.resourceNotes) };
+  if (card.versions) {
+    const versions = [];
+    for (const version of card.versions) versions.push(version.data?.resourceNotes ? { ...version, data: { ...version.data, resourceNotes: await offloadRoleNotes(version.data.resourceNotes) } } : version);
+    card.versions = versions;
+  }
   const key = `tavern_card_body:${card.id}:${crypto.randomUUID()}`;
   const payload = Object.fromEntries(bodyFields.map(field => [field, card[field]]));
   const writes: [IDBValidKey, any][] = [[key, payload]];
@@ -81,6 +89,7 @@ export async function hydrateCardsForExport(cards: CardEntry[]): Promise<CardEnt
 
 export async function portableCard(card: CardEntry): Promise<CardEntry> {
   const full = { ...await hydrateCard(card) }, image = await getCardCover(card);
+  full.resourceNotes = await portableRoleNotes(full.resourceNotes);
   if (image instanceof Blob) {
     const bytes = new Uint8Array(await image.arrayBuffer());
     let binary = '';
@@ -89,7 +98,7 @@ export async function portableCard(card: CardEntry): Promise<CardEntry> {
   } else if (image) full.coverImage = image;
   if (full.versions) full.versions = await Promise.all(full.versions.map(async version => {
     const data = version.data as any;
-    if (!data?.coverFileKey && !data?.payloadStub) return version;
+    if (!data?.coverFileKey && !data?.payloadStub) return data?.resourceNotes ? { ...version, data: { ...data, resourceNotes: await portableRoleNotes(data.resourceNotes) } } : version;
     return { ...version, data: await portableCard({ ...full, ...data, versions: undefined, payloadStub: !!data.payloadStub } as CardEntry) };
   }));
   const { payloadKey, coverFileKey, thumbnailKey, payloadStub, referencedBodyKeys, ...portable } = full as StoredCard;
@@ -118,6 +127,7 @@ export function referencedImportKeys(data: AppData): Set<string> {
   const visit = (entry: any) => {
     if (!entry) return;
     if (entry.importInfo?.hash) keys.add(`tavern_import_file:${entry.importInfo.hash}`);
+    attachmentReferenceKeys(entry.resourceNotes).forEach(key => keys.add(key));
     for (const key of [entry.payloadKey, entry.coverFileKey, entry.thumbnailKey, entry.assetPayloadKey, entry.fileKey, ...(entry.referencedBodyKeys || [])]) if (key) keys.add(key);
     for (const version of entry.versions || []) visit(version.data);
     if (entry.incomingCard) { visit(entry.incomingCard); visit(entry.matchedCard); }

@@ -1816,7 +1816,7 @@ export async function createSafeJsonBlob(
         const chunk = val.slice(i, i + itemChunkSize);
         const chunkStrs: string[] = [];
         for (let item of chunk) {
-          if (item?.payloadKey) item = await portableCard(item);
+          if (item?.payloadKey || (key === 'cards' && item?.resourceNotes)) item = await portableCard(item);
           if (item?.assetStub) item = await hydrateCardAsset(item);
           if (item?.incomingCard) item = { ...item, incomingCard: await portableCard(item.incomingCard), matchedCard: await portableCard(item.matchedCard) };
           chunkStrs.push(JSON.stringify(item));

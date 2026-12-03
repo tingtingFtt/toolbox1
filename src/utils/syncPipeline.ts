@@ -1,3 +1,4 @@
+import { portableCard } from './largeCardStore';
 import {
   CloudStorageConfig,
   FileAssetMetadata,
@@ -841,7 +842,8 @@ export async function executeSequentialUpload(
       percent: Math.round(10 + (i / totalTasks) * 75),
     });
 
-    const payloadString = typeof task.rawPayload === 'string' ? task.rawPayload : JSON.stringify(task.rawPayload);
+    const portablePayload = task.meta.subCategory === 'st_cards' ? await portableCard(task.rawPayload) : task.rawPayload;
+    const payloadString = typeof portablePayload === 'string' ? portablePayload : JSON.stringify(portablePayload);
     const container: EncryptedContainer = await encryptPayload(payloadString, password, task.meta.mimeType);
 
     task.meta.size = container.originalSize;

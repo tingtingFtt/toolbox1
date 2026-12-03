@@ -1,5 +1,5 @@
 // Read only the central directory; members are decompressed one at a time in the import worker.
-export interface ZipMember { name: string; offset: number; compressedSize: number; size: number; method: number }
+export interface ZipMember { name: string; offset: number; compressedSize: number; size: number; method: number; crc32?: number }
 export async function readZipMembers(blob: Blob, signal?: AbortSignal): Promise<ZipMember[]> {
   const check = () => { if (signal?.aborted) throw new DOMException('已取消', 'AbortError'); };
   check();
@@ -20,7 +20,7 @@ export async function readZipMembers(blob: Blob, signal?: AbortSignal): Promise<
     const name = new TextDecoder().decode(bytes.subarray(offset + 46, offset + 46 + nameLength));
     if (!name.endsWith('/')) {
       if (v.getUint16(offset + 8, true) & 1) throw Error('加密 ZIP 请先解压后导入');
-      result.push({ name, method: v.getUint16(offset + 10, true), compressedSize: v.getUint32(offset + 20, true), size: v.getUint32(offset + 24, true), offset: v.getUint32(offset + 42, true) });
+      result.push({ name, method: v.getUint16(offset + 10, true), crc32: v.getUint32(offset + 16, true), compressedSize: v.getUint32(offset + 20, true), size: v.getUint32(offset + 24, true), offset: v.getUint32(offset + 42, true) });
     }
     offset = next;
     if (i % 128 === 127) await new Promise(r => setTimeout(r, 0));
