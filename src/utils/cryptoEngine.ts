@@ -250,3 +250,15 @@ export function getEffectiveEncryptionKey(config: { encryptionMode?: string; enc
   return getOrCreateDeviceEncryptionKey();
 }
 
+
+/** A purpose-specific, deliberately slow key keeps immutable object names private without a fast password verifier. */
+export async function deriveCloudObjectNameKey(password: string): Promise<CryptoKey> {
+  const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: new TextEncoder().encode('toolbox-cloud-object-names-v1'), iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' }, material, { name: 'HMAC', hash: 'SHA-256', length: 256 }, false, ['sign']);
+}
+export async function immutableCloudObjectPath(logicalPath: string, contentHash: string, key: CryptoKey): Promise<string> {
+  const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(JSON.stringify([logicalPath, contentHash]))));
+  const opaque = Array.from(signature, byte => byte.toString(16).padStart(2, '0')).join('');
+  const slash = logicalPath.lastIndexOf('/');
+  return `${logicalPath.slice(0, slash + 1)}${opaque}.enc`;
+}
