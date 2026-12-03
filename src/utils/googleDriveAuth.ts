@@ -33,6 +33,11 @@ export function connectGoogleDrive(clientId: string): Promise<void> {
     client.requestAccessToken({ prompt: 'select_account' });
   });
 }
+/** Tokens returned by the one-use code/PKCE exchange stay in memory only. */
+export function acceptGoogleDriveToken(clientId: string, token: string, expiresIn: number, scope: string) {
+  if (!clientId || typeof token !== 'string' || !token || token.length > 8192 || !Number.isFinite(expiresIn) || expiresIn < 60 || expiresIn > 86400 || !scope.split(' ').includes(GOOGLE_DRIVE_SCOPE)) throw new Error('Google 授权响应无效，请重新登录');
+  sessions.set(clientId.trim(), { token, expiresAt: Date.now() + expiresIn * 1000 });
+}
 export function googleDriveToken(clientId: string): string {
   const session = sessions.get(clientId.trim());
   if (!session || session.expiresAt <= Date.now() + 30000) { sessions.delete(clientId.trim()); throw new Error('Google Drive 尚未连接或授权已过期，请重新连接'); }

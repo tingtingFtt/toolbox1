@@ -1,3 +1,4 @@
+import { getGoogleRedirectResult } from './utils/googleAuthRedirect';
 import { flushSync } from 'react-dom';
 import { TavernImportContext } from './hooks/TavernImportContext';
 import { setTavernImportCheckpoint, isTavernImportRunning } from './utils/tavernImportPipeline';
@@ -378,7 +379,7 @@ export default function App() {
     document.body.classList.toggle('dark', theme === 'dark');
   }, [uiStyle, theme, flatTheme]);
   const [sidebarOpen, setSidebarOpen] = useState(false); // Default collapsed
-  const [currentPage, setCurrentPage] = useState('home');
+  const [currentPage, setCurrentPage] = useState(() => getGoogleRedirectResult().attempted ? 'settings' : 'home');
   const [settingsInitialTab, setSettingsInitialTab] = useState<'scan' | 'theme' | 'api' | 'storage' | 'about'>('scan');
 
   // Search, Filter & Grouping

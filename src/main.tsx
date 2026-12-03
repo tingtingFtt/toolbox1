@@ -1,3 +1,5 @@
+import { sessionStore } from './utils/sessionStore';
+import { completeGoogleDriveRedirect } from './utils/googleAuthRedirect';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
@@ -54,16 +56,23 @@ declare global {
   }
 }
 
-const rootElement = document.getElementById('root');
-if (rootElement) {
-  if (!window.__APP_REACT_ROOT__) {
-    window.__APP_REACT_ROOT__ = ReactDOM.createRoot(rootElement);
+async function bootstrap() {
+  if (new URLSearchParams(window.location.hash.slice(1)).get('google_drive_login') === '1') {
+    const host = document.getElementById('root');
+    if (host) host.textContent = '正在完成 Google 登录…';
   }
-  window.__APP_REACT_ROOT__.render(
-    <React.StrictMode>
-      <AppErrorBoundary>
-        <App />
-      </AppErrorBoundary>
-    </React.StrictMode>
-  );
+  const auth = await completeGoogleDriveRedirect();
+  if (auth.attempted) sessionStore.settings.activeTab = 'cloud_sync';
+  const rootElement = document.getElementById('root');
+  if (rootElement) {
+    if (!window.__APP_REACT_ROOT__) window.__APP_REACT_ROOT__ = ReactDOM.createRoot(rootElement);
+    window.__APP_REACT_ROOT__.render(
+      <React.StrictMode>
+        <AppErrorBoundary>
+          <App />
+        </AppErrorBoundary>
+      </React.StrictMode>
+    );
+  }
 }
+void bootstrap();

@@ -291,6 +291,15 @@ export function saveAppData(data: AppData, immediate = false): Promise<boolean> 
   return result;
 }
 
+/** Flush the latest queued snapshot before leaving the page without submitting an older component snapshot. */
+export async function flushAppDataWrites(): Promise<boolean> {
+  do {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (!await queuePendingSave()) return false;
+  } while (pendingSaveData);
+  return true;
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeunload', () => {
     if (pendingSaveData) {

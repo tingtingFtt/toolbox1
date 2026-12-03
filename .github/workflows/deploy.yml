@@ -36,6 +36,8 @@ jobs:
         run: npm ci
 
       - name: Build website
+        env:
+          VITE_GOOGLE_AUTH_BASE_URL: ${{ vars.GOOGLE_AUTH_BASE_URL }}
         run: npx vite build --base=/toolbox1/
 
       - name: Setup Pages

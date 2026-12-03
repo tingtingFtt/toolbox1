@@ -1,3 +1,6 @@
+import { getGoogleRedirectResult } from '../../utils/googleAuthRedirect';
+import { flushAppDataWrites } from '../../utils';
+import { aiTaskQueue } from '../../utils/aiTaskQueue';
 import { GoogleDriveConnection } from './GoogleDriveConnection';
 import { isGoogleDriveConnected } from '../../utils/googleDriveAuth';
 import React, { useState, useEffect, useRef } from 'react';
@@ -115,17 +118,8 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
 }) => {
   // Config state
   const [config, setConfig] = useState<CloudStorageConfig>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_CONFIG_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.baidu?.appKey) parsed.baidu.appKey = decryptSensitiveField(parsed.baidu.appKey);
-        if (parsed.baidu?.appSecret) parsed.baidu.appSecret = decryptSensitiveField(parsed.baidu.appSecret);
-        return parsed;
-      }
-    } catch {}
-    return {
-      provider: 'baidu',
+    const defaults: CloudStorageConfig = {
+      provider: getGoogleRedirectResult().attempted ? 'google_drive' : 'baidu',
       webdav: {
         url: '',
         username: '',
@@ -149,6 +143,16 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
       rememberPassword: true,
       autoSyncOnClose: false,
     };
+    try {
+      const saved = localStorage.getItem(STORAGE_CONFIG_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.baidu?.appKey) parsed.baidu.appKey = decryptSensitiveField(parsed.baidu.appKey);
+        if (parsed.baidu?.appSecret) parsed.baidu.appSecret = decryptSensitiveField(parsed.baidu.appSecret);
+        return { ...defaults, ...parsed, ...(getGoogleRedirectResult().attempted ? { provider: 'google_drive' as const } : {}), baidu: { ...defaults.baidu, ...parsed.baidu }, webdav: { ...defaults.webdav, ...parsed.webdav }, s3: { ...defaults.s3, ...parsed.s3 } };
+      }
+    } catch {}
+    return defaults;
   });
 
   const remoteListGeneration = useRef(0);
@@ -802,7 +806,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
           />
         </div>
 
-        {config.provider === 'google_drive' && <GoogleDriveConnection config={config.googleDrive} disabled={isProcessing} onChange={googleDrive => { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); setTestResult(null); updateConfig({ googleDrive }); }} onSessionChange={() => { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); setGoogleSession(n => n + 1); }} />}
+        {config.provider === 'google_drive' && <GoogleDriveConnection beforeRedirect={async () => { const saved = await flushAppDataWrites(); if (!saved) throw new Error('本地数据尚未保存，请稍后重新登录'); await aiTaskQueue.flush(); if (aiTaskQueue.getStorageSnapshot().ready && aiTaskQueue.getStorageSnapshot().error) throw new Error('AI 任务记录尚未保存，请稍后重新登录'); }} config={config.googleDrive} disabled={isProcessing} onChange={googleDrive => { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); setTestResult(null); updateConfig({ googleDrive }); }} onSessionChange={() => { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); setGoogleSession(n => n + 1); }} />}
 
         {/* 百度网盘：一键跳转登录与配置 */}
         {config.provider === 'baidu' && (
