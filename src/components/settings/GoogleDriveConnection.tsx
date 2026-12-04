@@ -2,12 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { GoogleDriveConfig } from '../../types/cloudSync';
 import { connectGoogleDrive, defaultGoogleDriveClientId, disconnectGoogleDrive, isGoogleDriveConnected, loadGoogleIdentity, resolveGoogleDriveClientId, subscribeGoogleDriveSessions } from '../../utils/googleDriveAuth';
 import { beginGoogleDriveRedirect, defaultGoogleAuthBaseUrl, getGoogleRedirectResult } from '../../utils/googleAuthRedirect';
-import { getFirebaseAccountState, signOutFirebaseAccount, usesFirebaseAccount } from '../../utils/firebaseAccount';
+import { getFirebaseAccountState, signOutFirebaseAccount, usesFirebaseAccount, waitForFirebaseAccountIdle } from '../../utils/firebaseAccount';
 import { BaseButton } from '../ui/BaseButton';
 export function GoogleDriveConnection({ config = { clientId: '', rootPath: 'toolbox1' }, onChange, disabled, onSessionChange, beforeRedirect }: { config?: GoogleDriveConfig; onChange: (config: GoogleDriveConfig) => void; disabled?: boolean; onSessionChange: () => void; beforeRedirect?: () => Promise<void> }) {
   const clientId = resolveGoogleDriveClientId(config.clientId);
   const firebase = usesFirebaseAccount(clientId);
-  const account = firebase ? getFirebaseAccountState().user : null;
+  const accountState = firebase ? getFirebaseAccountState() : null;
+  const account = accountState?.user;
   const sessionChanged = useRef(onSessionChange); sessionChanged.current = onSessionChange;
   const [library, setLibrary] = useState<'loading' | 'ready' | 'error'>('loading');
   const [busy, setBusy] = useState(false), [message, setMessage] = useState(() => isGoogleDriveConnected(clientId) ? '' : getGoogleRedirectResult().error || '');
@@ -40,7 +41,7 @@ export function GoogleDriveConnection({ config = { clientId: '', rootPath: 'tool
         signOutFirebaseAccount().then(() => setMessage('已退出本站账号')).catch(error => setMessage(error.message)).finally(() => setBusy(false));
       }}>退出账号</BaseButton>}
       {library === 'error' && <BaseButton disabled={disabled || busy} onClick={load}>重新加载 Google 登录</BaseButton>}
-      <span role="status">{message || (connected ? '已连接（本次页面会话）' : !clientId ? '站点尚未配置 Google 登录，请由管理员完成一次性配置' : library === 'loading' ? '正在加载 Google 登录…' : account ? '本站账号已登录；Drive 未连接或授权已过期，请重新授权' : '点击后选择 Google 账号并授权，无需额外后端服务')}</span>
+      <span role="status">{message || accountState?.error || (connected ? '已连接（本次页面会话）' : !clientId ? '站点尚未配置 Google 登录，请由管理员完成一次性配置' : library === 'loading' ? '正在加载 Google 登录…' : account ? '本站账号已登录；Drive 未连接或授权已过期，请重新授权' : '点击后选择 Google 账号并授权，无需额外后端服务')}</span>
     </div>
     <label className="block">备份空间名称<input aria-label="Google 备份空间名称" disabled={disabled || busy} value={config.rootPath} onChange={e => onChange({ ...config, rootPath: e.target.value })} className="block w-full border rounded p-2 bg-transparent mt-1" /></label>
     <p className="text-xs text-stone-500">{firebase ? '通过 Google 官方弹窗完成授权，再由 Firebase 建立本站账号会话。' : '使用 Google 官方授权弹窗，无需额外后端服务。'}Drive 授权仅保留在当前页面内存，刷新或到期后需要重新授权；本站账号登录状态与网盘授权分别管理。备份、恢复及分块续传仍使用原有加密流程。</p>
@@ -53,7 +54,7 @@ export function GoogleDriveConnection({ config = { clientId: '', rootPath: 'tool
       <a className="underline block" href="https://developers.google.com/identity/oauth2/web/guides/use-token-model" target="_blank" rel="noreferrer">Google 官方浏览器授权说明</a>
       <details className="space-y-2"><summary className="cursor-pointer">整页跳转登录（可选，需要授权服务）</summary>
         <label className="block">Google 登录服务地址<input aria-label="Google 登录服务地址" disabled={disabled || busy} value={config.authBaseUrl ?? defaultGoogleAuthBaseUrl()} onChange={e => onChange({ ...config, authBaseUrl: e.target.value.trim() })} className="block w-full border rounded p-2 bg-transparent mt-1" placeholder="https://your-auth-service.example.com" /></label>
-        <BaseButton disabled={disabled || busy} onClick={() => { setBusy(true); setMessage('正在准备整页跳转…'); beginGoogleDriveRedirect(config.authBaseUrl || defaultGoogleAuthBaseUrl(), beforeRedirect).catch(error => { setMessage(error.message || 'Google 登录失败，请重试'); setBusy(false); }); }}>整页跳转登录（可选）</BaseButton>
+        <BaseButton disabled={disabled || busy} onClick={() => { setBusy(true); setMessage('正在准备整页跳转…'); beginGoogleDriveRedirect(config.authBaseUrl || defaultGoogleAuthBaseUrl(), async () => { await waitForFirebaseAccountIdle(); await beforeRedirect?.(); }).catch(error => { setMessage(error.message || 'Google 登录失败，请重试'); setBusy(false); }); }}>整页跳转登录（可选）</BaseButton>
         <p>只有选择整页跳转时才需要部署授权服务。客户端密钥只放在服务端，不要填到网页或公开变量中。</p>
       </details>
     </details>

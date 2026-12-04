@@ -20,7 +20,7 @@ const server=http.createServer((req,res)=>{
  vite.middlewares(req,res);
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
-let browser;
+let browser, page, other;
 const errors=[];
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store'};
 async function instrument(page){page.on('pageerror',error=>errors.push(error.message));await page.setRequestInterception(true);page.on('request',async request=>{
@@ -47,7 +47,7 @@ const openCloud=async page=>{await page.waitForSelector('[data-design-id="header
 async function authorize(page,label){const ready=new Promise(resolve=>page.once('popup',resolve));await click(page,label);const popup=await ready;await popup.waitForSelector('#authorize');await popup.click('#authorize');}
 try{
  browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN||await puppeteer.executablePath(),headless:true,args:['--no-sandbox']});
- const page=await browser.newPage();await page.setViewport({width:1280,height:900});await instrument(page);await page.goto(base,{waitUntil:'networkidle0'});await openCloud(page);
+ page=await browser.newPage();await page.setViewport({width:1280,height:900});await instrument(page);await page.goto(base,{waitUntil:'networkidle0'});await openCloud(page);
  await page.evaluate(()=>localStorage.setItem('firebase-local-data-sentinel','keep-local-library'));
  assert.equal(await page.$eval('[aria-label="Google OAuth 客户端 ID"]',e=>e.value),'');
  await authorize(page,'Google 登录');await waitText(page,'已连接（本次页面会话）');await waitText(page,'user-a@example.com');assert.equal(exchanges,1);await waitForDriveResponse();assert.ok(driveCalls>0);assert.equal(backendCalls,0);
@@ -57,12 +57,12 @@ try{
  firebaseError=true;await authorize(page,'连接 Google Drive');await waitText(page,'Firebase 尚未启用 Google 登录');assert.equal(exchanges,2);firebaseError=false;
  denyScope=true;await authorize(page,'连接 Google Drive');await waitText(page,'有效的 Drive 应用数据权限');assert.equal(exchanges,2);denyScope=false;
  selected='B';await authorize(page,'连接 Google Drive');await waitText(page,'user-b@example.com');await waitText(page,'已连接（本次页面会话）');
- const other=await browser.newPage();await other.setViewport({width:1280,height:900});await instrument(other);await other.goto(base,{waitUntil:'networkidle0'});await openCloud(other);await waitText(other,'user-b@example.com');
- selected='A';await authorize(other,'连接 Google Drive');await waitText(other,'已连接（本次页面会话）');await waitText(page,'user-a@example.com');await waitText(page,'Drive 未连接或授权已过期');
+ other=await browser.newPage();await other.setViewport({width:1280,height:900});await instrument(other);await other.goto(base,{waitUntil:'networkidle0'});await openCloud(other);await waitText(other,'user-b@example.com');
+ selected='A';await authorize(other,'连接 Google Drive');await waitText(other,'已连接（本次页面会话）');assert.equal(await page.evaluate(async()=>(await import('/src/utils/googleDriveAuth.ts')).isGoogleDriveConnected('')),false,'cross-tab epoch invalidates Drive before identity polling');await page.bringToFront();await page.reload({waitUntil:'networkidle0'});await openCloud(page);await waitText(page,'user-a@example.com');await waitText(page,'Drive 未连接或授权已过期');
  await click(other,'退出账号');await waitText(other,'已退出本站账号');await page.waitForFunction(()=>!document.querySelector('[aria-label="Firebase 账号"]').textContent.includes('本站账号已登录'));assert.equal(await page.evaluate(()=>localStorage.getItem('firebase-local-data-sentinel')),'keep-local-library');
  holdExchange=true;await authorize(page,'Google 登录');await new Promise((resolve,reject)=>{const started=Date.now();const check=()=>releaseExchange?resolve():Date.now()-started>30000?reject(new Error('Firebase exchange did not start')):setTimeout(check,50);check();});
- await page.evaluate(async()=>{const auth=await import('/src/utils/googleDriveAuth.ts');auth.disconnectGoogleDrive();});releaseExchange();holdExchange=false;
+ await page.evaluate(async()=>{const auth=await import('/src/utils/googleDriveAuth.ts');auth.disconnectGoogleDrive();});releaseExchange();holdExchange=false;await page.evaluate(async()=>{await (await import('/src/utils/firebaseAccount.ts')).waitForFirebaseAccountIdle();});
  await waitText(page,'Google 登录已取消');await page.waitForFunction(()=>!document.querySelector('[aria-label="Firebase 账号"]').textContent.includes('本站账号已登录'));await page.reload({waitUntil:'networkidle0'});await openCloud(page);assert.ok(!(await page.$eval('[aria-label="Firebase 账号"]',e=>e.textContent)).includes('本站账号已登录'));
  assert.equal(backendCalls,0);assert.deepEqual(errors,[]);
  console.log('PASS real Firebase SDK + static App: same Google credential for Firebase and Drive, persistent identity without persisted Drive token, reload, Firebase rejection, missing scope, cross-tab account switch/logout, late cancellation rollback and preserved local library. Google/Firebase REST responses are simulated.');
-}finally{if(browser)await browser.close();await vite.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+}catch(error){for(const item of [page,other])if(item&&!item.isClosed())console.error('Firebase test state',await item.evaluate(async()=>({visibility:document.visibilityState,text:document.querySelector('[aria-label="Google Drive 连接"]')?.textContent,account:(await import('/src/utils/firebaseAccount.ts')).getFirebaseAccountState()})).catch(()=>null));throw error;}finally{if(browser)await browser.close();await vite.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

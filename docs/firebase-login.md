@@ -6,7 +6,7 @@
 
 浏览器由用户点击同步触发 Google Identity Services 官方弹窗，请求 `openid email profile` 和原有 `drive.appdata`。拿到授权后，Firebase SDK 使用 `GoogleAuthProvider.credential(null, accessToken)` 与 `signInWithCredential` 建立本站账号；同一 Google 凭据绑定账号和 Drive，避免分别选择账号导致混淆。只有 Firebase 成功且本次请求仍有效时，才建立 Drive 连接。
 
-Firebase 账号由官方 SDK 保存到浏览器本地身份存储，刷新后可恢复身份；Drive 访问令牌只在内存中保存，刷新或到期需要点击“连接 Google Drive”重新授权。Firebase 身份令牌不是 Drive 令牌，不能用来继续访问 Drive。账号切换和跨标签页退出会清除不匹配的 Drive 会话；取消后的迟到 Firebase 登录结果会退出并丢弃，不能重新连接旧会话。
+Firebase 账号由官方 SDK 保存到浏览器本地身份存储，刷新后可恢复身份；Drive 访问令牌只在内存中保存，刷新或到期需要点击“连接 Google Drive”重新授权。Firebase 身份令牌不是 Drive 令牌，不能用来继续访问 Drive。账号切换和跨标签页退出会通过共享失效标记清除旧 Drive 会话；标记不包含账号、令牌或资料。后台标签页在 Firebase 尚未确认新身份时隐藏旧账号并提示刷新，刷新后由 SDK 恢复实际身份。支持 Web Locks 的浏览器会跨标签页串行处理账号操作；取消后的迟到 Firebase 登录结果会退出并丢弃，不能重新连接旧会话。
 
 “断开连接”仅清除 Drive 会话；“退出账号”清除本站账号登录及当前 Drive 会话，两者都不会删除本地卡库或个人网盘备份。没有新增 Firebase 数据库、Cloud Storage、Analytics、卡库自动上传或后台定时同步。Firebase 身份凭据不进入应用的 API 配置、AI 请求或便携备份。
 

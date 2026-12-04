@@ -1,18 +1,18 @@
-import { getFirebaseAccountState, prepareFirebaseAccount, signInFirebaseAccount, subscribeFirebaseAccount, usesFirebaseAccount } from './firebaseAccount';
+import { firebaseAccountEpoch, getFirebaseAccountState, prepareFirebaseAccount, signInFirebaseAccount, subscribeFirebaseAccount, usesFirebaseAccount } from './firebaseAccount';
 declare const __GOOGLE_CLIENT_ID__: string | undefined;
 export function defaultGoogleDriveClientId(): string { return typeof __GOOGLE_CLIENT_ID__ === 'string' ? __GOOGLE_CLIENT_ID__.trim() : ''; }
 export function resolveGoogleDriveClientId(clientId = ''): string { return clientId.trim() || defaultGoogleDriveClientId(); }
 export const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 type Token = { access_token?: string; expires_in?: number; scope?: string; error?: string };
 type GoogleOAuth = { initTokenClient(options: { client_id: string; scope: string; include_granted_scopes: boolean; callback: (response: Token) => void; error_callback: (error: { type?: string }) => void }): { requestAccessToken(options: { prompt: string }): void } };
-const sessions = new Map<string, { token: string; expiresAt: number; firebaseUid?: string }>();
+const sessions = new Map<string, { token: string; expiresAt: number; firebaseUid?: string; firebaseEpoch?: string }>();
 const pendingLogins = new Map<string, { id: symbol; reject: (error: Error) => void }>();
 const sessionListeners = new Set<() => void>();
 export function subscribeGoogleDriveSessions(listener: () => void) { sessionListeners.add(listener); return () => { sessionListeners.delete(listener); }; }
 function notifySessions() { sessionListeners.forEach(listener => listener()); }
 subscribeFirebaseAccount(() => {
   const uid = getFirebaseAccountState().user?.uid;
-  for (const [clientId, session] of sessions) if (session.firebaseUid && session.firebaseUid !== uid) sessions.delete(clientId);
+  for (const [clientId, session] of sessions) if (session.firebaseUid && (session.firebaseUid !== uid || session.firebaseEpoch !== firebaseAccountEpoch())) sessions.delete(clientId);
   notifySessions();
 });
 let loading: Promise<void> | undefined;
@@ -80,13 +80,13 @@ function validGoogleToken(clientId: string, token: string, expiresIn: number, sc
 }
 export function acceptGoogleDriveToken(clientId: string, token: string, expiresIn: number, scope: string, firebaseUid?: string) {
   if (!validGoogleToken(clientId, token, expiresIn, scope)) throw new Error('Google 授权响应无效，请重新登录');
-  sessions.set(clientId.trim(), { token, expiresAt: Date.now() + expiresIn * 1000, firebaseUid });
+  sessions.set(clientId.trim(), { token, expiresAt: Date.now() + expiresIn * 1000, firebaseUid, ...(firebaseUid ? { firebaseEpoch: firebaseAccountEpoch() } : {}) });
   notifySessions();
 }
 export function googleDriveToken(clientId: string): string {
   clientId = resolveGoogleDriveClientId(clientId);
   const session = sessions.get(clientId.trim());
-  if (!session || session.expiresAt <= Date.now() + 30000 || (session.firebaseUid && session.firebaseUid !== getFirebaseAccountState().user?.uid)) { sessions.delete(clientId.trim()); throw new Error('Google Drive 尚未连接或授权已过期，请重新连接'); }
+  if (!session || session.expiresAt <= Date.now() + 30000 || (session.firebaseUid && (session.firebaseUid !== getFirebaseAccountState().user?.uid || session.firebaseEpoch !== firebaseAccountEpoch()))) { sessions.delete(clientId.trim()); throw new Error('Google Drive 尚未连接或授权已过期，请重新连接'); }
   return session.token;
 }
 export function isGoogleDriveConnected(clientId: string): boolean { try { googleDriveToken(clientId); return true; } catch { return false; } }

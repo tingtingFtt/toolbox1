@@ -9,9 +9,20 @@ let auth: Auth | undefined;
 let sdk: typeof import('firebase/auth') | undefined;
 let preparation: Promise<void> | undefined;
 let operations: Promise<unknown> = Promise.resolve();
+const EPOCH_KEY = 'toolbox_firebase_account_epoch:v1';
+let listeningForStorage = false;
+
+export function firebaseAccountEpoch(): string {
+  try { return localStorage.getItem(EPOCH_KEY) || ''; } catch { return ''; }
+}
+function invalidatePreviousConnections() {
+  try { localStorage.setItem(EPOCH_KEY, crypto.randomUUID()); } catch { /* SDK handles storage availability. */ }
+  listeners.forEach(listener => listener());
+}
 
 export const usesFirebaseAccount = (clientId: string) => clientId.trim() === config.googleClientId;
 export const getFirebaseAccountState = () => state;
+export const waitForFirebaseAccountIdle = () => operations;
 export function subscribeFirebaseAccount(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 function publish(user: User | null, error = '') {
   state = { ready: true, user: user ? { uid: user.uid, email: user.email || '', displayName: user.displayName || '' } : null, error };
@@ -36,6 +47,17 @@ export function firebaseAccountError(error: unknown): string {
 export function prepareFirebaseAccount(): Promise<void> {
   if (preparation) return preparation;
   preparation = (async () => {
+    if (!listeningForStorage) {
+      window.addEventListener('storage', event => {
+        if (event.key === EPOCH_KEY || event.key === null) {
+          // A suspended tab may receive the epoch before Firebase's IndexedDB poll.
+          // Hide the previous identity until the SDK confirms it or the page reloads.
+          state = { ready: false, user: null, error: '账号已在其他页面切换或退出，请刷新页面确认登录状态，或重新登录' };
+          listeners.forEach(listener => listener());
+        }
+      });
+      listeningForStorage = true;
+    }
     const [appSdk, authSdk] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
     sdk = authSdk;
     const app = appSdk.getApps().find(app => app.name === 'toolbox1-account') || appSdk.initializeApp(config, 'toolbox1-account');
@@ -54,7 +76,11 @@ export function prepareFirebaseAccount(): Promise<void> {
   return preparation;
 }
 function serial<T>(operation: () => Promise<T>): Promise<T> {
-  const next = operations.then(operation, operation);
+  const run = async (): Promise<T> => {
+    if (typeof navigator !== 'undefined' && navigator.locks) return await navigator.locks.request('toolbox-firebase-account', operation);
+    return await operation();
+  };
+  const next = operations.then(run, run);
   operations = next.catch(() => {});
   return next;
 }
@@ -65,8 +91,9 @@ export function signInFirebaseAccount(token: string, isCurrent: () => boolean): 
     if (!isCurrent()) return null;
     try {
       const result = await sdk!.signInWithCredential(auth!, sdk!.GoogleAuthProvider.credential(null, token));
-      if (!isCurrent()) { await sdk!.signOut(auth!); return null; }
+      if (!isCurrent()) { invalidatePreviousConnections(); await sdk!.signOut(auth!); return null; }
       if (auth!.currentUser?.uid !== result.user.uid) throw new Error('account changed');
+      invalidatePreviousConnections();
       publish(result.user);
       return result.user.uid;
     } catch (error) { throw new Error(firebaseAccountError(error)); }
@@ -75,7 +102,7 @@ export function signInFirebaseAccount(token: string, isCurrent: () => boolean): 
 export function signOutFirebaseAccount(): Promise<void> {
   return serial(async () => {
     await prepareFirebaseAccount();
-    try { await sdk!.signOut(auth!); }
+    try { invalidatePreviousConnections(); await sdk!.signOut(auth!); }
     catch (error) { throw new Error(firebaseAccountError(error)); }
   });
 }
