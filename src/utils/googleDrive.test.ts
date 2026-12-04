@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { connectGoogleDrive, disconnectGoogleDrive, GOOGLE_DRIVE_SCOPE, googleDriveToken } from './googleDriveAuth';
+import { acceptGoogleDriveToken, connectGoogleDrive, disconnectGoogleDrive, GOOGLE_DRIVE_SCOPE, googleDriveToken } from './googleDriveAuth';
 import { drivePath, GoogleDriveAdapter } from './storageAdapters/googleDriveAdapter';
 test('Google Drive adapter paginates, creates/updates, downloads, deletes and isolates spaces; 401 clears memory session', async () => {
   const oldWindow = (globalThis as any).window, oldFetch = globalThis.fetch;
@@ -45,3 +45,20 @@ test('Google Drive adapter paginates, creates/updates, downloads, deletes and is
   } finally { globalThis.fetch = oldFetch; (globalThis as any).window = oldWindow; }
 });
 test('invalid virtual paths are rejected', () => { for (const path of ['../a', 'a/../b', 'a//b', 'a\\b', '']) assert.throws(() => drivePath(path)); assert.equal(drivePath('/a/b/'), 'a/b'); });
+test('late Drive responses cannot return old account data or revoke a new session', async () => {
+  const oldFetch = globalThis.fetch;
+  try {
+    for (const status of [200, 401]) {
+      let started!: () => void, complete!: (response: Response) => void;
+      const requestStarted = new Promise<void>(resolve => { started = resolve; });
+      globalThis.fetch = () => { started(); return new Promise<Response>(resolve => { complete = resolve; }); };
+      acceptGoogleDriveToken('switch-client', 'old-token', 3600, GOOGLE_DRIVE_SCOPE);
+      const result = new GoogleDriveAdapter({ clientId: 'switch-client', rootPath: 'toolbox1' }).listFiles('');
+      await requestStarted;
+      acceptGoogleDriveToken('switch-client', 'new-token', 3600, GOOGLE_DRIVE_SCOPE);
+      complete(new Response(JSON.stringify({ files: [{ id: 'old-file', name: 'private-data' }] }), { status }));
+      await assert.rejects(result, /已切换/);
+      assert.equal(googleDriveToken('switch-client'), 'new-token');
+    }
+  } finally { disconnectGoogleDrive('switch-client'); globalThis.fetch = oldFetch; }
+});

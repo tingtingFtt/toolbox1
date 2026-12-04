@@ -22,6 +22,12 @@ export class GoogleDriveAdapter implements IStorageAdapter {
     if (expectedToken && token !== expectedToken) throw new DriveRequestError('Google Drive 账号或授权已切换，请重新同步', 401);
     const headers = new Headers(init.headers); headers.set('Authorization', `Bearer ${token}`);
     const res = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(120000) });
+    // A sign-out/account change in another tab can happen while a request is in flight.
+    // Discard its response before returning data or invalidating a newer session on 401.
+    let currentToken: string;
+    try { currentToken = googleDriveToken(this.config.clientId); }
+    catch { throw new DriveRequestError('Google Drive 连接已断开，请重新连接后继续同步', 401); }
+    if (currentToken !== token) throw new DriveRequestError('Google Drive 账号或授权已切换，请重新同步', 401);
     if (res.status === 401) { disconnectGoogleDrive(this.config.clientId); throw new DriveRequestError('Google Drive 授权已过期，请重新连接后继续同步', 401); }
     if (accepted.includes(res.status)) return res;
     if (!res.ok) {
