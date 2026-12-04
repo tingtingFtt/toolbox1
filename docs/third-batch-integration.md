@@ -19,7 +19,7 @@ AI 结果始终先预览，用户可取消选中任意字段。只保存选中�
 
 1. 在 Google Cloud 项目启用 Google Drive API，配置 OAuth 同意屏幕，创建 **Web 应用** OAuth 客户端。
 2. 在「已获授权的 JavaScript 来源」添加实际部署来源，例如 `https://tingtingftt.github.io`；本地开发用当前实际来源，不附带 `/toolbox1/` 路径。测试模式将使用者加入测试用户名单。
-3. 将客户端 ID（以 `.apps.googleusercontent.com` 结尾）填入面板。浏览器在用户点击连接按钮时启动 Google Identity Services 授权弹窗，不需要客户端密钥。
+3. 管理员将公开客户端 ID（以 `.apps.googleusercontent.com` 结尾）配置到站点，见 [网页登录配置](google-browser-login.md)。也可在高级设置中填写自定义 ID。浏览器在用户点击连接按钮时启动 Google Identity Services 授权弹窗，不需要客户端密钥。
 4. 授权范围为 `https://www.googleapis.com/auth/drive.appdata`。只访问此应用的专用隐藏数据空间，不能浏览账号中其他普通 Drive 文件。备份在工具的云端快照面板查看，不会出现在普通 Drive 文件夹列表。
 5. 跨设备使用同一个 OAuth 应用的客户端 ID、Google 账号及备份空间名称。需要相同自定义加密密码，或在新设备导入原设备加密密钥。
 
@@ -27,7 +27,7 @@ Google access token 仅保存在 JS 内存，不写入 localStorage、IndexedDB 
 
 适配器使用 Drive v3：应用数据空间、分页列表、按备份空间 SHA-256 隔离，虚拟路径保存为文件名，上传会先按路径查找已有文件，更新已有文件或初始化 resumable upload 后提交内容。若发现同一路径重复文件则拒绝任意选择。共享原有快照增量去重、AES-GCM 加密、版本和附件便携化、列表及回滚，不另造一套备份格式。
 
-这是手动云同步；没有新增后台定时同步或关闭页面后的后台任务。新设备须配置客户端并连接后才可读取其应用数据。MIU 的原始 Google Drive 备份不会自动转换成 toolbox 快照；MIU ZIP 继续使用第二批的导入预览。
+这是手动云同步；没有新增后台定时同步或关闭页面后的后台任务。新设备使用站点预设客户端 ID 并连接后即可读取其应用数据；没有预设时需先完成配置。MIU 的原始 Google Drive 备份不会自动转换成 toolbox 快照；MIU ZIP 继续使用第二批的导入预览。
 
 ## 验证
 

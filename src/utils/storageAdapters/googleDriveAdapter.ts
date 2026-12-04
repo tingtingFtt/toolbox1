@@ -1,6 +1,6 @@
 import { DriveRequestError, pruneDriveUploadCache, sha256Bytes, uploadResumable, UploadResumeOptions } from '../googleDriveResumable';
 import { GoogleDriveConfig } from '../../types/cloudSync';
-import { disconnectGoogleDrive, googleDriveToken } from '../googleDriveAuth';
+import { disconnectGoogleDrive, googleDriveToken, resolveGoogleDriveClientId } from '../googleDriveAuth';
 import { IStorageAdapter, RemoteFileInfo } from './baseAdapter';
 const API = 'https://www.googleapis.com/drive/v3/files';
 type DriveFile = { id: string; name: string; size?: string; modifiedTime?: string };
@@ -11,7 +11,7 @@ export function drivePath(path: string): string {
 }
 /** Flat, app-private files; names encode virtual paths used by the shared snapshot pipeline. */
 export class GoogleDriveAdapter implements IStorageAdapter {
-  constructor(private config: GoogleDriveConfig = { clientId: '', rootPath: 'toolbox1' }) {}
+  constructor(private config: GoogleDriveConfig = { clientId: '', rootPath: 'toolbox1' }) { this.config = { ...config, clientId: resolveGoogleDriveClientId(config.clientId) }; }
   private async namespace() {
     const bytes = new TextEncoder().encode(this.config.rootPath.trim() || 'toolbox1');
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');

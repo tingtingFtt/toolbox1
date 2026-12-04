@@ -2,9 +2,9 @@ name: Tavern import checks
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'google-backend/**', 'server.ts', 'vite.config.ts', 'scripts/test-google-redirect.mjs', 'scripts/test-google-redirect-unit.mjs', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'scripts/test-miu-batch.mjs', 'scripts/test-third-batch.mjs', 'scripts/miu-backup-fixture.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
+    paths: ['src/**', 'google-oauth.config.json', 'scripts/test-google-browser-login.mjs', 'google-backend/**', 'server.ts', 'vite.config.ts', 'scripts/test-google-redirect.mjs', 'scripts/test-google-redirect-unit.mjs', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'scripts/test-miu-batch.mjs', 'scripts/test-third-batch.mjs', 'scripts/miu-backup-fixture.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
   pull_request:
-    paths: ['src/**', 'google-backend/**', 'server.ts', 'vite.config.ts', 'scripts/test-google-redirect.mjs', 'scripts/test-google-redirect-unit.mjs', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'scripts/test-miu-batch.mjs', 'scripts/test-third-batch.mjs', 'scripts/miu-backup-fixture.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
+    paths: ['src/**', 'google-oauth.config.json', 'scripts/test-google-browser-login.mjs', 'google-backend/**', 'server.ts', 'vite.config.ts', 'scripts/test-google-redirect.mjs', 'scripts/test-google-redirect-unit.mjs', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'scripts/test-miu-batch.mjs', 'scripts/test-third-batch.mjs', 'scripts/miu-backup-fixture.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
 permissions:
   contents: read
 jobs:
@@ -24,9 +24,10 @@ jobs:
       - run: npm run test:role-workspace
       - run: node --import tsx --test src/utils/chatAssociations.test.ts src/utils/miuBackup.test.ts
       - run: npm run test:miu-batch
-      - run: node --import tsx --test src/utils/cardRevisions.test.ts src/utils/aiTaskQueue.test.ts src/utils/googleDrive.test.ts src/utils/googleDriveResumable.test.ts
+      - run: node --import tsx --test src/utils/cardRevisions.test.ts src/utils/aiTaskQueue.test.ts src/utils/googleDrive.test.ts src/utils/googleDriveResumable.test.ts src/utils/googleBrowserAuth.test.ts
       - run: npm run test:third-batch
       - run: npm run test:google-auth
       - run: npm run test:google-redirect
+      - run: npm run test:google-browser
       - run: npm run test:imports
       - run: npm run build

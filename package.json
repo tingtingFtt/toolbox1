@@ -16,7 +16,8 @@
     "test:third-batch": "node scripts/test-third-batch.mjs",
     "test:google-auth": "node --test google-backend/handler.test.mjs && node --import tsx --test scripts/test-google-redirect-unit.mjs",
     "test:google-redirect": "node scripts/test-google-redirect.mjs",
-    "start:google-auth": "node google-backend/server.mjs"
+    "start:google-auth": "node google-backend/server.mjs",
+    "test:google-browser": "node scripts/test-google-browser-login.mjs"
   },
   "dependencies": {
     "@types/cors": "^2.8.19",
