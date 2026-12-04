@@ -3,9 +3,10 @@ declare const __GOOGLE_CLIENT_ID__: string | undefined;
 export function defaultGoogleDriveClientId(): string { return typeof __GOOGLE_CLIENT_ID__ === 'string' ? __GOOGLE_CLIENT_ID__.trim() : ''; }
 export function resolveGoogleDriveClientId(clientId = ''): string { return clientId.trim() || defaultGoogleDriveClientId(); }
 export const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+export const GOOGLE_LIBRARY_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 type Token = { access_token?: string; expires_in?: number; scope?: string; error?: string };
 type GoogleOAuth = { initTokenClient(options: { client_id: string; scope: string; include_granted_scopes: boolean; callback: (response: Token) => void; error_callback: (error: { type?: string }) => void }): { requestAccessToken(options: { prompt: string }): void } };
-const sessions = new Map<string, { token: string; expiresAt: number; firebaseUid?: string; firebaseEpoch?: string }>();
+const sessions = new Map<string, { token: string; expiresAt: number; firebaseUid?: string; firebaseEpoch?: string; scopes: string[] }>();
 const pendingLogins = new Map<string, { id: symbol; reject: (error: Error) => void }>();
 const sessionListeners = new Set<() => void>();
 export function subscribeGoogleDriveSessions(listener: () => void) { sessionListeners.add(listener); return () => { sessionListeners.delete(listener); }; }
@@ -50,7 +51,7 @@ export function connectGoogleDrive(clientId = ''): Promise<void> {
       if (error) reject(error); else resolve();
     };
     try {
-      const client = api.initTokenClient({ client_id: clientId, scope: usesFirebaseAccount(clientId) ? `${GOOGLE_DRIVE_SCOPE} openid email profile` : GOOGLE_DRIVE_SCOPE, include_granted_scopes: false,
+      const client = api.initTokenClient({ client_id: clientId, scope: usesFirebaseAccount(clientId) ? `${GOOGLE_DRIVE_SCOPE} ${GOOGLE_LIBRARY_SCOPE} openid email profile` : `${GOOGLE_DRIVE_SCOPE} ${GOOGLE_LIBRARY_SCOPE}`, include_granted_scopes: false,
         callback: async result => {
           if (pendingLogins.get(clientId)?.id !== id) return;
           if (result.error === 'access_denied') { finish(new Error('已取消 Google 授权，可重新登录')); return; }
@@ -80,7 +81,7 @@ function validGoogleToken(clientId: string, token: string, expiresIn: number, sc
 }
 export function acceptGoogleDriveToken(clientId: string, token: string, expiresIn: number, scope: string, firebaseUid?: string) {
   if (!validGoogleToken(clientId, token, expiresIn, scope)) throw new Error('Google 授权响应无效，请重新登录');
-  sessions.set(clientId.trim(), { token, expiresAt: Date.now() + expiresIn * 1000, firebaseUid, ...(firebaseUid ? { firebaseEpoch: firebaseAccountEpoch() } : {}) });
+  sessions.set(clientId.trim(), { token, expiresAt: Date.now() + expiresIn * 1000, firebaseUid, scopes: scope.split(' '), ...(firebaseUid ? { firebaseEpoch: firebaseAccountEpoch() } : {}) });
   notifySessions();
 }
 export function googleDriveToken(clientId: string): string {
@@ -95,4 +96,11 @@ export function disconnectGoogleDrive(clientId: string) {
   const pending = pendingLogins.get(clientId); pendingLogins.delete(clientId);
   pending?.reject(new Error('Google 登录已取消，请重新登录'));
   notifySessions();
+}
+
+/** The visible library needs drive.file in addition to the existing private snapshots scope. */
+export function googleLibraryToken(clientId = ''): string {
+  const token = googleDriveToken(clientId);
+  if (!sessions.get(resolveGoogleDriveClientId(clientId))?.scopes.includes(GOOGLE_LIBRARY_SCOPE)) throw new Error('云端卡库需要 Google Drive 文件权限，请重新点击 Google 登录并勾选文件授权');
+  return token;
 }

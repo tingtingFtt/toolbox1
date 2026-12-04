@@ -1,3 +1,5 @@
+import { GoogleCloudLibraryPanel } from './GoogleCloudLibraryPanel';
+import { AppData } from '../../types';
 import { getGoogleRedirectResult } from '../../utils/googleAuthRedirect';
 import { flushAppDataWrites } from '../../utils';
 import { aiTaskQueue } from '../../utils/aiTaskQueue';
@@ -75,6 +77,7 @@ import {
 
 interface CloudSyncSettingsPanelProps {
   appData: any;
+  updateAppData: (update: (previous: AppData) => AppData) => void;
   onRestoreData: (restoredData: any) => void;
   showNotification?: (msg: string, type?: 'success' | 'error' | 'info') => void;
 }
@@ -114,6 +117,7 @@ function decryptSensitiveField(cipher?: string): string {
 export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
   appData,
   onRestoreData,
+  updateAppData,
   showNotification,
 }) => {
   // Config state
@@ -807,6 +811,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
         </div>
 
         {config.provider === 'google_drive' && <GoogleDriveConnection beforeRedirect={async () => { const saved = await flushAppDataWrites(); if (!saved) throw new Error('本地数据尚未保存，请稍后重新登录'); await aiTaskQueue.flush(); if (aiTaskQueue.getStorageSnapshot().ready && aiTaskQueue.getStorageSnapshot().error) throw new Error('AI 任务记录尚未保存，请稍后重新登录'); }} config={config.googleDrive} disabled={isProcessing} onChange={googleDrive => { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); setTestResult(null); updateConfig({ googleDrive }); }} onSessionChange={() => { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); setGoogleSession(n => n + 1); }} />}
+        {config.provider === 'google_drive' && <GoogleCloudLibraryPanel appData={appData} updateAppData={updateAppData} config={config.googleDrive} disabled={isProcessing} />}
 
         {/* 百度网盘：一键跳转登录与配置 */}
         {config.provider === 'baidu' && (
