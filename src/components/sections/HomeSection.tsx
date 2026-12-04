@@ -956,7 +956,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
         </div>
       </BaseCard>
       <footer className="text-center text-xs text-zinc-500 py-3">
-        <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4" data-design-id="home-privacy-link">隐私政策</a>
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4" data-design-id="home-privacy-link">隐私政策</a>
       </footer>
     </div>
   );

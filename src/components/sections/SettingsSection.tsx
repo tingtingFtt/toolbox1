@@ -3912,7 +3912,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               <Info className="w-4 h-4 text-zinc-500" />
               关于 TavernVault 酒馆综合管理工具箱
             </h2>
-            <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noopener noreferrer" className="text-xs underline underline-offset-4" data-design-id="settings-privacy-link">隐私政策与数据删除说明</a>
+            <a href="./privacy.html" target="_blank" rel="noopener noreferrer" className="text-xs underline underline-offset-4" data-design-id="settings-privacy-link">隐私政策与数据删除说明</a>
             <div className="text-[10px] text-zinc-600 dark:text-zinc-300 leading-relaxed space-y-2">
               <p>
                 <strong>版本：</strong> v2.1.0 (宋式美学增量同步版)
