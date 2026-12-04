@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createServer as createViteServer } from 'vite';
 import puppeteer from 'puppeteer';
-const siteId='site-preset.apps.googleusercontent.com',scope='https://www.googleapis.com/auth/drive.appdata';
+const siteId='site-preset.apps.googleusercontent.com',scope='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file';
 let backendCalls=0,driveCalls=0,scriptFailure=false;
 let driveResponseSeen;const firstDriveResponse=new Promise(resolve=>{driveResponseSeen=resolve;});
 async function waitForDriveResponse(){let timer;try{await Promise.race([firstDriveResponse,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Drive response was not received after login')),15000);})]);}finally{clearTimeout(timer);}}

@@ -10,6 +10,11 @@ const fields = 'id,name,mimeType,parents,size,modifiedTime,appProperties,webView
 export interface CloudFile { id: string; name: string; mimeType: string; parents?: string[]; size?: string; modifiedTime?: string; appProperties?: Record<string, string>; webViewLink?: string }
 export interface LibraryReport { uploaded: number; moved: number; skipped: number; failed: number; errors: string[] }
 const quote = (value: string) => value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+function propertyText(key: string, value: string): string {
+  const encoder = new TextEncoder(); let result = '';
+  for (const character of value) { if (encoder.encode(key + result + character).length > 124) break; result += character; }
+  return result;
+}
 const safeName = (name: string) => name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').slice(0, 90) || '未命名';
 export function cloudFolderSegments(value = ''): string[] {
   const segments = value.split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean);
@@ -89,8 +94,8 @@ export class GoogleCloudLibrary {
     const descendants = new Set([root]); let changed = true;
     while (changed) { changed = false; for (const file of files) if (!descendants.has(file.id) && file.parents?.some(id => descendants.has(id))) { descendants.add(file.id); changed = true; } }
     const byId = new Map(files.map(file => [file.id, file]));
-    const folderPath = (file: CloudFile): string => { const names = [file.name], seen = new Set([file.id]); let parent = file.parents?.[0]; while (parent && parent !== root && !seen.has(parent)) { seen.add(parent); const p = byId.get(parent); if (!p) break; names.unshift(p.name); parent = p.parents?.[0]; } return names.join(' / '); };
-    return files.filter(file => file.id !== root && descendants.has(file.id)).map(file => file.mimeType === FOLDER ? { ...file, appProperties: { ...file.appProperties, folderPath: folderPath(file) } } : file);
+    const folderPath = (file: CloudFile): string => { const names = file.mimeType === FOLDER ? [file.name] : [], seen = new Set([file.id]); let parent = file.parents?.[0]; while (parent && parent !== root && !seen.has(parent)) { seen.add(parent); const p = byId.get(parent); if (!p) break; names.unshift(p.name); parent = p.parents?.[0]; } return names.join(' / '); };
+    return files.filter(file => file.id !== root && descendants.has(file.id)).map(file => ({ ...file, appProperties: { ...file.appProperties, folderPath: folderPath(file) } }));
   }
   private async childPath(segments: string[]) { let parent = await this.root(); for (const segment of segments) parent = (await this.folder(segment, parent)).id; return parent; }
   async upload(data: AppData, kind: CloudKind, id = 'all', automatic = false): Promise<'uploaded' | 'moved' | 'skipped'> {
@@ -98,11 +103,12 @@ export class GoogleCloudLibrary {
     const card = data.cards.find(x => x.id === id), persona = data.userPersonas?.find(x => x.id === id), chat = data.chatLogs?.find(x => x.id === id);
     const segments = kind === 'backup' ? ['ZIP备份'] : kind === 'chat' ? ['聊天记录', ...cloudFolderSegments(chat?.category)] : kind === 'persona' ? ['人设库', ...cloudFolderSegments(persona?.category)] : ['角色卡', ...cloudFolderSegments(card?.group), ...cloudFolderSegments(card?.category)];
     const parent = await this.childPath(segments);
-    const existing = kind === 'backup' ? [] : (await this.list()).filter(file => file.appProperties?.kind === kind && file.appProperties?.sourceId === id && file.mimeType !== FOLDER);
+    const sourceId = new TextEncoder().encode(id).length <= 116 ? id : 'sha256:' + await sha256Bytes(new TextEncoder().encode(id).buffer);
+    const existing = kind === 'backup' ? [] : (await this.list()).filter(file => file.appProperties?.kind === kind && file.appProperties?.sourceId === sourceId && file.mimeType !== FOLDER);
     if (existing.length > 1) throw new Error(`「${pkg.name}」存在重复云端 ID，请先整理重复项`);
     const file = existing[0], blob = encodeCloudPackage(pkg), hash = await sha256Bytes(await blob.arrayBuffer());
     const name = kind === 'backup' ? `${automatic ? 'Auto' : 'Manual'}_toolbox1_Backup_${new Date().toISOString().replace(/[:.]/g, '-')}_${crypto.randomUUID().slice(0, 8)}.zip` : `${safeName(pkg.name)}_${id.slice(0, 24)}.zip`;
-    const properties = { toolboxVault: await this.ns(), kind, sourceId: kind === 'backup' ? crypto.randomUUID() : id, contentHash: hash, displayName: pkg.name.slice(0, 90), folderPath: segments.join(' / ') };
+    const properties = { toolboxVault: await this.ns(), kind, sourceId: kind === 'backup' ? crypto.randomUUID() : sourceId, contentHash: hash, displayName: propertyText('displayName', pkg.name) };
     const moved = !!file && (!file.parents?.includes(parent) || file.name !== name);
     const moveQuery = new URLSearchParams({ fields, ...(moved ? { addParents: parent, removeParents: (file.parents || []).filter(x => x !== parent).join(',') } : {}) });
     if (file?.appProperties?.contentHash === hash && Number(file.size) === blob.size) {

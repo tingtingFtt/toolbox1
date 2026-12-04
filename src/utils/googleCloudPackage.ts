@@ -126,6 +126,7 @@ export async function materializeCloudPackage(pkg: CloudPackage, signal?: AbortS
 const normalize = (x: any) => String(x.name || x.title || '').normalize('NFKC').trim();
 /** One pure functional state update; no partially restored library and no lost concurrent local edits. */
 export function mergeCloudPackages(current: AppData, packages: CloudPackage[], copy = false): AppData {
+  const owners = new Map<string, string>();
   const incoming: Record<string, any[]> = {}, taxonomies: Record<string, string[]> = {}, remap = new Map<string, string>();
   for (const pkg of packages) {
     validateCloudPackage(pkg);
@@ -139,7 +140,10 @@ export function mergeCloudPackages(current: AppData, packages: CloudPackage[], c
     const local: any[] = (current as any)[field] || [];
     const sameId = local.find(x => x.id === item.id), sameName = local.filter(x => normalize(item) && normalize(x) === normalize(item));
     if (!copy && !sameId && sameName.length > 1) throw new Error(`「${normalize(item)}」有多个同名项目，请选择另存副本`);
-    remap.set(`${field}:${item.id}`, copy ? crypto.randomUUID() : (sameId || sameName[0])?.id || item.id);
+    const target = copy ? crypto.randomUUID() : (sameId || sameName[0])?.id || item.id;
+    const owner = owners.get(`${field}:${target}`);
+    if (owner && owner !== item.id) throw new Error(`「${normalize(item)}」的多个云端项目匹配同一本地资料，请选择另存副本`);
+    owners.set(`${field}:${target}`, item.id); remap.set(`${field}:${item.id}`, target);
   }
   const refs: Record<string, string> = { sourceCardId: 'cards', cardId: 'cards', noteOwnerId: 'cards', defaultUserPersonaId: 'userPersonas', userPersonaId: 'userPersonas', sourcePresetId: 'presets', worldBookId: 'stWorldBooks' };
   const arrays: Record<string, string> = { boundWorldBooks: 'stWorldBooks', boundRegexes: 'stRegexScripts', boundScripts: 'scripts' };

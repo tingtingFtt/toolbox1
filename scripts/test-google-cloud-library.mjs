@@ -15,7 +15,7 @@ import {storeCardBody,hydrateCard} from './src/utils/largeCardStore';
 import {storeRoleAttachments} from './src/utils/roleAttachments';
 import {writeCollection,readCollection} from './src/utils/recordPersistence';
 import {get,set} from 'idb-keyval';
-const assert={equal:(a,b)=>{if(a!==b)throw Error('fixture '+a+' != '+b);}};
+const assert={ok:(value,message)=>{if(!value)throw Error(message);},equal:(a,b)=>{if(a!==b)throw Error('fixture '+a+' != '+b);}};
 ${fixture}
 const drive=fakeDrive();window.fetch=drive.fetch;window.__drive=drive;
 acceptGoogleDriveToken('browser-client','token-A',3600,GOOGLE_DRIVE_SCOPE+' '+GOOGLE_LIBRARY_SCOPE);

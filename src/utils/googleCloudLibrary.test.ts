@@ -12,6 +12,7 @@ function fakeDrive() {
   const files: any[] = []; let seq = 0, mediaWrites = 0, failPage = false, account = 'user-A', delay: (() => Promise<void>) | undefined;
   const fetch = async (input: any, init: RequestInit = {}): Promise<Response> => {
     const url = new URL(String(input));
+    if (typeof init.body === 'string' && new Headers(init.headers).get('Content-Type') === 'application/json') { for (const [key, value] of Object.entries(JSON.parse(init.body).appProperties || {})) assert.ok(new TextEncoder().encode(key + value).length <= 124, 'Drive property UTF-8 limit: ' + key); }
     if (delay) { const fn = delay; delay = undefined; await fn(); }
     if (url.pathname === '/drive/v3/about') return Response.json({ user: { permissionId: account } });
     if (url.searchParams.get('uploadType') === 'resumable') {
@@ -50,7 +51,7 @@ test('visible Drive library: incremental update, true-content hash, moves, pagin
   acceptGoogleDriveToken(client, 'token-A', 3600, scopes);
   try {
     const service = new GoogleCloudLibrary({ clientId: client, rootPath: 'toolbox1' });
-    const input = data([card('a', 'A', { group: '一级 / 二级', category: '测试' }), card('b', 'B')]);
+    const input = data([card('a', 'A', { group: '一级 / 二级', category: '测试' }), card('b', '中文很长的角色名'.repeat(15), { group: '嵌套中文分类'.repeat(20) })]);
     assert.equal((await service.sync(input)).uploaded, 2);
     const firstWrites = drive.writes(); await new Promise(resolve => setTimeout(resolve, 1100));
     const second = await service.sync(input); assert.equal(second.skipped, 2); assert.equal(drive.writes(), firstWrites);
@@ -80,6 +81,7 @@ test('package portability, sensitive settings exclusion, copy binding remapping,
   const existing = data([card('local', '同名'), card('unrelated', '保留')]);
   const merged = mergeCloudPackages(existing, [pkg]); assert.equal(merged.cards.length, 2); assert.equal(merged.cards[0].id, 'local'); assert.equal(merged.cards[0].versions!.length, 1); assert.equal(merged.chatLogs![0].sourceCardId, 'local');
   assert.equal(existing.cards[0].versions, undefined);
+  assert.throws(() => mergeCloudPackages(data([card('local', '同名')]), [{ ...pkg, data: { cards: [card('x', '同名'), card('y', '同名')] } }]), /多个云端项目/);
   assert.throws(() => mergeCloudPackages(data([card('x'), card('y')]), [{ ...pkg, data: { cards: [card('z')] } }]), /多个同名/);
   assert.throws(() => validateCloudPackage({ ...pkg, data: { apis: [{ id: 'bad' }] } }), /不支持/);
   await assert.rejects(buildCloudPackage({ ...input, stWorldBooks: [] }, 'card', 'a'), /资源缺失/);
