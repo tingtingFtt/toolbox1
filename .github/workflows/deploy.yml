@@ -37,6 +37,7 @@ jobs:
 
       - name: Build website
         env:
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           VITE_GOOGLE_AUTH_BASE_URL: ${{ vars.GOOGLE_AUTH_BASE_URL }}
         run: npx vite build --base=/toolbox1/
 

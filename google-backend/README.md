@@ -1,6 +1,6 @@
 # Google 整页跳转授权服务
 
-这个服务用于 toolbox1 的「Google 登录」：网页整页前往 Google，授权后返回网盘同步页。它可以独立部署，也已接入根目录 `server.ts`。不需要安装额外依赖，运行环境为 Node.js 22 及以上。
+默认的「Google 登录」使用官方弹窗，无需本服务，见 [网页配置说明](../docs/google-browser-login.md)。本服务用于高级设置中的「整页跳转登录（可选）」：网页整页前往 Google，授权后返回网盘同步页。它可以独立部署，也已接入根目录 `server.ts`。不需要安装额外依赖，运行环境为 Node.js 22 及以上。
 
 ## 首次部署
 
@@ -16,9 +16,9 @@
 | `GOOGLE_FRONTEND_URL` | `https://tingtingftt.github.io/toolbox1/`，或你的实际网页地址 |
 | `PORT` | 可选，平台指定端口；默认 3001 |
 
-4. 在 Google 控制台将 **已获授权的重定向 URI** 设置为与 `GOOGLE_REDIRECT_URI` 完全一致的地址。备用弹窗模式另需设置已获授权的 JavaScript 来源（例如 `https://tingtingftt.github.io`，不带路径）。测试模式需将使用者列入测试用户。
+4. 在 Google 控制台将 **已获授权的重定向 URI** 设置为与 `GOOGLE_REDIRECT_URI` 完全一致的地址。默认弹窗模式另需设置已获授权的 JavaScript 来源（例如 `https://tingtingftt.github.io`，不带路径）。测试模式需将使用者列入测试用户。
 5. 打开 `https://你的服务域名/api/google-auth/config`，应返回 `configured: true` 及公开客户端 ID；响应不会返回密钥。
-6. 在网页的「设置 → 网盘同步与回滚 → Google Drive → 高级设置」填写服务地址，例如 `https://你的服务域名`。之后直接点击 **Google 登录**。
+6. 在网页的「设置 → 网盘同步与回滚 → Google Drive → 高级设置」填写服务地址，例如 `https://你的服务域名`。展开整页跳转选项，点击 **整页跳转登录（可选）**。
 
 若希望使用者连服务地址也不必填写：在 GitHub 仓库的 Actions 变量中设置 `GOOGLE_AUTH_BASE_URL`，值为部署后的服务地址，然后重新部署 Pages。部署工作流会将其作为公开构建配置传入。手动构建可设置 `VITE_GOOGLE_AUTH_BASE_URL`。**这两个变量只能放公开服务地址，不能放客户端密钥。**
 

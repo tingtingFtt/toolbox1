@@ -1,7 +1,11 @@
+declare const __GOOGLE_CLIENT_ID__: string | undefined;
+export function defaultGoogleDriveClientId(): string { return typeof __GOOGLE_CLIENT_ID__ === 'string' ? __GOOGLE_CLIENT_ID__.trim() : ''; }
+export function resolveGoogleDriveClientId(clientId = ''): string { return clientId.trim() || defaultGoogleDriveClientId(); }
 export const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 type Token = { access_token?: string; expires_in?: number; scope?: string; error?: string };
 type GoogleOAuth = { initTokenClient(options: { client_id: string; scope: string; include_granted_scopes: boolean; callback: (response: Token) => void; error_callback: (error: { type?: string }) => void }): { requestAccessToken(options: { prompt: string }): void } };
 const sessions = new Map<string, { token: string; expiresAt: number }>();
+const pendingLogins = new Map<string, { id: symbol; reject: (error: Error) => void }>();
 let loading: Promise<void> | undefined;
 const oauth = () => (window as unknown as { google?: { accounts?: { oauth2?: GoogleOAuth } } }).google?.accounts?.oauth2;
 export function loadGoogleIdentity(): Promise<void> {
@@ -11,26 +15,39 @@ export function loadGoogleIdentity(): Promise<void> {
     const script = document.createElement('script');
     const timeout = setTimeout(() => { script.remove(); reject(new Error('Google 登录组件加载超时，请检查网络后重试')); }, 20000);
     script.src = 'https://accounts.google.com/gsi/client'; script.async = true;
-    script.onload = () => { clearTimeout(timeout); oauth() ? resolve() : reject(new Error('Google 登录组件不可用')); };
+    script.onload = () => { clearTimeout(timeout); if (oauth()) resolve(); else { script.remove(); reject(new Error('Google 登录组件不可用')); } };
     script.onerror = () => { clearTimeout(timeout); script.remove(); reject(new Error('无法加载 Google 登录组件，请检查网络')); };
     document.head.appendChild(script);
   }).catch(error => { loading = undefined; throw error; });
   return loading;
 }
 /** Call directly in a button event after the library has loaded, preserving popup activation. */
-export function connectGoogleDrive(clientId: string): Promise<void> {
-  if (!clientId.trim()) return Promise.reject(new Error('请先填写 Google OAuth 客户端 ID'));
+export function connectGoogleDrive(clientId = ''): Promise<void> {
+  clientId = resolveGoogleDriveClientId(clientId);
+  if (!clientId) return Promise.reject(new Error('站点尚未配置 Google 登录，请由管理员设置 Web OAuth 客户端 ID'));
   const api = oauth();
   if (!api) return Promise.reject(new Error('请先加载 Google 登录组件'));
   disconnectGoogleDrive(clientId);
   return new Promise((resolve, reject) => {
-    const client = api.initTokenClient({ client_id: clientId.trim(), scope: GOOGLE_DRIVE_SCOPE, include_granted_scopes: false,
-      callback: result => {
-        if (result.error || !result.access_token || !result.scope?.split(' ').includes(GOOGLE_DRIVE_SCOPE)) { reject(new Error('Google 授权未完成或未授予应用数据权限')); return; }
-        sessions.set(clientId.trim(), { token: result.access_token, expiresAt: Date.now() + Number(result.expires_in || 3600) * 1000 }); resolve();
-      }, error_callback: error => reject(new Error(error.type === 'popup_closed' ? '已取消 Google 登录' : '无法打开 Google 登录窗口，请允许弹窗后重试')),
-    });
-    client.requestAccessToken({ prompt: 'select_account' });
+    const id = Symbol('google-login');
+    pendingLogins.set(clientId, { id, reject });
+    const finish = (error?: Error) => {
+      if (pendingLogins.get(clientId)?.id !== id) return;
+      pendingLogins.delete(clientId);
+      if (error) reject(error); else resolve();
+    };
+    try {
+      const client = api.initTokenClient({ client_id: clientId, scope: GOOGLE_DRIVE_SCOPE, include_granted_scopes: false,
+        callback: result => {
+          if (pendingLogins.get(clientId)?.id !== id) return;
+          if (result.error === 'access_denied') { finish(new Error('已取消 Google 授权，可重新登录')); return; }
+          if (result.error) { finish(new Error('Google 授权失败，请检查站点 OAuth 配置后重试')); return; }
+          try { acceptGoogleDriveToken(clientId, result.access_token || '', Number(result.expires_in ?? 3600), result.scope || ''); finish(); }
+          catch { finish(new Error('Google 授权未完成或未授予有效的 Drive 应用数据权限，请重新授权')); }
+        }, error_callback: error => finish(new Error(error.type === 'popup_closed' ? '已取消 Google 登录' : '无法打开 Google 登录窗口，请允许弹窗后重试')),
+      });
+      client.requestAccessToken({ prompt: 'select_account' });
+    } catch { finish(new Error('无法打开 Google 登录窗口，请重新加载登录组件后重试')); }
   });
 }
 /** Tokens returned by the one-use code/PKCE exchange stay in memory only. */
@@ -39,9 +56,14 @@ export function acceptGoogleDriveToken(clientId: string, token: string, expiresI
   sessions.set(clientId.trim(), { token, expiresAt: Date.now() + expiresIn * 1000 });
 }
 export function googleDriveToken(clientId: string): string {
+  clientId = resolveGoogleDriveClientId(clientId);
   const session = sessions.get(clientId.trim());
   if (!session || session.expiresAt <= Date.now() + 30000) { sessions.delete(clientId.trim()); throw new Error('Google Drive 尚未连接或授权已过期，请重新连接'); }
   return session.token;
 }
 export function isGoogleDriveConnected(clientId: string): boolean { try { googleDriveToken(clientId); return true; } catch { return false; } }
-export function disconnectGoogleDrive(clientId: string) { sessions.delete(clientId.trim()); }
+export function disconnectGoogleDrive(clientId: string) {
+  clientId = resolveGoogleDriveClientId(clientId); sessions.delete(clientId);
+  const pending = pendingLogins.get(clientId); pendingLogins.delete(clientId);
+  pending?.reject(new Error('Google 登录已取消，请重新登录'));
+}
