@@ -1,3 +1,4 @@
+import { useGoogleCloudAutoSync } from './hooks/useGoogleCloudAutoSync';
 import { getGoogleRedirectResult } from './utils/googleAuthRedirect';
 import { flushSync } from 'react-dom';
 import { TavernImportContext } from './hooks/TavernImportContext';
@@ -127,6 +128,7 @@ export default function App() {
   const appDataDirtyRef = useRef(false);
   const appDataHydratedRef = useRef(false);
   const [appDataHydrated, setAppDataHydrated] = useState(false);
+  useGoogleCloudAutoSync(appData, appDataHydrated);
   const [storageLoadError, setStorageLoadError] = useState('');
   
   const [showGroupTagManager, setShowGroupTagManager] = useState(false);

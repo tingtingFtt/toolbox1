@@ -2,9 +2,9 @@ name: Tavern import checks
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'google-oauth.config.json', 'firebase.config.json', 'scripts/test-firebase-login.mjs', 'scripts/test-google-browser-login.mjs', 'google-backend/**', 'server.ts', 'vite.config.ts', 'scripts/test-google-redirect.mjs', 'scripts/test-google-redirect-unit.mjs', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'scripts/test-miu-batch.mjs', 'scripts/test-third-batch.mjs', 'scripts/miu-backup-fixture.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
+    paths: ['src/**', 'google-oauth.config.json', 'firebase.config.json', 'scripts/test-firebase-login.mjs', 'scripts/test-google-cloud-library.mjs', 'scripts/test-google-browser-login.mjs', 'google-backend/**', 'server.ts', 'vite.config.ts', 'scripts/test-google-redirect.mjs', 'scripts/test-google-redirect-unit.mjs', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'scripts/test-miu-batch.mjs', 'scripts/test-third-batch.mjs', 'scripts/miu-backup-fixture.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
   pull_request:
-    paths: ['src/**', 'google-oauth.config.json', 'firebase.config.json', 'scripts/test-firebase-login.mjs', 'scripts/test-google-browser-login.mjs', 'google-backend/**', 'server.ts', 'vite.config.ts', 'scripts/test-google-redirect.mjs', 'scripts/test-google-redirect-unit.mjs', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'scripts/test-miu-batch.mjs', 'scripts/test-third-batch.mjs', 'scripts/miu-backup-fixture.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
+    paths: ['src/**', 'google-oauth.config.json', 'firebase.config.json', 'scripts/test-firebase-login.mjs', 'scripts/test-google-cloud-library.mjs', 'scripts/test-google-browser-login.mjs', 'google-backend/**', 'server.ts', 'vite.config.ts', 'scripts/test-google-redirect.mjs', 'scripts/test-google-redirect-unit.mjs', 'scripts/test-tavern-import.mjs', 'scripts/test-card-surfaces.mjs', 'scripts/test-role-workspace.mjs', 'scripts/test-miu-batch.mjs', 'scripts/test-third-batch.mjs', 'scripts/miu-backup-fixture.mjs', 'package.json', 'package-lock.json', '.github/workflows/tavern-import-check.yml']
 permissions:
   contents: read
 jobs:
@@ -30,5 +30,6 @@ jobs:
       - run: npm run test:google-redirect
       - run: npm run test:google-browser
       - run: npm run test:firebase
+      - run: npm run test:google-cloud
       - run: npm run test:imports
       - run: npm run build

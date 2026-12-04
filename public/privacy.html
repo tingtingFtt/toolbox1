@@ -43,8 +43,10 @@
 
   <section aria-labelledby="google">
     <h2 id="google">2. Google 授权与 Drive 备份</h2>
-    <p>Google Drive 是可选功能。您主动点击连接并完成 Google 账号选择与授权后，本工具使用访问令牌连接您授权的 Drive 应用专用数据空间。当前请求范围为 <code>https://www.googleapis.com/auth/drive.appdata</code>，用于列出、创建、读取、更新和删除本工具的备份对象，不申请浏览整个网盘的权限。</p>
+    <p>Google Drive 是可选功能。您主动点击连接并完成 Google 账号选择与授权后，本工具使用访问令牌连接您授权的 Drive 应用专用数据空间。请求 <code>https://www.googleapis.com/auth/drive.appdata</code> 用于隐藏空间的加密快照，并请求 <code>https://www.googleapis.com/auth/drive.file</code> 用于应用创建或获授权的可见文件和文件夹，不申请浏览整个网盘的权限。</p>
     <p>云端快照包含您选择备份的资料及恢复所需元数据，例如备份时间和用于识别备份来源的浏览器信息。快照内容在浏览器中通过 AES-GCM 加密后上传；恢复时下载并在本地解密。您选择设备密钥或自定义密码保护备份，并自行保管密钥或密码。加密不隐藏所有网络元数据，Google 仍可能处理请求时间、文件大小等服务运行信息。</p>
+    <p><strong>可见云端卡库：</strong>逐卡资料包与 ZIP 备份保存在您的 Google Drive「空间名_Cloud_Cards」文件夹。资料包包含所选卡片及其历史版本、关联世界书、正则、脚本、聊天、人设与附件；整库 ZIP 包含资料集合及分类标签，不包含工具的 API 密钥、登录凭据或设备设置。这些 ZIP 文件不经过应用级加密，能访问您网盘或分享链接的人可能读取内容。需要加密时请使用独立的加密快照功能。您可选定文件下载并合并或另存副本，按 ID 或唯一同名更新时会保留替换前本地角色卡的版本；本地删除不会自动删除云端资料。</p>
+    <p><strong>可选自动同步：</strong>默认关闭。您明确开启后，网页运行期间每 30 分钟向绑定的 Google 账号执行逐卡增量同步或 ZIP 资料备份；网页关闭后不继续运行，后台节流可能推迟执行，授权过期需重新连接。切换账号后需重新开启。云端 ZIP 备份不自动清理，请自行管理网盘配额。可见文件可在卡库界面永久删除，也可在 Google Drive 管理。</p>
     <p>当前 Drive 授权令牌仅保留在页面内存，不写入持久存储；刷新、关闭页面或授权到期后需要重新连接。选择可选的整页跳转授权时，您配置的授权服务会处理授权码及短期兑换凭证；浏览器临时会话存储中的登录校验信息在回调时清除。</p>
     <p><strong>Firebase 账号登录：</strong>使用站点预设 Google 登录时，我们通过 Firebase Authentication 建立 toolbox1 账号。Firebase / Google 会处理账号标识、邮箱、显示名称、头像及认证会话，用于识别用户和维持登录；本工具界面显示邮箱或显示名称。Firebase SDK 在当前浏览器保存账号与认证会话，并可自动更新本站身份凭据，直到您退出账号、删除账号或清理站点数据。Firebase 身份凭据与 Drive 访问令牌不同，不会替代或自动续期 Drive 授权。本工具不把 Firebase 身份凭据发送到您的 AI 或网盘服务，也未启用 Firestore、Firebase Cloud Storage 或 Analytics。您的卡库和聊天不会仅因登录而上传到 Firebase。同一浏览器的本地资料不按 Firebase 账号隔离，退出或切换账号不会自动清空或切换本地卡库；公共设备请另行导出和清理资料。</p>
   </section>

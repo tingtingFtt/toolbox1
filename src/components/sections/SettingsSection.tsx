@@ -3892,6 +3892,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
       {activeTab === 'cloud_sync' && (
         <div data-design-id="settings-tab-cloud-sync-content" className="space-y-5 animate-in fade-in duration-200">
           <CloudSyncSettingsPanel
+            updateAppData={updateAppData}
             appData={appData}
             onRestoreData={(restoredData) => {
               updateAppData(prev => ({
