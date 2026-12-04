@@ -10,7 +10,7 @@ const handler=createGoogleAuthHandler({env,passthrough:true,fetchImpl:async(url,
  assert.equal(url,'https://oauth2.googleapis.com/token');assert.equal(init.body.get('client_secret'),'backend-only-secret');assert.ok(init.body.get('code_verifier'));exchangeCalls++;
  return Response.json({access_token:'redirect-test-access-token',expires_in:3600,token_type:'Bearer',scope});
 }});
-const vite=await createViteServer({server:{middlewareMode:true,hmr:false},appType:'spa'});
+const vite=await createViteServer({define:{__GOOGLE_CLIENT_ID__:JSON.stringify('redirect-fixture.apps.googleusercontent.com')},server:{middlewareMode:true,hmr:false},appType:'spa'});
 const server=http.createServer((req,res)=>handler(req,res,()=>vite.middlewares(req,res)));
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port;env.GOOGLE_FRONTEND_URL=base+'/';env.GOOGLE_REDIRECT_URI=base+'/api/google-auth/callback';

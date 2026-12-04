@@ -46,7 +46,7 @@
     <p>Google Drive 是可选功能。您主动点击连接并完成 Google 账号选择与授权后，本工具使用访问令牌连接您授权的 Drive 应用专用数据空间。当前请求范围为 <code>https://www.googleapis.com/auth/drive.appdata</code>，用于列出、创建、读取、更新和删除本工具的备份对象，不申请浏览整个网盘的权限。</p>
     <p>云端快照包含您选择备份的资料及恢复所需元数据，例如备份时间和用于识别备份来源的浏览器信息。快照内容在浏览器中通过 AES-GCM 加密后上传；恢复时下载并在本地解密。您选择设备密钥或自定义密码保护备份，并自行保管密钥或密码。加密不隐藏所有网络元数据，Google 仍可能处理请求时间、文件大小等服务运行信息。</p>
     <p>当前 Drive 授权令牌仅保留在页面内存，不写入持久存储；刷新、关闭页面或授权到期后需要重新连接。选择可选的整页跳转授权时，您配置的授权服务会处理授权码及短期兑换凭证；浏览器临时会话存储中的登录校验信息在回调时清除。</p>
-    <p><strong>Firebase 登录状态：</strong>截至本政策更新时，本站尚未启用 Firebase Authentication 账号登录。后续若启用，登录时会由 Firebase / Google 处理账号标识、邮箱、显示名称、头像及认证会话，用于识别用户和维持登录；启用前将同步更新本政策及登录提示。注册 Firebase 项目本身不会把本地卡库上传到 Firebase 数据库。</p>
+    <p><strong>Firebase 账号登录：</strong>使用站点预设 Google 登录时，我们通过 Firebase Authentication 建立 toolbox1 账号。Firebase / Google 会处理账号标识、邮箱、显示名称、头像及认证会话，用于识别用户和维持登录；本工具界面显示邮箱或显示名称。Firebase SDK 在当前浏览器保存账号与认证会话，并可自动更新本站身份凭据，直到您退出账号、删除账号或清理站点数据。Firebase 身份凭据与 Drive 访问令牌不同，不会替代或自动续期 Drive 授权。本工具不把 Firebase 身份凭据发送到您的 AI 或网盘服务，也未启用 Firestore、Firebase Cloud Storage 或 Analytics。您的卡库和聊天不会仅因登录而上传到 Firebase。同一浏览器的本地资料不按 Firebase 账号隔离，退出或切换账号不会自动清空或切换本地卡库；公共设备请另行导出和清理资料。</p>
   </section>
 
   <section aria-labelledby="services">
@@ -74,6 +74,7 @@
       <li><strong>本地保留期限：</strong>资料通常保留到您删除、浏览器清理或设备丢失为止；浏览器也可能因存储压力回收数据。删除当前资料不保证自动删除已导出的文件、历史副本或云端备份。</li>
       <li><strong>云端删除：</strong>当前同步流程保留最近 10 次快照清单；旧清单的清理不等于清除全部云端文件对象。Google Drive 应用数据还可在 Drive 网页版“设置 → 管理应用”中找到对应 OAuth 应用，并使用“删除隐藏的应用数据”（如该选项可用）。其他网盘请在对应服务中删除备份；下载到本地的副本需另行删除。</li>
       <li><strong>撤销授权：</strong>“断开连接”清除当前工具的内存授权，不删除网盘数据，也不等于撤销 Google 账号授权。您可在 <a href="https://myaccount.google.com/connections" rel="noreferrer">Google 账号的第三方连接管理</a>中移除本应用的访问权限。撤销授权与删除已有备份是两个独立操作。</li>
+      <li><strong>退出与账号删除：</strong>在 Google Drive 连接区点击“退出账号”会清除本站 Firebase 登录状态及当前页面的 Drive 连接，不删除本地资料或个人网盘备份。若要删除 Firebase 账号，请使用下方支持邮箱联系维护者并说明登录邮箱；维护者核验身份后在 Firebase Authentication 中删除对应账号记录。删除账号不自动删除个人网盘备份或设备副本，这些资料需按上述方法分别处理。</li>
       <li><strong>联系维护者：</strong>您可通过下方邮箱提出隐私或删除请求。对仅保存在您浏览器、设备或个人网盘中的内容，维护者无法远程代为删除，会提供对应操作说明；已发送给第三方的内容需按该服务的流程处理。</li>
     </ul>
   </section>

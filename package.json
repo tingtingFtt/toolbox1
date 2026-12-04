@@ -17,7 +17,8 @@
     "test:google-auth": "node --test google-backend/handler.test.mjs && node --import tsx --test scripts/test-google-redirect-unit.mjs",
     "test:google-redirect": "node scripts/test-google-redirect.mjs",
     "start:google-auth": "node google-backend/server.mjs",
-    "test:google-browser": "node scripts/test-google-browser-login.mjs"
+    "test:google-browser": "node scripts/test-google-browser-login.mjs",
+    "test:firebase": "node scripts/test-firebase-login.mjs"
   },
   "dependencies": {
     "@types/cors": "^2.8.19",
@@ -28,6 +29,7 @@
     "esbuild": "^0.28.2",
     "express": "^5.2.1",
     "fflate": "^0.8.2",
+    "firebase": "12.17.1",
     "glob": "^13.0.6",
     "idb-keyval": "^6.3.0",
     "lucide-react": "^0.344.0",
