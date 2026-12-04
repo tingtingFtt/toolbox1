@@ -939,7 +939,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
             <h2 data-design-id="home-backup-section-title" className="main-section-title">数据安全与多格式备份中心</h2>
           </div>
           <p className="text-[10px] text-zinc-500 dark:text-zinc-400 pl-7 text-left">
-            所有数据完全保存在当前浏览器本地（IndexedDB/LocalStorage）。支持单文件导出与超大数据分批分卷导出。
+            资料默认保存在当前浏览器；使用云同步或 AI 时，按您的操作发送至对应服务。支持单文件与分批分卷导出。
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
@@ -955,6 +955,9 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
           </BaseButton>
         </div>
       </BaseCard>
+      <footer className="text-center text-xs text-zinc-500 py-3">
+        <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4" data-design-id="home-privacy-link">隐私政策</a>
+      </footer>
     </div>
   );
 };

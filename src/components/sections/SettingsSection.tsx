@@ -3912,6 +3912,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               <Info className="w-4 h-4 text-zinc-500" />
               关于 TavernVault 酒馆综合管理工具箱
             </h2>
+            <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noopener noreferrer" className="text-xs underline underline-offset-4" data-design-id="settings-privacy-link">隐私政策与数据删除说明</a>
             <div className="text-[10px] text-zinc-600 dark:text-zinc-300 leading-relaxed space-y-2">
               <p>
                 <strong>版本：</strong> v2.1.0 (宋式美学增量同步版)
@@ -3924,7 +3925,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 <li>完全支持角色卡 (PNG/JSON)、世界书、正则脚本、快捷脚本、聊天记录等多格式解析。</li>
                 <li>支持宋式雅致 11 款灵感色调与现代毛玻璃双风格无缝切换。</li>
                 <li>支持全量结构化归档压缩包导出，包含所有图片、多版本清晰分类与说明。</li>
-                <li>本地优先架构，数据与 API Key 均仅驻留于本地浏览器，保障极致私密性。</li>
+                <li>本地优先保存；使用云同步、AI 或其他在线功能时，相关资料与凭据会发送至您选择的服务。</li>
               </ul>
             </div>
           </BaseCard>
