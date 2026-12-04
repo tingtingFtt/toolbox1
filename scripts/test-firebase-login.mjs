@@ -7,6 +7,8 @@ const config=JSON.parse(await readFile('firebase.config.json','utf8'));
 const driveScope='https://www.googleapis.com/auth/drive.appdata';
 let backendCalls=0, exchanges=0, driveCalls=0, firebaseError=false, denyScope=false, holdExchange=false, releaseExchange;
 let selected='A';
+let driveResponseSeen;const firstDriveResponse=new Promise(resolve=>{driveResponseSeen=resolve;});
+async function waitForDriveResponse(){let timer;try{await Promise.race([firstDriveResponse,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Drive response was not received after login')),15000);})]);}finally{clearTimeout(timer);}}
 const claims=uid=>Buffer.from(JSON.stringify({iss:`https://securetoken.google.com/${config.projectId}`,aud:config.projectId,sub:uid,user_id:uid,iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+3600,auth_time:Math.floor(Date.now()/1000),firebase:{identities:{'google.com':[uid]},sign_in_provider:'google.com'}})).toString('base64url');
 const idToken=uid=>'eyJhbGciOiJSUzI1NiJ9.'+claims(uid)+'.test-signature';
 const user=letter=>({localId:'firebase-user-'+letter,email:`user-${letter.toLowerCase()}@example.com`,emailVerified:true,displayName:'User '+letter,providerUserInfo:[{providerId:'google.com',rawId:'google-'+letter,email:`user-${letter.toLowerCase()}@example.com`,displayName:'User '+letter}],createdAt:String(Date.now()),lastLoginAt:String(Date.now())});
@@ -36,7 +38,7 @@ async function instrument(page){page.on('pageerror',error=>errors.push(error.mes
   if(url.pathname.endsWith('accounts:lookup')){const body=JSON.parse(request.postData());const payload=JSON.parse(Buffer.from(body.idToken.split('.')[1],'base64url'));const letter=payload.sub.slice(-1);await request.respond({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({users:[user(letter)]})});return;}
   throw new Error('Unexpected Firebase request '+url.pathname);
  }
- if(url.origin==='https://www.googleapis.com'){driveCalls++;assert.match(request.headers().authorization,/^Bearer google-drive-token-[AB]$/);await request.respond({status:200,contentType:'application/json',headers:cors,body:'{"files":[]}'});return;}
+ if(url.origin==='https://www.googleapis.com'){driveCalls++;assert.match(request.headers().authorization,/^Bearer google-drive-token-[AB]$/);await request.respond({status:200,contentType:'application/json',headers:cors,body:'{"files":[]}'});driveResponseSeen();return;}
  if(url.protocol==='https:'){await request.abort();return;}await request.continue();
  });}
 const click=async(page,text)=>{const handle=await page.evaluateHandle(text=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===text),text);assert.ok(handle.asElement(),text);await handle.asElement().click();await handle.dispose().catch(()=>{});};
@@ -48,7 +50,7 @@ try{
  const page=await browser.newPage();await page.setViewport({width:1280,height:900});await instrument(page);await page.goto(base,{waitUntil:'networkidle0'});await openCloud(page);
  await page.evaluate(()=>localStorage.setItem('firebase-local-data-sentinel','keep-local-library'));
  assert.equal(await page.$eval('[aria-label="Google OAuth 客户端 ID"]',e=>e.value),'');
- await authorize(page,'Google 登录');await waitText(page,'已连接（本次页面会话）');await waitText(page,'user-a@example.com');assert.equal(exchanges,1);assert.ok(driveCalls>0);assert.equal(backendCalls,0);
+ await authorize(page,'Google 登录');await waitText(page,'已连接（本次页面会话）');await waitText(page,'user-a@example.com');assert.equal(exchanges,1);await waitForDriveResponse();assert.ok(driveCalls>0);assert.equal(backendCalls,0);
  const call=await page.evaluate(()=>window.__googleCalls[0]);assert.equal(call.clientId,config.googleClientId);assert.equal(call.active,true);assert.ok(call.scope.includes(driveScope)&&call.scope.includes('openid')&&call.scope.includes('email')&&call.scope.includes('profile'));
  const storage=await page.evaluate(async()=>{const output={local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage),db:[]};for(const item of await indexedDB.databases()){const db=await new Promise((resolve,reject)=>{const request=indexedDB.open(item.name);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});for(const name of db.objectStoreNames){const values=await new Promise((resolve,reject)=>{const request=db.transaction(name).objectStore(name).getAll();request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});output.db.push(JSON.stringify(values));}db.close();}return JSON.stringify(output);});assert.ok(storage.includes('firebase-refresh-A'));assert.ok(!storage.includes('google-drive-token-A'),'Drive token must not persist anywhere');
  await page.reload({waitUntil:'networkidle0'});await openCloud(page);await waitText(page,'user-a@example.com');await waitText(page,'Drive 未连接或授权已过期');assert.equal(await page.evaluate(()=>window.__googleCalls.length),0);assert.equal(exchanges,1);

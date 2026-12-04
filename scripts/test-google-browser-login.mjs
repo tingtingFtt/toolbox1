@@ -4,6 +4,8 @@ import { createServer as createViteServer } from 'vite';
 import puppeteer from 'puppeteer';
 const siteId='site-preset.apps.googleusercontent.com',scope='https://www.googleapis.com/auth/drive.appdata';
 let backendCalls=0,driveCalls=0,scriptFailure=false;
+let driveResponseSeen;const firstDriveResponse=new Promise(resolve=>{driveResponseSeen=resolve;});
+async function waitForDriveResponse(){let timer;try{await Promise.race([firstDriveResponse,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Drive response was not received after login')),15000);})]);}finally{clearTimeout(timer);}}
 const sdk=`window.__googleCalls=[];window.google={accounts:{oauth2:{initTokenClient(options){return{requestAccessToken(){
  window.__googleCalls.push({clientId:options.client_id,scope:options.scope,active:navigator.userActivation.isActive});
  if(window.__blockPopup){options.error_callback({type:'popup_failed_to_open'});return;}
@@ -27,7 +29,7 @@ try{
   if(url.origin==='https://accounts.google.com'&&url.pathname==='/gsi/client'){await request.respond({status:scriptFailure?503:200,contentType:'application/javascript',headers:{'Cache-Control':'no-store'},body:scriptFailure?'':sdk});return;}
   if(url.origin==='https://www.googleapis.com'){
    if(request.method()==='OPTIONS'){await request.respond({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'},body:''});return;}
-   driveCalls++;assert.equal(request.headers().authorization,'Bearer browser-only-access-token');await request.respond({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"files":[]}'});return;
+   driveCalls++;assert.equal(request.headers().authorization,'Bearer browser-only-access-token');await request.respond({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"files":[]}'});driveResponseSeen();return;
   }
   if(url.protocol==='https:'){await request.abort();return;}await request.continue();
  });
@@ -39,7 +41,7 @@ try{
  assert.equal(await page.$eval('[aria-label="Google OAuth 客户端 ID"]',element=>element.closest('details').open),false);
  const popupReady=new Promise(resolve=>page.once('popup',resolve));await click('Google 登录');const popup=await popupReady;await popup.waitForSelector('#authorize');await popup.click('#authorize');
  await page.waitForFunction(()=>document.querySelector('[aria-label="Google Drive 连接"]').textContent.includes('已连接（本次页面会话）'));
- assert.equal(page.url(),base+'/');assert.equal(backendCalls,0);assert.ok(driveCalls>0);
+ await waitForDriveResponse();assert.equal(page.url(),base+'/');assert.equal(backendCalls,0);assert.ok(driveCalls>0);
  const call=await page.evaluate(()=>window.__googleCalls[0]);assert.deepEqual(call,{clientId:siteId,scope,active:true});
  const stored=await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage),id:JSON.parse(localStorage.getItem('tavern_vault_cloud_sync_config')).googleDrive.clientId}));assert.equal(stored.id,siteId);assert.ok(!stored.local.includes('browser-only-access-token')&&!stored.session.includes('browser-only-access-token'));
  const deniedPopup=new Promise(resolve=>page.once('popup',resolve));await click('切换 Google 账号');const denied=await deniedPopup;await denied.waitForSelector('#deny');await denied.click('#deny');await page.waitForFunction(()=>document.querySelector('[aria-label="Google Drive 连接"]').textContent.includes('已取消 Google 授权'));
