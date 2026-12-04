@@ -41,12 +41,12 @@ async function instrument(page){page.on('pageerror',error=>errors.push(error.mes
  if(url.origin==='https://www.googleapis.com'){driveCalls++;assert.match(request.headers().authorization,/^Bearer google-drive-token-[AB]$/);await request.respond({status:200,contentType:'application/json',headers:cors,body:'{"files":[]}'});driveResponseSeen();return;}
  if(url.protocol==='https:'){await request.abort();return;}await request.continue();
  });}
-const click=async(page,text)=>{const handle=await page.evaluateHandle(text=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===text),text);assert.ok(handle.asElement(),text);await handle.asElement().click();await handle.dispose().catch(()=>{});};
+const click=async(page,text)=>{await page.bringToFront();const handle=await page.evaluateHandle(text=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===text),text);assert.ok(handle.asElement(),text);await handle.asElement().click();await handle.dispose().catch(()=>{});};
 const waitText=(page,text)=>page.waitForFunction(text=>document.querySelector('[aria-label="Google Drive 连接"]')?.textContent.includes(text),{timeout:30000},text);
 const openCloud=async page=>{await page.waitForSelector('[data-design-id="header-menu-btn"]',{timeout:60000});await page.click('[data-design-id="header-menu-btn"]');await page.waitForFunction(()=>document.querySelector('[data-design-id="app-sidebar"]').getBoundingClientRect().left>=0);await page.click('[data-design-id="sidebar-settings-btn"]');await page.waitForSelector('[data-design-id="settings-tab-cloud_sync"]',{visible:true});await page.click('[data-design-id="settings-tab-cloud_sync"]');await click(page,'Google Drive');await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>['Google 登录','连接 Google Drive','切换 Google 账号'].includes(b.textContent.trim())&&!b.disabled),{timeout:60000});};
 async function authorize(page,label){const ready=new Promise(resolve=>page.once('popup',resolve));await click(page,label);const popup=await ready;await popup.waitForSelector('#authorize');await popup.click('#authorize');}
 try{
- browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN||await puppeteer.executablePath(),headless:true,args:['--no-sandbox']});
+ browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN||await puppeteer.executablePath(),headless:true,protocolTimeout:45000,args:['--no-sandbox']});
  page=await browser.newPage();await page.setViewport({width:1280,height:900});await instrument(page);await page.goto(base,{waitUntil:'networkidle0'});await openCloud(page);
  await page.evaluate(()=>localStorage.setItem('firebase-local-data-sentinel','keep-local-library'));
  assert.equal(await page.$eval('[aria-label="Google OAuth 客户端 ID"]',e=>e.value),'');
