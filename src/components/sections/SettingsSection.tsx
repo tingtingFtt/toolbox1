@@ -1,5 +1,5 @@
+import { TavernSettingsPanel } from '../settings/TavernSettingsPanel';
 import { AITaskCenter } from '../ai/AITaskCenter';
-import { streamSillyTavernFiles } from '../../utils/sillyTavernApi';
 import { runTavernImport, isTavernImportRunning } from '../../utils/tavernImportPipeline';
 import { createSafeJsonBlob } from '../../utils';
 import { CustomSelect } from '../ui/CustomSelect';
@@ -39,12 +39,6 @@ import { DeleteConfirmationModal } from '../ui/UnifiedModal';
 import { saveUserPalette, CustomThemePalette } from '../../utils/themeCustomizer';
 import { FLAT_THEMES } from '../ui/ThemeDrawer';
 import { ThemeColorCustomizer } from '../ui/ThemeColorCustomizer';
-import {
-  testSillyTavernConnection,
-  pullFromSillyTavern,
-  TavernConnectionStatus
-} from '../../utils/sillyTavernApi';
-import { PushToTavernModal } from '../modals/PushToTavernModal';
 import { processCardImportList, DuplicatePromptHandler } from '../../utils/cardImportProcessor';
 import { autoAssociateAllAssets } from '../../utils/associationEngine';
 import { createImportAbortController, abortActiveImport, isImportAborted } from '../../utils/importCancellation';
@@ -333,15 +327,6 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
   const [newApiUrl, setNewApiUrl] = useState('');
   const [newApiKey, setNewApiKey] = useState('');
   const [newApiModel, setNewApiModel] = useState('gpt-4o');
-
-  // --- SillyTavern Network Interoperability States ---
-  const [tavernUrl, setTavernUrl] = useState(() => localStorage.getItem('st_vault_tavern_url') || 'http://127.0.0.1:8000');
-  const [tavernApiKey, setTavernApiKey] = useState(() => localStorage.getItem('st_vault_tavern_api_key') || '');
-  const [showTavernApiKey, setShowTavernApiKey] = useState(false);
-  const [isTestingTavern, setIsTestingTavern] = useState(false);
-  const [isPullingTavern, setIsPullingTavern] = useState(false);
-  const [tavernStatus, setTavernStatus] = useState<TavernConnectionStatus>({ status: 'disconnected' });
-  const [isPushModalOpen, setIsPushModalOpen] = useState(false);
 
   // --- SillyTavern Directory Archive Points States ---
   const [archivePoints, setArchivePoints] = useState<Array<{
@@ -1744,45 +1729,6 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
     e.target.value = '';
   };
 
-  // --- Tavern Interoperability Handlers ---
-  const handleSaveTavernAddress = () => {
-    const cleanUrl = (tavernUrl || '').trim();
-    localStorage.setItem('st_vault_tavern_url', cleanUrl);
-    localStorage.setItem('st_vault_tavern_api_key', tavernApiKey.trim());
-    showToast?.('酒馆服务配置已保存', 'success');
-  };
-
-  const handleTestTavernConnection = async () => {
-    setIsTestingTavern(true);
-    try {
-      const res = await testSillyTavernConnection(tavernUrl, tavernApiKey);
-      setTavernStatus(res);
-      if (res.status === 'connected') {
-        showToast?.(`酒馆连接成功！延迟: ${res.latencyMs}ms (${res.serverVersion})`, 'success');
-      } else {
-        showToast?.(res.errorMessage || '连接失败，请检查酒馆服务', 'error');
-      }
-    } catch (e: any) {
-      setTavernStatus({ status: 'error', errorMessage: e.message || '网络异常' });
-      showToast?.(`连接失败: ${e.message}`, 'error');
-    } finally {
-      setIsTestingTavern(false);
-    }
-  };
-
-  const handlePullFromTavern = async () => {
-    if (isTavernImportRunning()) { showToast?.('已有导入任务进行中，请先完成或取消', 'info'); return; }
-    setIsPullingTavern(true);
-    const controller = createImportAbortController();
-    setBatchImportProgress?.({ isActive: true, isMinimized: false, total: 0, current: 0, currentName: '正在连接酒馆服务…', currentPhase: 'parsing', startTime: Date.now(), stats: { added: 0, updatedVersion: 0, distinctCard: 0, overwritten: 0, skipped: 0, stagedDuplicates: 0, failed: 0 }, stagedCards: [], isCompleted: false, onCancelImport: abortActiveImport });
-    try {
-      const result = await runTavernImport(streamSillyTavernFiles(tavernUrl, tavernApiKey, controller.signal), appData, { signal: controller.signal, source: 'tavern', group: '酒馆拉取', onProgress: p => setBatchImportProgress?.(prev => prev && ({ ...prev, total: p.total, current: p.current, currentName: p.name, currentPhase: p.phase, stats: { ...prev.stats, added: p.stats.added, skipped: p.stats.skipped, stagedDuplicates: p.stats.staged, failed: p.stats.failed } })) });
-      setBatchImportProgress?.(prev => prev && ({ ...prev, current: result.processed, total: result.total, currentName: result.cancelled ? '已取消，已完成的批次保留' : '酒馆拉取完成', currentPhase: result.cancelled ? 'aborted' : 'complete', isCompleted: true }));
-      showToast?.(`酒馆拉取${result.cancelled ? '已取消' : '完成'}：新增 ${result.stats.added}，重复 ${result.stats.skipped}，暂存 ${result.stats.staged}，失败 ${result.stats.failed}`, 'info');
-    } catch (error: any) { showToast?.(`酒馆拉取停止：${error.message}`, 'error'); setBatchImportProgress?.(null); }
-    finally { setIsPullingTavern(false); }
-  };
-
   const handleCreateArchivePoint = async () => {
     if (canUseFSA) {
       try {
@@ -2538,169 +2484,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             )}
           </BaseCard>
 
-          {/* Local Tavern Panel: Fully Interactive & Functional */}
-          <BaseCard designId="settings-tavern-api-panel" className="space-y-4 relative overflow-hidden mt-5">
-            <div className="absolute top-0 left-0 w-1.5 h-full bg-[var(--accent,#D97706)]"></div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h2 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                  <Server className="w-4 h-4 text-[var(--accent,#D97706)]" />
-                  酒馆文件互通
-                </h2>
-                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  网络链接与文件夹存档彼此独立，可按酒馆环境任选或同时使用；角色卡同步不会改动酒馆的其他资料。
-                </p>
-              </div>
-
-              {tavernStatus.status === 'connected' ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex-shrink-0 self-start sm:self-auto">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  服务在线 ({tavernStatus.latencyMs}ms)
-                </span>
-              ) : tavernStatus.status === 'error' ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex-shrink-0 self-start sm:self-auto">
-                  <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                  未连接
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 flex-shrink-0 self-start sm:self-auto">
-                  <span className="w-2 h-2 rounded-full bg-zinc-400"></span>
-                  就绪待测
-                </span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* 01: 链接互通 */}
-              <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 space-y-3 bg-zinc-50/80 dark:bg-zinc-800/40 flex flex-col justify-between">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Globe className="w-4 h-4 text-[var(--accent,#D97706)]" />
-                      <div>
-                        <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">链接互通</div>
-                        <div className="text-[10px] text-zinc-500">连接正在运行的 SillyTavern 服务 API</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] font-bold text-zinc-700 dark:text-zinc-300">
-                      <span>酒馆服务地址 <span className="font-normal text-zinc-400 italic">本机或局域网</span></span>
-                      <div className="flex items-center gap-1 font-normal self-start sm:self-auto">
-                        <button
-                          type="button"
-                          onClick={() => setTavernUrl('http://127.0.0.1:8000')}
-                          className="text-[10px] px-1 py-0 h-4 min-h-0 text-[var(--accent,#D97706)] hover:underline cursor-pointer leading-none inline-flex items-center bg-transparent border-0"
-                        >
-                          默认(8000)
-                        </button>
-                        <span className="text-zinc-400 leading-none">·</span>
-                        <button
-                          type="button"
-                          onClick={() => setTavernUrl('http://localhost:8000')}
-                          className="text-[10px] px-1 py-0 h-4 min-h-0 text-[var(--accent,#D97706)] hover:underline cursor-pointer leading-none inline-flex items-center bg-transparent border-0"
-                        >
-                          localhost
-                        </button>
-                      </div>
-                    </div>
-                    <BaseInput
-                      type="text"
-                      value={tavernUrl}
-                      onChange={(e: any) => setTavernUrl(e.target.value)}
-                      className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-[10px] font-mono outline-none focus:border-[var(--accent,#D97706)] focus:ring-1 focus:ring-[var(--accent,#D97706)]"
-                      placeholder="http://127.0.0.1:8000"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[10px] text-zinc-500">
-                      <span>API 访问令牌/密钥 (可选)</span>
-                      <BaseButton
-                        type="button"
-                        onClick={() => setShowTavernApiKey(!showTavernApiKey)}
-                        className="text-[10px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
-                      >
-                        {showTavernApiKey ? '隐藏' : '显示'}
-                      </BaseButton>
-                    </div>
-                    <BaseInput
-                      type={showTavernApiKey ? 'text' : 'password'}
-                      value={tavernApiKey}
-                      onChange={(e: any) => setTavernApiKey(e.target.value)}
-                      className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2.5 py-1 text-[10px] font-mono outline-none focus:border-[var(--accent,#D97706)]"
-                      placeholder="若酒馆开启鉴权请输入，未开启可留空..."
-                    />
-                  </div>
-
-                  <div className="bg-[var(--accent)]/10 text-[var(--accent-hover,#B45309)] p-2.5 rounded-lg text-[10px] flex flex-col gap-1 leading-relaxed">
-                    <div className="flex items-center gap-1.5 font-bold">
-                      <Zap className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span>自动保持会话与双向流动</span>
-                    </div>
-                    <span>测试通过后，可一键拉取酒馆角色列表/世界书，或将卡库中的角色卡直接推送到酒馆。</span>
-                  </div>
-                </div>
-
-                <div className="pt-2 space-y-2">
-                  <div className="flex flex-wrap gap-2">
-                    <BaseButton
-                      type="button"
-                      onClick={handleSaveTavernAddress}
-                      className="px-2.5 py-1 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 rounded-lg text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      保存配置
-                    </BaseButton>
-                    <BaseButton
-                      type="button"
-                      onClick={handleTestTavernConnection}
-                      disabled={isTestingTavern}
-                      className="px-2.5 py-1 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg text-[10px] font-bold text-zinc-700 dark:text-zinc-300 transition-colors flex items-center gap-1.5 disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      {isTestingTavern && <Loader2 className="w-3 h-3 animate-spin text-[var(--accent)]" />}
-                      <span>{isTestingTavern ? '测试中...' : '测试连接'}</span>
-                    </BaseButton>
-                    <BaseButton
-                      type="button"
-                      onClick={handlePullFromTavern}
-                      disabled={isPullingTavern}
-                      className="px-2.5 py-1 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg text-[10px] font-bold text-zinc-700 dark:text-zinc-300 transition-colors flex items-center gap-1.5 disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      {isPullingTavern && <Loader2 className="w-3 h-3 animate-spin text-[var(--accent)]" />}
-                      <span>{isPullingTavern ? '拉取中...' : '↓ 从酒馆拉取'}</span>
-                    </BaseButton>
-                    <BaseButton
-                      type="button"
-                      onClick={() => setIsPushModalOpen(true)}
-                      className="px-2.5 py-1 border border-[var(--accent,#D97706)] text-[var(--accent-hover,#B45309)] hover:bg-[var(--accent,#D97706)]/10 rounded-lg text-[10px] font-bold transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <Send className="w-3 h-3" />
-                      <span>↑ 选择推送</span>
-                    </BaseButton>
-                  </div>
-
-                  <div className="text-[10px] text-zinc-500 flex items-center gap-1.5">
-                    {tavernStatus.status === 'connected' ? (
-                      <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        已连接: {tavernStatus.serverVersion} (延迟 {tavernStatus.latencyMs}ms)
-                      </span>
-                    ) : tavernStatus.status === 'error' ? (
-                      <span className="text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 truncate" title={tavernStatus.errorMessage}>
-                        <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-                        {tavernStatus.errorMessage}
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-600"></span>
-                        尚未测试连接
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
+          <TavernSettingsPanel appData={appData} updateAppData={updateAppData} showToast={showToast} setBatchImportProgress={setBatchImportProgress}>
               {/* 02: 文件夹存档 */}
               <div id="folder-archive-section" className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 space-y-3 bg-zinc-50/80 dark:bg-zinc-800/40 flex flex-col justify-between">
                 <div className="space-y-3">
@@ -2783,8 +2567,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   提示：支持直接读取 SillyTavern 的 public/data 文件夹。
                 </div>
               </div>
-            </div>
-          </BaseCard>
+          </TavernSettingsPanel>
 
           {/* Data & Safety Panel: Fully Functional */}
           <BaseCard designId="settings-data-safety-panel" className="p-5 sm:p-6 space-y-4 relative overflow-hidden mt-5">
@@ -3265,17 +3048,6 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             </div>
           )}
 
-          {/* Push To Tavern Modal */}
-          <PushToTavernModal
-            isOpen={isPushModalOpen}
-            onClose={() => setIsPushModalOpen(false)}
-            appData={appData}
-            updateAppData={updateAppData}
-            serverUrl={tavernUrl}
-            apiKey={tavernApiKey}
-            isOnline={tavernStatus.status === 'connected'}
-            showToast={showToast}
-          />
 
         </div>
       )}

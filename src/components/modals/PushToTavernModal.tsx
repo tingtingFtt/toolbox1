@@ -1,7 +1,7 @@
+import { CardCover } from '../ui/CardCover';
 import React, { useState, useMemo } from 'react';
 import { CustomSelect } from '../ui/CustomSelect';
 import { BaseButton } from '../ui/BaseButton';
-import { BaseInput } from '../ui/BaseInput';
 import { BaseCard } from '../ui/BaseCard';
 import {
   X,
@@ -25,8 +25,6 @@ import {
 import { CardEntry, AppData } from '../../types';
 import { getCardDisplayName, getCardCreator, generateCardPngBlob } from '../../utils';
 import { pushCardToSillyTavern, packageCardsForSillyTavern } from '../../utils/sillyTavernApi';
-import { compareCards } from '../../utils/diffEngine';
-import { isFixedSystemTag, isTavernCard } from '../../utils/tagUtils';
 
 interface PushToTavernModalProps {
   isOpen: boolean;
@@ -52,73 +50,12 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGroup, setSelectedGroup] = useState<string>('all');
   const [selectedTag, setSelectedTag] = useState<string>('all');
-  const [onlyShowPushable, setOnlyShowPushable] = useState(true);
+  const [forceResend, setForceResend] = useState(false);
   const [selectedCardIds, setSelectedCardIds] = useState<Set<string>>(new Set());
   const [isPushing, setIsPushing] = useState(false);
   const [pushProgress, setPushProgress] = useState<{ current: number; total: number; cardName: string } | null>(null);
 
   const cards = appData.cards || [];
-
-  // Evaluate Tavern Push Eligibility for all cards
-  const pushEligibilityMap = useMemo(() => {
-    const map = new Map<string, { canPush: boolean; reason?: string }>();
-
-    // Separate tavern cards in current vault
-    const tavernCardsInVault = cards.filter(c => isTavernCard(c));
-
-    for (const card of cards) {
-      // Rule 1: A card that already has Tavern tag cannot be pushed/imported to Tavern
-      if (isTavernCard(card)) {
-        map.set(card.id, {
-          canPush: false,
-          reason: '已带有酒馆标签（已在酒馆或来自酒馆），不可重复导入'
-        });
-        continue;
-      }
-
-      // Rule 2: If a local card or its version matches an existing Tavern card, cannot import
-      const sameNameTavernCards = tavernCardsInVault.filter(
-        tc => (tc.name || '').trim().toLowerCase() === (card.name || '').trim().toLowerCase()
-      );
-
-      let hasIdenticalMatch = false;
-      let matchedReason = '';
-
-      if (sameNameTavernCards.length > 0) {
-        for (const tc of sameNameTavernCards) {
-          const diff = compareCards(card, tc);
-          if (diff.status === 'identical') {
-            hasIdenticalMatch = true;
-            matchedReason = `当前卡面版本与酒馆卡 [${tc.name}] 完全一致，不可重复导入`;
-            break;
-          }
-          if (tc.versions && tc.versions.length > 0) {
-            for (const ver of tc.versions) {
-              if (ver.data && compareCards(card, ver.data).status === 'identical') {
-                hasIdenticalMatch = true;
-                matchedReason = `内容与酒馆卡 [${tc.name}] 的历史版本 (${ver.versionLabel || 'v' + ver.versionNumber}) 完全一致，无需导入`;
-                break;
-              }
-            }
-          }
-          if (hasIdenticalMatch) break;
-        }
-      }
-
-      if (hasIdenticalMatch) {
-        map.set(card.id, {
-          canPush: false,
-          reason: matchedReason
-        });
-        continue;
-      }
-
-      // Eligible to push
-      map.set(card.id, { canPush: true });
-    }
-
-    return map;
-  }, [cards]);
 
   const groups = useMemo(() => {
     const s = new Set<string>();
@@ -138,10 +75,6 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
 
   const filteredCards = useMemo(() => {
     return cards.filter(card => {
-      const eligibility = pushEligibilityMap.get(card.id);
-      if (onlyShowPushable && !eligibility?.canPush) {
-        return false;
-      }
 
       const q = searchQuery.toLowerCase().trim();
       const nameMatch = !q || (card.name || '').toLowerCase().includes(q) ||
@@ -151,14 +84,13 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
       const tagMatch = selectedTag === 'all' || (card.customTags || []).includes(selectedTag);
       return nameMatch && groupMatch && tagMatch;
     });
-  }, [cards, searchQuery, selectedGroup, selectedTag, onlyShowPushable, pushEligibilityMap]);
+  }, [cards, searchQuery, selectedGroup, selectedTag ]);
 
-  const [showFolderFallback, setShowFolderFallback] = useState(false);
   const [lastErrorMsg, setLastErrorMsg] = useState('');
 
   if (!isOpen) return null;
 
-  const pushableFilteredCards = filteredCards.filter(c => pushEligibilityMap.get(c.id)?.canPush);
+  const pushableFilteredCards = filteredCards;
 
 
   
@@ -177,7 +109,6 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
       
       const dirHandle = await (window as any).showDirectoryPicker({ mode: 'readwrite' });
       setIsPushing(true);
-      setShowFolderFallback(false);
       let successCount = 0;
       let failCount = 0;
       const successfulCardIds = new Set<string>();
@@ -254,23 +185,7 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
     }
   };
 
-  const handleSelectLocalOnlyCards = () => {
-    const eligibleCards = cards.filter(c => pushEligibilityMap.get(c.id)?.canPush);
-    setSelectedCardIds(new Set(eligibleCards.map(c => c.id)));
-    if (eligibleCards.length > 0) {
-      showToast?.(`已智能勾选 ${eligibleCards.length} 张待导入酒馆的本地角色卡`, 'info');
-    } else {
-      showToast?.('当前暂无可导入酒馆的本地角色卡', 'info');
-    }
-  };
-
   const handleToggleCard = (card: CardEntry) => {
-    const eligibility = pushEligibilityMap.get(card.id);
-    if (!eligibility?.canPush) {
-      showToast?.(eligibility?.reason || '该角色卡无法导入酒馆', 'error');
-      return;
-    }
-
     const next = new Set(selectedCardIds);
     if (next.has(card.id)) {
       next.delete(card.id);
@@ -281,63 +196,23 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
   };
 
   const handlePushOnline = async () => {
-    if (selectedCardIds.size === 0) {
-      showToast?.('请先勾选需要推送的本地角色卡', 'error');
-      return;
-    }
-
     const selectedCards = cards.filter(c => selectedCardIds.has(c.id));
-    setIsPushing(true);
-    let successCount = 0;
-    let failCount = 0;
-    let lastError = '';
-    const successfulCardIds = new Set<string>();
-
-    for (let i = 0; i < selectedCards.length; i++) {
-      const card = selectedCards[i];
-      setPushProgress({ current: i + 1, total: selectedCards.length, cardName: card.name });
-      const res = await pushCardToSillyTavern(serverUrl, card, appData, apiKey);
-      if (res.success) {
-        successCount++;
-        successfulCardIds.add(card.id);
-      } else {
-        failCount++;
-        lastError = res.message;
+    if (!selectedCards.length) { showToast?.('请先勾选角色卡', 'info'); return; }
+    if (!confirm('角色卡以新副本发送，一致内容按本机记录跳过；同名世界书将更新。继续？')) return;
+    setIsPushing(true); setLastErrorMsg('');
+    const failures: string[] = [], retryIds = new Set<string>(); let sent = 0, skipped = 0;
+    try {
+      for (let i = 0; i < selectedCards.length; i++) {
+        const card = selectedCards[i];
+        setPushProgress({ current: i + 1, total: selectedCards.length, cardName: card.name });
+        const result = await pushCardToSillyTavern(serverUrl, card, appData, apiKey, forceResend);
+        if (result.success) { if (result.skipped) skipped++; else sent++; }
+        else { failures.push(`${card.name}：${result.message}`); retryIds.add(card.id); }
       }
-    }
-
-    // Rule: Local card or version imported to Tavern must be stamped with '酒馆' tag
-    if (updateAppData && successfulCardIds.size > 0) {
-      updateAppData(prev => ({
-        ...prev,
-        cards: (prev.cards || []).map(c => {
-          if (successfulCardIds.has(c.id)) {
-            const curTags = c.customTags || [];
-            const nextTags = Array.from(new Set([
-              ...curTags.filter(t => t !== '本地' && t !== '本地导入'),
-              '酒馆'
-            ]));
-            return {
-              ...c,
-              customTags: nextTags,
-              source: 'tavern'
-            };
-          }
-          return c;
-        })
-      }));
-    }
-
-    setIsPushing(false);
-    setPushProgress(null);
-
-    if (successCount > 0) {
-      showToast?.(`已成功推送 ${successCount} 张角色卡至酒馆，并已自动打上【酒馆】标签${failCount > 0 ? ` (${failCount} 张失败: ${lastError})` : ''}`, 'success');
-      onClose();
-    } else {
-      setLastErrorMsg(lastError || '请检查酒馆服务连接与跨域设置');
-      setShowFolderFallback(true);
-    }
+      setSelectedCardIds(retryIds);
+      if (failures.length) { setLastErrorMsg(failures.join('；')); showToast?.(`完成 ${sent}，跳过 ${skipped}，未完成 ${failures.length}`, 'info'); }
+      else { showToast?.(`完成 ${sent}，一致跳过 ${skipped}`, 'success'); onClose(); }
+    } finally { setIsPushing(false); setPushProgress(null); setForceResend(false); }
   };
 
   const handleExportZip = async () => {
@@ -358,30 +233,6 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
     <div data-design-id="push-tavern-modal-root" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div data-design-id="push-tavern-modal-panel" className="modal-panel modal-card bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
 
-        {showFolderFallback && (
-          <div className="absolute inset-0 z-10 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm flex items-center justify-center p-6 rounded-2xl animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl p-5 sm:p-6 shadow-xl max-w-sm w-full flex flex-col items-center text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-600 dark:text-red-400">
-                <AlertCircle className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 mb-1">网络推入失败</h4>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2" title={lastErrorMsg}>{lastErrorMsg}</p>
-                <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-3 font-medium">您可以选择使用本地文件夹推入，直接将角色卡写入酒馆目录。</p>
-              </div>
-              <div className="flex w-full gap-2 pt-2">
-                <BaseButton variant="secondary" className="flex-1" onClick={() => setShowFolderFallback(false)}>
-                  取消
-                </BaseButton>
-                <BaseButton variant="primary" className="flex-1 flex items-center justify-center gap-1.5" onClick={handlePushToFolder}>
-                  <FolderArchive className="w-4 h-4" />
-                  <span>选择文件夹</span>
-                </BaseButton>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Header */}
         <div data-design-id="push-tavern-header" className="px-4 sm:px-5 py-2.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 bg-zinc-50 dark:bg-zinc-800/50">
           <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -390,24 +241,24 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 min-w-0 flex-1">
               <h3 className="font-bold text-sm sm:text-base text-zinc-900 dark:text-zinc-100 leading-none truncate">
-                推送本地角色卡至酒馆
+                发送角色卡至酒馆
               </h3>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/60 leading-none">
-                  严格防重导入限制
+                  按目标与内容记录去重
                 </span>
                 <span className="text-[9.5px] text-zinc-500 dark:text-zinc-400">
                   目标: <span className="font-mono text-[var(--accent,#D97706)]">{serverUrl}</span>
                   {isOnline ? (
-                    <span className="ml-1 text-emerald-600 dark:text-emerald-400 font-medium">● 在线可用</span>
+                    <span className="ml-1 text-emerald-600 dark:text-emerald-400 font-medium">● 可读取 · 写入待验证</span>
                   ) : (
-                    <span className="ml-1 text-zinc-400 font-medium">○ 离线 (可导出压缩包)</span>
+                    <span className="ml-1 text-zinc-400 font-medium">○ 未验证 · 可导出卡包</span>
                   )}
                 </span>
               </div>
             </div>
           </div>
-          <span role="button" onClick={onClose} className="p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer flex items-center justify-center shrink-0"><X className="w-3.5 h-3.5" /></span>
+          <span role="button" onClick={() => { if (!isPushing) onClose(); }} className="p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer flex items-center justify-center shrink-0"><X className="w-3.5 h-3.5" /></span>
         </div>
 
         {/* Filter & Search Bar */}
@@ -441,33 +292,13 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
               options={[{value: 'all', label: '全部标签'}, ...allTags.map(t => ({value: t, label: t}))]}
             />
 
-            <button
-              data-design-id="push-tavern-filter-pushable-btn"
-              type="button"
-              onClick={() => setOnlyShowPushable(!onlyShowPushable)}
-              className={`flex-1 min-w-0 px-2 rounded-md border text-[11px] font-medium flex items-center justify-center gap-1 transition-all cursor-pointer !h-6 !min-h-0 !max-h-6 py-0 leading-none whitespace-nowrap truncate ${
-                onlyShowPushable
-                  ? 'border-emerald-500/50 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 font-bold'
-                  : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
-              }`}
-            >
-              <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
-              <span className="truncate">{onlyShowPushable ? '只看可导入' : '查看全部卡片'}</span>
-            </button>
+
           </div>
 
           {/* Row 3: Selection and stats toolbar */}
           <div className="flex items-center justify-between gap-2 pt-0.5 mt-0.5 border-t border-zinc-200/60 dark:border-zinc-800/60">
             <div className="flex items-center gap-1.5">
-              <button
-                data-design-id="push-tavern-smart-select-btn"
-                type="button"
-                onClick={handleSelectLocalOnlyCards}
-                className="px-2 py-0 rounded-md border border-amber-300 dark:border-amber-700/60 bg-amber-50/60 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-[9.5px] font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1 cursor-pointer h-5 min-h-0 max-h-5 leading-none transition-colors"
-              >
-                <Sparkles className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                <span>智能选待导卡</span>
-              </button>
+
 
               <button
                 data-design-id="push-tavern-select-all-btn"
@@ -481,7 +312,7 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
                 ) : (
                   <Square className="w-2.5 h-2.5 shrink-0" />
                 )}
-                <span>全选可导卡</span>
+                <span>全选当前列表</span>
               </button>
             </div>
             <span className="text-[9.5px] text-zinc-500 font-medium">已选 {selectedCardIds.size} 项</span>
@@ -493,21 +324,11 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
           {filteredCards.length === 0 ? (
             <div className="col-span-full py-12 text-center text-zinc-400 text-xs flex flex-col items-center gap-2">
               <ShieldAlert className="w-8 h-8 text-zinc-300 dark:text-zinc-700" />
-              <span>{onlyShowPushable ? '没有检测到可导入酒馆的本地角色卡（酒馆标签卡及版本一致卡已自动排除）' : '没有找到符合条件的角色卡'}</span>
-              {onlyShowPushable && (
-                <BaseButton
-                  designId="push-tavern-show-all-empty-btn"
-                  type="button"
-                  onClick={() => setOnlyShowPushable(false)}
-                  className="mt-1 text-xs text-blue-600 dark:text-blue-400 underline cursor-pointer"
-                >
-                  点击查看全部角色卡状态
-                </BaseButton>
-              )}
+              <span>{'没有找到符合条件的角色卡'}</span>
+
             </div>
           ) : (
             filteredCards.map(card => {
-              const eligibility = pushEligibilityMap.get(card.id) || { canPush: true };
               const isSelected = selectedCardIds.has(card.id);
               const name = getCardDisplayName(card);
               const creator = getCardCreator(card);
@@ -519,21 +340,14 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
                   nested
                   onClick={() => handleToggleCard(card)}
                   className={`relative p-2.5 flex flex-col justify-between group ${
-                    !eligibility.canPush
-                      ? 'opacity-60 bg-zinc-100/50 dark:bg-zinc-800/30 border-zinc-200 dark:border-zinc-800 cursor-not-allowed'
-                      : isSelected
+                    isSelected
                       ? 'border-[var(--accent,#D97706)] bg-[var(--accent,#D97706)]/5 shadow-xs cursor-pointer'
                       : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-zinc-700 cursor-pointer'
                   }`}
-                  title={!eligibility.canPush ? eligibility.reason : undefined}
                 >
                   <div className="flex items-start gap-2">
                     <div className="w-12 h-16 rounded-lg bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex-shrink-0 flex items-center justify-center">
-                      {card.coverImage ? (
-                        <img src={card.coverImage} alt={name} className="w-full h-full object-cover" />
-                      ) : (
-                        <ImageIcon className="w-5 h-5 text-zinc-400" />
-                      )}
+                      <CardCover card={card} alt={name} className="w-full h-full object-cover" fallback={<ImageIcon className="w-5 h-5 text-zinc-400" />} />
                     </div>
                     <div className="flex-1 min-w-0 pr-4">
                       <h4 className="font-bold text-xs text-zinc-900 dark:text-zinc-100 truncate">
@@ -549,15 +363,7 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
 
                       {/* Status / Tags */}
                       <div className="flex flex-wrap items-center gap-1 mt-1">
-                        {!eligibility.canPush ? (
-                          <span className="px-1 py-0.2 rounded text-[8px] bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-bold border border-rose-200 dark:border-rose-900/60 leading-tight">
-                            {eligibility.reason?.includes('标签') ? '已在酒馆' : '版本一致'}
-                          </span>
-                        ) : (
-                          <span className="px-1 py-0.2 rounded text-[8px] bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-900/60 leading-tight">
-                            可导入酒馆
-                          </span>
-                        )}
+
 
                         {card.customTags && card.customTags.slice(0, 2).map(tag => (
                           <span
@@ -576,11 +382,7 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
                   </div>
 
                   <div className="absolute top-2.5 right-2.5">
-                    {!eligibility.canPush ? (
-                      <div className="w-4 h-4 rounded-full border border-zinc-300 dark:border-zinc-700 bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-[10px] text-zinc-400 font-bold">
-                        ✕
-                      </div>
-                    ) : isSelected ? (
+                    {isSelected ? (
                       <CheckCircle2 className="w-4 h-4 text-[var(--accent,#D97706)] fill-current bg-white dark:bg-zinc-900 rounded-full" />
                     ) : (
                       <div className="w-4 h-4 rounded-full border border-zinc-300 dark:border-zinc-600 group-hover:border-zinc-400" />
@@ -592,6 +394,8 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
           )}
         </div>
 
+        {lastErrorMsg && <div role="alert" aria-label="酒馆发送结果" className="shrink-0 max-h-32 overflow-y-auto p-3 text-xs text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30">{lastErrorMsg}<p className="mt-1">已保留未完成项，重试会跳过已确认成功的内容。超时请先核对酒馆结果。</p></div>}
+        <label className="shrink-0 flex items-center gap-2 px-3 py-2 text-xs"><input type="checkbox" aria-label="忽略酒馆发送记录" checked={forceResend} disabled={isPushing} onChange={e => setForceResend(e.target.checked)} />忽略发送记录，重新发送副本<span className="text-zinc-500">（远端删除或切换账号后使用）</span></label>
         {/* Progress Bar during pushing */}
         {isPushing && pushProgress && (
           <div data-design-id="push-tavern-progress" className="p-3 bg-amber-50 dark:bg-amber-950/40 border-t border-amber-200 dark:border-amber-800/50 flex items-center justify-between text-xs text-amber-800 dark:text-amber-200">
@@ -608,34 +412,14 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
           </div>
         )}
 
-        {/* Footer Actions */}
-        <div data-design-id="push-tavern-footer" className="py-2 sm:py-2.5 px-3 sm:px-4 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:gap-y-1.5 bg-zinc-50 dark:bg-zinc-800/50">
-          <div className="text-[10px] sm:text-[10.5px] text-zinc-500 leading-tight">
-            已勾选 <span className="font-bold text-zinc-900 dark:text-zinc-100">{selectedCardIds.size}</span> 张本地卡片（推送成功后将自动打上「酒馆」固定标签，正常导出不改动标签）
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              data-design-id="push-tavern-export-zip-btn"
-              type="button"
-              onClick={handleExportZip}
-              disabled={selectedCardIds.size === 0 || isPushing}
-              className="px-3.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border border-zinc-800 dark:border-zinc-200 hover:bg-[var(--btn-primary-bg,var(--accent,#D97706))] hover:text-white hover:border-transparent dark:hover:bg-[var(--btn-primary-bg,var(--accent,#D97706))] dark:hover:text-white dark:hover:border-transparent active:scale-[0.98] text-[11px] font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-900 dark:disabled:hover:bg-zinc-100 disabled:hover:text-white dark:disabled:hover:text-zinc-900 cursor-pointer h-7 min-h-0 max-h-7 py-0 leading-none"
-            >
-              <Download className="w-3 h-3 shrink-0" />
-              <span>导出酒馆卡包 (.zip)</span>
-            </button>
-
-            <button
-              data-design-id="push-tavern-confirm-push-btn"
-              type="button"
-              onClick={handlePushOnline}
-              disabled={selectedCardIds.size === 0 || isPushing}
-              className="px-3.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border border-zinc-800 dark:border-zinc-200 hover:bg-[var(--btn-primary-bg,var(--accent,#D97706))] hover:text-white hover:border-transparent dark:hover:bg-[var(--btn-primary-bg,var(--accent,#D97706))] dark:hover:text-white dark:hover:border-transparent active:scale-[0.98] text-[11px] font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-900 dark:disabled:hover:bg-zinc-100 disabled:hover:text-white dark:disabled:hover:text-zinc-900 cursor-pointer h-7 min-h-0 max-h-7 py-0 leading-none"
-            >
-              {isPushing ? <Loader2 className="w-3 h-3 animate-spin shrink-0" /> : <Send className="w-3 h-3 shrink-0" />}
-              <span>{isPushing ? '正在推送到酒馆...' : '立即推送到酒馆'}</span>
-            </button>
+        <div data-design-id="push-tavern-footer" className="shrink-0 p-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
+          <p className="text-xs text-zinc-500">已选择 {selectedCardIds.size} 张角色卡</p>
+          <div className="flex flex-wrap gap-2">
+            <BaseButton designId="push-tavern-export-zip-btn" disabled={!selectedCardIds.size || isPushing} onClick={handleExportZip}><Download className="w-4 h-4" />导出 ZIP</BaseButton>
+            <BaseButton disabled={!selectedCardIds.size || isPushing} onClick={handlePushToFolder}>写入文件夹</BaseButton>
+            <BaseButton designId="push-tavern-confirm-push-btn" variant="primary" disabled={!selectedCardIds.size || isPushing} onClick={handlePushOnline}>
+              {isPushing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}{isPushing ? '正在发送…' : '发送 / 重试未完成项'}
+            </BaseButton>
           </div>
         </div>
       </div>
