@@ -18,7 +18,7 @@ Firebase 账号由官方 SDK 保存到浏览器本地身份存储，刷新后可
 
 控制台需要启用 Google 登录，允许 `tingtingftt.github.io`，同项目启用 Google Drive API。OAuth Web 客户端需允许 JavaScript 来源 `https://tingtingftt.github.io`，测试模式加入测试账号，对外发布时按 Google 要求设置受众和品牌。即使目前使用凭据交换路径，也建议保留 Firebase 默认回调 `https://toolbox1-9c605.firebaseapp.com/__/auth/handler` 以便其他官方登录方式使用。
 
-高级设置的不同自定义客户端 ID 保留独立 Google 授权，不绑定本站 Firebase；完整页面跳转仍是独立的可选服务端授权流程。切换 OAuth 应用可能进入不同应用数据空间，原有加密密钥及备份格式保持不变。
+界面已移除高级设置，普通用户直接使用站点预设登录。历史自定义客户端配置和整页跳转回调仍保留兼容。切换 OAuth 应用可能进入不同应用数据空间，原有加密密钥及备份格式保持不变。
 
 ## 验证
 

@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { GoogleDriveConfig } from '../../types/cloudSync';
-import { connectGoogleDrive, defaultGoogleDriveClientId, disconnectGoogleDrive, isGoogleDriveConnected, loadGoogleIdentity, resolveGoogleDriveClientId, subscribeGoogleDriveSessions } from '../../utils/googleDriveAuth';
-import { beginGoogleDriveRedirect, defaultGoogleAuthBaseUrl, getGoogleRedirectResult } from '../../utils/googleAuthRedirect';
-import { getFirebaseAccountState, signOutFirebaseAccount, usesFirebaseAccount, waitForFirebaseAccountIdle } from '../../utils/firebaseAccount';
+import { connectGoogleDrive, disconnectGoogleDrive, isGoogleDriveConnected, loadGoogleIdentity, resolveGoogleDriveClientId, subscribeGoogleDriveSessions } from '../../utils/googleDriveAuth';
+import { getGoogleRedirectResult } from '../../utils/googleAuthRedirect';
+import { getFirebaseAccountState, signOutFirebaseAccount, usesFirebaseAccount } from '../../utils/firebaseAccount';
 import { BaseButton } from '../ui/BaseButton';
-export function GoogleDriveConnection({ config = { clientId: '', rootPath: 'toolbox1' }, onChange, disabled, onSessionChange, beforeRedirect }: { config?: GoogleDriveConfig; onChange: (config: GoogleDriveConfig) => void; disabled?: boolean; onSessionChange: () => void; beforeRedirect?: () => Promise<void> }) {
+export function GoogleDriveConnection({ config = { clientId: '', rootPath: 'toolbox1' }, onChange, disabled, onSessionChange }: { config?: GoogleDriveConfig; onChange: (config: GoogleDriveConfig) => void; disabled?: boolean; onSessionChange: () => void }) {
   const clientId = resolveGoogleDriveClientId(config.clientId);
   const firebase = usesFirebaseAccount(clientId);
   const accountState = firebase ? getFirebaseAccountState() : null;
@@ -45,18 +45,5 @@ export function GoogleDriveConnection({ config = { clientId: '', rootPath: 'tool
     </div>
     <label className="block">云端空间名称<input aria-label="Google 备份空间名称" disabled={disabled || busy} value={config.rootPath} onChange={e => onChange({ ...config, rootPath: e.target.value })} className="block w-full border rounded p-2 bg-transparent mt-1" /></label>
     <p className="text-xs text-stone-500">{firebase ? '通过 Google 官方弹窗完成授权，再由 Firebase 建立本站账号会话。' : '使用 Google 官方授权弹窗，无需额外后端服务。'}Drive 授权仅保留在当前页面内存，刷新或到期后需要重新授权；本站账号登录状态与网盘授权分别管理。云端卡库使用可见的 Drive 文件权限；加密快照使用应用隐藏空间，两者分别管理。</p>
-    <details className="text-xs space-y-3">
-      <summary className="cursor-pointer">高级设置 / 首次配置</summary>
-      <p className="mt-2">站点管理员在 Google Cloud 启用 Drive API，创建 Web 应用 OAuth 客户端，将已获授权的 JavaScript 来源设为 <code>{window.location.origin}</code>（不带路径）。测试模式需加入测试用户。</p>
-      <p>站点已预设 Google 客户端；普通使用者直接点击登录，无需填写配置。使用其他客户端时采用独立 Google Drive 授权，不建立本站 Firebase 会话。切换 OAuth 应用可能进入不同的备份空间。</p>
-      <label className="block">自定义客户端 ID（可选）<input aria-label="Google OAuth 客户端 ID" disabled={disabled || busy} value={config.clientId} onChange={e => { disconnectGoogleDrive(clientId); setMessage(''); onChange({ ...config, clientId: e.target.value.trim() }); onSessionChange(); }} className="block w-full border rounded p-2 bg-transparent mt-1" placeholder={defaultGoogleDriveClientId() || '…apps.googleusercontent.com'} /></label>
-      <p>留空使用站点预设。跨设备恢复需使用同一个 OAuth 应用、Google 账号、备份空间与加密密码，或导入原设备加密密钥。</p>
-      <a className="underline block" href="https://developers.google.com/identity/oauth2/web/guides/use-token-model" target="_blank" rel="noreferrer">Google 官方浏览器授权说明</a>
-      <details className="space-y-2"><summary className="cursor-pointer">整页跳转登录（可选，需要授权服务）</summary>
-        <label className="block">Google 登录服务地址<input aria-label="Google 登录服务地址" disabled={disabled || busy} value={config.authBaseUrl ?? defaultGoogleAuthBaseUrl()} onChange={e => onChange({ ...config, authBaseUrl: e.target.value.trim() })} className="block w-full border rounded p-2 bg-transparent mt-1" placeholder="https://your-auth-service.example.com" /></label>
-        <BaseButton disabled={disabled || busy} onClick={() => { setBusy(true); setMessage('正在准备整页跳转…'); beginGoogleDriveRedirect(config.authBaseUrl || defaultGoogleAuthBaseUrl(), async () => { await waitForFirebaseAccountIdle(); await beforeRedirect?.(); }).catch(error => { setMessage(error.message || 'Google 登录失败，请重试'); setBusy(false); }); }}>整页跳转登录（可选）</BaseButton>
-        <p>只有选择整页跳转时才需要部署授权服务。客户端密钥只放在服务端，不要填到网页或公开变量中。</p>
-      </details>
-    </details>
   </section>;
 }
