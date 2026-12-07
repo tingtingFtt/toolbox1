@@ -36,7 +36,7 @@ try {
     b.onResolve({ filter: /^react$/ }, () => ({ path: 'hooks', namespace: 'contracts' }));
     b.onResolve({ filter: /^idb-keyval$/ }, () => ({ path: 'storage', namespace: 'contracts' }));
     b.onResolve({ filter: /\?worker&inline$/ }, () => ({ path: 'worker', namespace: 'contracts' }));
-    b.onLoad({ filter: /.*/, namespace: 'contracts' }, args => ({ contents: args.path === 'hooks' ? hooks : args.path === 'worker' ? 'export default class {}' : `export async function get(key){globalThis.__cardTestReads.push(key);return structuredClone(globalThis.__cardTestDB.get(key));} export async function set(){} export async function setMany(){} export async function getMany(keys){return Promise.all(keys.map(get))} export async function delMany(){}` }));
+    b.onLoad({ filter: /.*/, namespace: 'contracts' }, args => ({ contents: args.path === 'hooks' ? hooks : args.path === 'worker' ? 'export default class {}' : `export function createStore(){throw Error('native IDB is not used in this fixture');} export async function get(key){globalThis.__cardTestReads.push(key);return structuredClone(globalThis.__cardTestDB.get(key));} export async function set(){} export async function setMany(){} export async function getMany(keys){return Promise.all(keys.map(get))} export async function delMany(){}` }));
   } }] });
   const file = path.join(root, 'test-card-surfaces.cjs'), loaded = new Module(file); loaded.filename = file; loaded.paths = Module._nodeModulePaths(root); loaded._compile(result.outputFiles[0].text, file);
   const ui = loaded.exports, noop = () => {};

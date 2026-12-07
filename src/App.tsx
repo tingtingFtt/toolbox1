@@ -1,3 +1,4 @@
+import { inheritAppDataRevision, subscribeAppDataUpdates } from './utils/appDataCoordination';
 import { useGoogleCloudAutoSync } from './hooks/useGoogleCloudAutoSync';
 import { getGoogleRedirectResult } from './utils/googleAuthRedirect';
 import { flushSync } from 'react-dom';
@@ -51,7 +52,7 @@ import { Database, Menu, X, Code2, Cpu, Sun, Moon, Search, Plus, Trash2, FolderP
 import { getCardCoreSignature } from './utils/diffEngine';
 import { CardEntry, CardAssociation, AppData, PhoneLink, ThemeEntry, PresetEntry, PluginEntry, NormalCardEntry, ApiEntry, ApiKeyItem, FontEntry, ExtraStoryEntry, StickerItem, StickerPackEntry, WorldBookEntry, ChatMemeEntry, STRegexEntry, ScriptEntry } from './types';
 import {
-  loadAppData, loadAppDataAsync, saveAppData, getCardDisplayName, getCardCreator, getCardDescription,
+  loadAppData, loadAppDataAsync, saveAppData, getAppDataSaveError, getCardDisplayName, getCardCreator, getCardDescription,
   getCardPersonality, getCardGreeting, getCardAlternateGreetings, getCardWorldBook,
   getCardRegex, getCardTags, getCurrentCardData, getCardSearchIndexString, injectBoundAssetsForExport, generateCardPngBlob, createZip,
   deleteCardsAndCascadeAssets, deleteCardSingleVersionAndCascadeAssets, normalizeResourceName, normalizeAssociationName,
@@ -130,6 +131,7 @@ export default function App() {
   const [appDataHydrated, setAppDataHydrated] = useState(false);
   useGoogleCloudAutoSync(appData, appDataHydrated);
   const [storageLoadError, setStorageLoadError] = useState('');
+  const [storageSaveError, setStorageSaveError] = useState('');
   
   const [showGroupTagManager, setShowGroupTagManager] = useState(false);
   const [isInspectMode, setIsInspectMode] = useState(false);
@@ -298,7 +300,7 @@ export default function App() {
   const updateAppData = useCallback((newData: AppData | ((prev: AppData) => AppData)) => {
     setAppData((prev) => {
       const candidate = typeof newData === 'function' ? (newData as (prev: AppData) => AppData)(prev) : newData;
-      const next = reconcilePresetResources(prev, candidate);
+      const next = inheritAppDataRevision(reconcilePresetResources(prev, candidate), prev);
       appDataDirtyRef.current = true;
       return next;
     });
@@ -309,6 +311,8 @@ export default function App() {
     if (appDataHydrated && appDataDirtyRef.current) {
       const snapshot = appData;
       saveAppData(snapshot).then(saved => {
+        if (!saved) { setStorageSaveError(getAppDataSaveError() || '资料保存失败，请释放空间后重试'); return; }
+        setStorageSaveError('');
         if (saved) setAppData(prev => {
           if (prev !== snapshot) return prev;
           const stored = loadAppData();
@@ -334,23 +338,16 @@ export default function App() {
       setAppDataHydrated(true);
     }).catch(error => { if (!cancelled) setStorageLoadError(error.message); });
 
-    // Cross-tab sync
-    const channel = new BroadcastChannel('tavern_vault_sync');
-    channel.onmessage = (event) => {
-      if (event.data === 'appData_updated') {
-        loadAppDataAsync().then((asyncData) => {
-          if (asyncData && !cancelled && !appDataDirtyRef.current) {
-            const synced = syncPresetResources(syncAllCardsToStData(asyncData));
-            setAppData(synced);
-          }
-        });
-      }
-    };
-
-    return () => { 
-      cancelled = true; 
-      channel.close();
-    };
+    // Never replace a dirty editor or advance its save baseline because another tab saved.
+    let reading = false;
+    const unsubscribe = subscribeAppDataUpdates(() => {
+      if (cancelled || reading || appDataDirtyRef.current) return;
+      reading = true;
+      loadAppDataAsync().then(asyncData => {
+        if (!cancelled && !appDataDirtyRef.current) setAppData(syncPresetResources(syncAllCardsToStData(asyncData)));
+      }).catch(error => { if (!cancelled) setStorageSaveError(error.message); }).finally(() => { reading = false; });
+    });
+    return () => { cancelled = true; unsubscribe(); };
   }, []);
   const [uiStyle, setUiStyle] = useState<'glass' | 'flat' | 'line-brown' | 'line-green'>(() => {
     return (localStorage.getItem('tavern_vault_style') as 'glass' | 'flat' | 'line-brown' | 'line-green') || 'flat';
@@ -4861,6 +4858,12 @@ export default function App() {
       id="app-root-container"
       className="app-shell-root h-[100dvh] w-full overflow-hidden bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col font-sans antialiased selection:bg-zinc-800 selection:text-white"
     >
+      {storageSaveError && <div role="alert" aria-label="资料保存提醒" className="shrink-0 border-b border-amber-300 bg-amber-50 text-amber-950 dark:bg-amber-950 dark:text-amber-100 px-3 py-2 text-xs flex flex-wrap items-center gap-2">
+        <span className="flex-1 min-w-0">{storageSaveError}</span>
+        <button className="underline" onClick={handleExportFullBackup}>导出当前资料</button>
+        <button className="underline" onClick={() => setAppData(previous => ({ ...previous }))}>重试保存</button>
+        <button className="underline" onClick={() => { if (confirm('重新读取会放弃当前未保存的修改。请先导出需要保留的资料，确定继续？')) location.reload(); }}>重新读取</button>
+      </div>}
       {/* App Shell Container */}
       <div className="flex flex-1 overflow-hidden relative w-full h-full">
 

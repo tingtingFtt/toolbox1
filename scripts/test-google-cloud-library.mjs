@@ -49,6 +49,14 @@ try {
  assert.ok(!(await page.evaluate(()=>JSON.stringify(localStorage))).includes('token-A'));
  await click('备份 ZIP');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent==='ZIP 资料备份完成');
  await click('刷新列表');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent.includes('已加载'));
+ await click('备份 ZIP');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent==='ZIP 资料备份完成');
+ await click('刷新列表');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent.includes('已加载'));
+ await click('ZIP 备份');
+ const backupBoxes=await page.$$('input[aria-label^="选择云端 "]');assert.equal(backupBoxes.length,2);
+ await backupBoxes[0].click();await backupBoxes[1].click();
+ const beforeBlockedRestore=await page.evaluate(()=>JSON.stringify(window.__data));
+ await click('下载合并');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent==='整库备份请一次只恢复一份');
+ assert.equal(await page.evaluate(()=>JSON.stringify(window.__data)),beforeBlockedRestore);
  await page.setViewport({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  assert.deepEqual(errors,[]);console.log('Google cloud browser: IDB originals/attachments/history round trip, bindings, incremental skips, ZIP and auto-sync controls passed');
 } catch(error) {console.error(await page?.evaluate(()=>document.body.innerText));console.error(errors);throw error;} finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}

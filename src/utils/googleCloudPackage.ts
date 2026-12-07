@@ -123,19 +123,40 @@ export async function materializeCloudPackage(pkg: CloudPackage, signal?: AbortS
   };
   return { ...pkg, data: await unpack(pkg.data) };
 }
-const normalize = (x: any) => String(x.name || x.title || '').normalize('NFKC').trim();
-/** One pure functional state update; no partially restored library and no lost concurrent local edits. */
-export function mergeCloudPackages(current: AppData, packages: CloudPackage[], copy = false): AppData {
-  const owners = new Map<string, string>();
-  const incoming: Record<string, any[]> = {}, taxonomies: Record<string, string[]> = {}, remap = new Map<string, string>();
+function equalCloudValue(a: any, b: any, depth = 0): boolean {
+  if (Object.is(a, b)) return true;
+  if (depth > 80 || !a || !b || typeof a !== 'object' || typeof b !== 'object' || a instanceof Blob || b instanceof Blob) return false;
+  if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => equalCloudValue(x, b[i], depth + 1));
+  const aKeys = Object.keys(a).filter(k => a[k] !== undefined), bKeys = Object.keys(b).filter(k => b[k] !== undefined);
+  return aKeys.length === bKeys.length && aKeys.every(k => Object.prototype.hasOwnProperty.call(b, k) && equalCloudValue(a[k], b[k], depth + 1));
+}
+/** Validate all portable sources before allocating local binary keys or changing the library. */
+export function combineCloudPackages(packages: CloudPackage[]): CloudPackage {
+  if (!packages.length) throw new Error('请选择要恢复的云端资料');
+  if (packages.filter(pkg => pkg.kind === 'backup').length > 1) throw new Error('整库备份请一次只恢复一份');
+  const byField = new Map<string, Map<string, any>>(), taxonomies: Record<string, string[]> = {};
   for (const pkg of packages) {
     validateCloudPackage(pkg);
     for (const [field, entries] of Object.entries(pkg.data)) {
-      const target = incoming[field] ||= [];
-      for (const item of entries) { const i = target.findIndex(x => x.id === item.id); if (i < 0) target.push(item); else target[i] = item; }
+      let byId = byField.get(field); if (!byId) byField.set(field, byId = new Map());
+      for (const item of entries) {
+        const existing = byId.get(item.id);
+        if (existing && !equalCloudValue(existing, item)) throw new Error(`云端资料冲突：「${String(item.name || item.title || item.id)}」在多份资料包中内容不同，请分别选择恢复或另存副本`);
+        if (!existing) byId.set(item.id, item);
+      }
     }
     for (const [key, values] of Object.entries(pkg.taxonomies)) taxonomies[key] = [...new Set([...(taxonomies[key] || []), ...values])];
   }
+  return { ...packages[0], data: Object.fromEntries([...byField].map(([field, items]) => [field, [...items.values()]])), taxonomies };
+}
+const normalize = (x: any) => String(x.name || x.title || '').normalize('NFKC').trim();
+/** One pure functional state update; no partially restored library and no lost concurrent local edits. */
+export function mergeCloudPackages(current: AppData, packages: CloudPackage[], copy = false): AppData {
+  if (packages.filter(pkg => pkg.kind === 'backup').length > 1) throw new Error('整库备份请一次只恢复一份');
+  if (copy && packages.length > 1) return packages.reduce((data, pkg) => mergeCloudPackages(data, [pkg], true), current);
+  const combined = combineCloudPackages(packages);
+  const owners = new Map<string, string>(), remap = new Map<string, string>();
+  const incoming = combined.data, taxonomies = combined.taxonomies;
   for (const [field, entries] of Object.entries(incoming)) for (const item of entries) {
     const local: any[] = (current as any)[field] || [];
     const sameId = local.find(x => x.id === item.id), sameName = local.filter(x => normalize(item) && normalize(x) === normalize(item));

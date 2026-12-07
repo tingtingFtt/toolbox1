@@ -7,11 +7,11 @@ const isRecords = (value: any) => Array.isArray(value) && value.every(item => it
 export interface RecordIndex { recordStoreVersion: 1; ids: string[]; keys?: string[] }
 export function isRecordIndex(value: any): value is RecordIndex { return value?.recordStoreVersion === 1 && Array.isArray(value.ids); }
 
-// Each write clones only the changed records. The collection index contains IDs, never bodies.
-export async function writeCollection(key: string, field: string, value: any, previous?: any): Promise<any> {
-  if (!isRecords(value)) { await setMany([[key, value]]); return value; }
+export interface PreparedCollection { value: any; stored: any; obsolete: string[] }
+/** Stage new immutable records, without replacing indexes or deleting any currently referenced records. */
+export async function prepareCollection(field: string, value: any, previous?: any, priorIndex?: any): Promise<PreparedCollection> {
+  if (!isRecords(value)) return { value, stored: value, obsolete: [] };
   const old = new Map<string, any>((Array.isArray(previous) ? previous : []).map(item => [item.id, item]));
-  const priorIndex = await get<RecordIndex>(key);
   const priorKeys = new Map<string, string>(isRecordIndex(priorIndex) ? priorIndex.ids.map((id, i) => [id, priorIndex.keys?.[i] || recordKey(field, id)]) : []);
   const result = value.slice(), writes: [IDBValidKey, any][] = [], keys: string[] = [];
   for (let i = 0; i < value.length; i++) {
@@ -23,11 +23,15 @@ export async function writeCollection(key: string, field: string, value: any, pr
     if (writes.length >= 32) { await setMany(writes.splice(0)); await nextTask(); }
   }
   if (writes.length) await setMany(writes);
-  // Publish the index only after every record was successfully saved.
-  await setMany([[key, { recordStoreVersion: 1, ids: result.map((item: any) => item.id), keys }]]);
-  const live = new Set(keys), obsolete = [...priorKeys.values()].filter(k => !live.has(k));
-  try { for (let i = 0; i < obsolete.length; i += 64) await delMany(obsolete.slice(i, i + 64)); } catch (error) { console.warn('旧记录清理稍后重试', error); }
-  return result;
+  const live = new Set(keys);
+  return { value: result, stored: { recordStoreVersion: 1, ids: result.map((item: any) => item.id), keys }, obsolete: [...priorKeys.values()].filter(k => !live.has(k)) };
+}
+// Standalone import checkpoints retain their existing publish/cleanup contract.
+export async function writeCollection(key: string, field: string, value: any, previous?: any): Promise<any> {
+  const prepared = await prepareCollection(field, value, previous, await get(key));
+  await setMany([[key, prepared.stored]]);
+  try { for (let i = 0; i < prepared.obsolete.length; i += 64) await delMany(prepared.obsolete.slice(i, i + 64)); } catch (error) { console.warn('旧记录清理稍后重试', error); }
+  return prepared.value;
 }
 
 export async function readCollection(field: string, stored: any): Promise<any> {
