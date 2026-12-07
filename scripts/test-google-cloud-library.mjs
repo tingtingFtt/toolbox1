@@ -38,17 +38,17 @@ try {
  page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',dialog=>dialog.accept());
  await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForSelector('section[aria-label="Google 云端卡库"]');
  async function click(text){await page.bringToFront();const button=await page.waitForFunction(text=>Array.from(document.querySelectorAll('button')).find(x=>x.textContent===text&&!x.disabled),{},text);await button.asElement().click();}
- await click('同步全部卡片、人设与聊天');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent.includes('失败 0'));
+ await click('同步全部');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent.includes('失败 0'));
  const writes=await page.evaluate(()=>window.__drive.writes());assert.equal(writes,3);
- await click('同步全部卡片、人设与聊天');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent.includes('一致跳过 3'));assert.equal(await page.evaluate(()=>window.__drive.writes()),writes);
- await click('刷新云端卡库');await page.waitForSelector('input[aria-label="选择云端 跨设备角色"]');
- await page.evaluate(()=>window.__clear());await page.click('input[aria-label="选择云端 跨设备角色"]');await click('下载并合并到本地');await page.waitForFunction(()=>window.__data.cards.length===1);
+ await click('同步全部');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent.includes('一致跳过 3'));assert.equal(await page.evaluate(()=>window.__drive.writes()),writes);
+ await click('刷新列表');await page.waitForSelector('input[aria-label="选择云端 跨设备角色"]');
+ await page.evaluate(()=>window.__clear());await page.click('input[aria-label="选择云端 跨设备角色"]');await click('下载合并');await page.waitForFunction(()=>window.__data.cards.length===1);
  const restored=await page.evaluate(()=>window.__persist());assert.equal(restored.full.rawData.data.description,'完整正文');assert.equal(restored.full.versions[0].data.rawData.data.description,'历史正文');assert.equal(restored.attachment,'original-document-bytes');assert.equal(restored.original,'original-png-bytes');
  assert.equal(await page.evaluate(()=>window.__data.stWorldBooks[0].entries[0].content),'关联资源正文');assert.equal(await page.evaluate(()=>window.__data.chatLogs[0].messages[0].mes),'完整聊天记录');
  await page.waitForFunction(()=>!document.querySelector('input[aria-label="开启 Google 每30分钟自动同步"]').matches(':disabled'));await page.click('input[aria-label="开启 Google 每30分钟自动同步"]');await page.waitForFunction(()=>JSON.parse(localStorage.getItem('toolbox1_google_cloud_auto:v1'))?.enabled);
  assert.ok(!(await page.evaluate(()=>JSON.stringify(localStorage))).includes('token-A'));
- await click('创建 ZIP 备份');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent==='ZIP 资料备份完成');
- await click('刷新云端卡库');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent.includes('已加载'));
+ await click('备份 ZIP');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent==='ZIP 资料备份完成');
+ await click('刷新列表');await page.waitForFunction(()=>document.querySelector('[role="status"]')?.textContent.includes('已加载'));
  await page.setViewport({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  assert.deepEqual(errors,[]);console.log('Google cloud browser: IDB originals/attachments/history round trip, bindings, incremental skips, ZIP and auto-sync controls passed');
 } catch(error) {console.error(await page?.evaluate(()=>document.body.innerText));console.error(errors);throw error;} finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}
