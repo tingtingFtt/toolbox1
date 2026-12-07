@@ -131,15 +131,28 @@ export function InspectWorkspace({
         ...document.querySelectorAll<HTMLElement>("#root [data-design-id]"),
       ].filter(
         (el) =>
+          !el.hasAttribute("inert") &&
           !!appData.customOverrides?.[el.dataset.designId!] &&
           /header|sidebar|app-root|settings-tab-bar/.test(el.dataset.designId!),
       );
       setRescueNeeded((!!main && hidden(main)) || shellTargets.some(hidden));
     };
     const frame = requestAnimationFrame(check);
+    const observer = new MutationObserver(check);
+    document
+      .querySelectorAll(
+        '#root [data-design-id*="header"],#root [data-design-id*="sidebar"],#app-root-container',
+      )
+      .forEach((el) =>
+        observer.observe(el, {
+          attributes: true,
+          attributeFilter: ["class", "style", "inert"],
+        }),
+      );
     window.addEventListener("resize", check);
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
       window.removeEventListener("resize", check);
     };
   }, [isInspectMode, appData.customOverrides]);

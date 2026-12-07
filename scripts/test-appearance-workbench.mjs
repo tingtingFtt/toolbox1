@@ -18,7 +18,7 @@ if(!localStorage.getItem('appearance-seeded')){themes.saveUserPalette(seed);them
 themes.restoreActiveSavedThemeCss();window.themes=themes;window.parse=parseDeclarations;window.css=componentStylesCss;window.commits=0;
 function App(){const [data,setData]=useState({cards:[],groups:['默认'],customOverrides:JSON.parse(localStorage.getItem('appearance-overrides')||'{}')});const [inspect,setInspect]=useState(false),[preview,setPreview]=useState(null);const [ui,setUi]=useState('flat'),[theme,setTheme]=useState('light'),[flat,setFlat]=useState('wulan');
 const update=fn=>setData(prev=>{const next=typeof fn==='function'?fn(prev):fn;window.commits++;localStorage.setItem('appearance-overrides',JSON.stringify(next.customOverrides));return next;});window.data=data;window.openInspect=()=>setInspect(true);window.setData=setData;
-return <><DynamicStyleEngine overrides={preview??data.customOverrides}/><InspectWorkspace appData={data} updateAppData={update} isInspectMode={inspect} setIsInspectMode={setInspect} onPreviewOverrides={setPreview}/><div id="app-root-container" data-design-id="app-root" className="app-shell-root"><BaseButton designId="test-target">目标按钮一</BaseButton><BaseButton designId="test-target">目标按钮二</BaseButton><ThemeColorCustomizer appData={data} updateAppData={update} uiStyle={ui} setUiStyle={setUi} theme={theme} setTheme={setTheme} flatTheme={flat} setFlatTheme={setFlat} isInspectMode={inspect} setIsInspectMode={setInspect}/><AIThemeDraftGenerator appData={data} showToast={()=>{}}/></div></>;}
+return <><DynamicStyleEngine overrides={preview??data.customOverrides}/><InspectWorkspace appData={data} updateAppData={update} isInspectMode={inspect} setIsInspectMode={setInspect} onPreviewOverrides={setPreview}/><div id="app-root-container" data-design-id="app-root" className="app-shell-root"><aside data-design-id="app-sidebar" inert="" style={{display:'none'}}>隐藏导航</aside><BaseButton designId="test-target">目标按钮一</BaseButton><BaseButton designId="test-target">目标按钮二</BaseButton><ThemeColorCustomizer appData={data} updateAppData={update} uiStyle={ui} setUiStyle={setUi} theme={theme} setTheme={setTheme} flatTheme={flat} setFlatTheme={setFlat} isInspectMode={inspect} setIsInspectMode={setInspect}/><AIThemeDraftGenerator appData={data} showToast={()=>{}}/></div></>;}
 createRoot(document.getElementById('root')).render(<App/>);window.ready=true;
 `;
 const vite = await createServer({
@@ -257,9 +257,15 @@ try {
     ),
     "24px",
   );
-  await page.select('[aria-label="预览页面"]','设置');
-  await previewFrame.waitForFunction(()=>document.querySelector('[data-design-id="settings-tavern-api-panel"]')&&getComputedStyle(document.querySelector('[data-design-id="settings-tavern-api-panel"]')).borderRadius==='24px');
-  await page.select('[aria-label="预览页面"]','管理列表');
+  await page.select('[aria-label="预览页面"]', "设置");
+  await previewFrame.waitForFunction(
+    () =>
+      document.querySelector('[data-design-id="settings-tavern-api-panel"]') &&
+      getComputedStyle(
+        document.querySelector('[data-design-id="settings-tavern-api-panel"]'),
+      ).borderRadius === "24px",
+  );
+  await page.select('[aria-label="预览页面"]', "管理列表");
   await click("应用并保存");
   await page.waitForFunction(
     () =>
@@ -476,6 +482,39 @@ try {
   );
   await click("取消修改", true);
   await page.screenshot({ path: "/tmp/appearance-workbench-mobile.png" });
+  await page.evaluate(() =>
+    window.setData((prev) => ({
+      ...prev,
+      customOverrides: {
+        ...prev.customOverrides,
+        "app-sidebar": { color: "red" },
+      },
+    })),
+  );
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+  assert.equal(
+    await page.evaluate(
+      () =>
+        !!document
+          .querySelector("[data-appearance-inspector]")
+          .shadowRoot.querySelector(".rescue"),
+    ),
+    false,
+  );
+  await page.$eval('[data-design-id="app-sidebar"]', (el) =>
+    el.removeAttribute("inert"),
+  );
+  await page.waitForFunction(
+    () =>
+      !!document
+        .querySelector("[data-appearance-inspector]")
+        .shadowRoot.querySelector(".rescue"),
+  );
   assert.deepEqual(errors, []);
   console.log(
     "PASS appearance: immutable isolated inspector drafts, undo/redo, CSS parsing/validation, scope count, cancel/apply/reload, hidden-app recovery, real-component iframe preview, save/cancel, v2 import review/copy, secret exclusion, quota recovery, fixed columns and mobile/tablet/desktop layout.",
