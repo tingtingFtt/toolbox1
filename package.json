@@ -21,7 +21,8 @@
     "test:firebase": "node scripts/test-firebase-login.mjs",
     "test:google-cloud": "node --import tsx --test src/utils/googleCloudLibrary.test.ts && node scripts/test-google-cloud-library.mjs",
     "test:data-reliability": "node scripts/test-data-reliability.mjs",
-    "test:tavern-link": "node scripts/test-tavern-link.mjs"
+    "test:tavern-link": "node scripts/test-tavern-link.mjs",
+    "test:appearance": "node scripts/test-appearance-workbench.mjs"
   },
   "dependencies": {
     "@types/cors": "^2.8.19",
