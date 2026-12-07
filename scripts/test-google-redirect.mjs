@@ -38,18 +38,20 @@ try {
  await page.goto(base,{waitUntil:'networkidle0'});
  await page.waitForSelector('[data-design-id="header-menu-btn"]',{timeout:60000});await page.click('[data-design-id="header-menu-btn"]');await page.waitForFunction(()=>document.querySelector('[data-design-id="app-sidebar"]').getBoundingClientRect().left>=0);await page.click('[data-design-id="sidebar-settings-btn"]');await page.waitForSelector('[data-design-id="settings-tab-cloud_sync"]',{visible:true});await page.click('[data-design-id="settings-tab-cloud_sync"]');await clickText('Google Drive');
  await page.waitForSelector('[aria-label="Google Drive 连接"]');
- assert.equal(await page.$eval('[aria-label="Google OAuth 客户端 ID"]',element=>element.value),'','client ID is not required in the normal login flow');assert.equal(await page.$eval('[aria-label="Google OAuth 客户端 ID"]',element=>element.closest('details').open),false);
- await page.click('[aria-label="Google Drive 连接"] > details > summary');await page.click('[aria-label="Google Drive 连接"] details details summary');await clickText('整页跳转登录（可选）');
+ assert.equal(await page.$('[aria-label="Google Drive 连接"] details'),null);
+ // The retired UI has no redirect button; retain callback compatibility coverage for existing integrations.
+ const beginLegacyRedirect=async()=>{await Promise.all([page.waitForNavigation({waitUntil:'networkidle0'}),page.evaluate(async()=>{const {beginGoogleDriveRedirect}=await import('/src/utils/googleAuthRedirect.ts');void beginGoogleDriveRedirect(location.origin);})]);};
+ await beginLegacyRedirect();
  await page.waitForFunction(()=>document.querySelector('[aria-label="Google Drive 连接"]')?.textContent.includes('已连接（本次页面会话）'),{timeout:60000});
  assert.equal(page.url(),base+'/');assert.equal(authUrls.length,1);assert.equal(exchangeCalls,1);assert.equal(popups,0);
  await page.waitForFunction(()=>document.querySelector('[data-design-id="settings-tab-cloud_sync"]')?.getAttribute('data-active')==='true');
  const stored=await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage),config:JSON.parse(localStorage.getItem('tavern_vault_cloud_sync_config'))}));
  assert.equal(stored.config.googleDrive.clientId,'browser-client.apps.googleusercontent.com');assert.ok(!stored.local.includes('redirect-test-access-token')&&!stored.local.includes('backend-only-secret'));assert.ok(!stored.session.includes('toolbox_google_redirect'));assert.ok(driveCalls>0);
- deny=true;await page.click('[aria-label="Google Drive 连接"] > details > summary');await page.click('[aria-label="Google Drive 连接"] details details summary');await clickText('整页跳转登录（可选）');await page.waitForFunction(()=>document.querySelector('[aria-label="Google Drive 连接"]')?.textContent.includes('已取消 Google 授权'),{timeout:60000});assert.equal(exchangeCalls,1);assert.equal(popups,0);assert.equal(page.url(),base+'/');
+ deny=true;await beginLegacyRedirect();await page.waitForFunction(()=>document.querySelector('[aria-label="Google Drive 连接"]')?.textContent.includes('已取消 Google 授权'),{timeout:60000});assert.equal(exchangeCalls,1);assert.equal(popups,0);assert.equal(page.url(),base+'/');
  // A forged fragment must not call the exchange endpoint, and is cleared before rendering.
  await page.goto(base+'/#google_drive_login=1&state=wrong&ticket=wrong',{waitUntil:'networkidle0'});
  // Hash-only navigation uses the current document; reload to exercise the actual startup callback.
  await page.reload({waitUntil:'networkidle0'});await page.waitForFunction(()=>document.querySelector('[aria-label="Google Drive 连接"]')?.textContent.includes('未找到本次登录记录'),{timeout:60000});assert.equal(exchangeCalls,1);assert.equal(page.url(),base+'/');
  assert.deepEqual(errors,[]);
- console.log('PASS real App: one-click full-page Google redirect, PKCE callback, automatic cloud-tab return, memory-only token, Drive authorization header, denied consent and forged callback rejection; no popup.');
+ console.log('PASS real App: legacy full-page Google redirect callback, PKCE callback, automatic cloud-tab return, memory-only token, Drive authorization header, denied consent and forged callback rejection; no popup.');
 } catch (error) { console.error(error, await page?.evaluate(() => ({url:location.href,text:document.querySelector('[aria-label="Google Drive 连接"]')?.textContent}))); throw error; } finally {if(browser)await browser.close();await vite.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

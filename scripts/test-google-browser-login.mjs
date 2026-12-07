@@ -37,8 +37,8 @@ try{
  const openCloud=async()=>{await page.waitForSelector('[data-design-id="header-menu-btn"]');await page.click('[data-design-id="header-menu-btn"]');await page.waitForFunction(()=>document.querySelector('[data-design-id="app-sidebar"]').getBoundingClientRect().left>=0);await page.click('[data-design-id="sidebar-settings-btn"]');await page.waitForSelector('[data-design-id="settings-tab-cloud_sync"]',{visible:true});await page.click('[data-design-id="settings-tab-cloud_sync"]');await click('Google Drive');await page.waitForSelector('[aria-label="Google Drive 连接"]');};
  await page.goto(base,{waitUntil:'networkidle0'});await openCloud();
  await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(button=>button.textContent.trim()==='Google 登录'&&!button.disabled));
- assert.equal(await page.$eval('[aria-label="Google OAuth 客户端 ID"]',element=>element.value),'','user has not entered any client ID');
- assert.equal(await page.$eval('[aria-label="Google OAuth 客户端 ID"]',element=>element.closest('details').open),false);
+ assert.equal(await page.$('[aria-label="Google OAuth 客户端 ID"]'),null,'client configuration is not exposed to users');
+ assert.equal(await page.$('[aria-label="Google Drive 连接"] details'),null,'advanced settings have been removed');
  const popupReady=new Promise(resolve=>page.once('popup',resolve));await click('Google 登录');const popup=await popupReady;await popup.waitForSelector('#authorize');await popup.click('#authorize');
  await page.waitForFunction(()=>document.querySelector('[aria-label="Google Drive 连接"]').textContent.includes('已连接（本次页面会话）'));
  await waitForDriveResponse();assert.equal(page.url(),base+'/');assert.equal(backendCalls,0);assert.ok(driveCalls>0);

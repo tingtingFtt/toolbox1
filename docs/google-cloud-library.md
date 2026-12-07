@@ -6,7 +6,7 @@
 
 普通用户使用站点预设的 Google 登录按钮，选择自己的账号并授权。Firebase Authentication 保存本站身份；卡片文件保存在用户自己的 Google Drive，不写入 Firebase 数据库或 Firebase Storage。此前只授予隐藏备份权限的用户需要重新登录，同意新增的 `drive.file` 权限。Google Cloud 项目需启用 Drive API，并在 OAuth 数据访问范围中配置 `drive.file` 和现有 `drive.appdata`；测试模式需添加测试用户。
 
-Google 官方浏览器授权弹窗获得 Drive 令牌，再通过同一凭据建立 Firebase 会话。令牌只保留在当前页面内存，不复制 MIU 将 Drive 令牌写入 localStorage 的做法。刷新或过期后需要重新授权；Firebase 的身份续期不等于网盘授权续期。原有可选授权服务整页跳转仍只支持加密快照，云端卡库请使用上方的 Google 登录按钮。此仓库没有原生 Android 登录工程，不宣称已实现 MIU 的 Capacitor 原生登录。
+Google 官方浏览器授权弹窗获得 Drive 令牌，再通过同一凭据建立 Firebase 会话。令牌只保留在当前页面内存，不复制 MIU 将 Drive 令牌写入 localStorage 的做法。刷新或过期后需要重新授权；Firebase 的身份续期不等于网盘授权续期。界面已移除高级设置和整页跳转入口；历史授权回调保留兼容，云端卡库使用上方的 Google 登录按钮。此仓库没有原生 Android 登录工程，不宣称已实现 MIU 的 Capacitor 原生登录。
 
 ## 与 MIU 对齐的行为
 
