@@ -2510,25 +2510,24 @@ export async function generateCardPngBlob(card: import('./types').CardEntry, app
   const ccv3Chunk = toBase64(v3Data);
   const charaChunk = toBase64(v2Data);
 
-  let baseImageUrl = card.coverImage || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQAQMAAAC6caOPAAAAA1BMVEUAAACnej3aAAAAAXRSTlMAQObYZgAAADpJREFUeN7twTEBAAAAwqD1T20ND6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8Gv3oAABR9Z9AAAAAABJRU5ErkJggg==';
-
-  const img = new Image();
-  if (!baseImageUrl.startsWith('data:') && !baseImageUrl.startsWith('blob:')) {
-    img.crossOrigin = 'anonymous';
-  }
-
-  await new Promise((resolve, reject) => {
-    img.onload = resolve;
-    img.onerror = reject;
-    img.src = baseImageUrl;
-  });
-
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(100, img.width || 400);
-  canvas.height = Math.max(100, img.height || 600);
+  const baseImageUrl = card.coverImage;
+  let img: HTMLImageElement | undefined;
+  if (baseImageUrl) {
+    img = new Image();
+    if (!baseImageUrl.startsWith('data:') && !baseImageUrl.startsWith('blob:')) img.crossOrigin = 'anonymous';
+    await new Promise<void>((resolve, reject) => {
+      img!.onload = () => resolve();
+      img!.onerror = () => reject(new Error('卡面图片读取失败，请检查图片后重试'));
+      img!.src = baseImageUrl;
+    });
+  }
+  canvas.width = Math.max(100, img?.width || 400);
+  canvas.height = Math.max(100, img?.height || 600);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context error');
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  if (img) ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  else { ctx.fillStyle = '#f4f4f5'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
 
   const pngBlob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
   if (!pngBlob) throw new Error('Failed to create PNG blob');
