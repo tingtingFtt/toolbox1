@@ -3,7 +3,7 @@ import { AppData } from '../../types';
 import { GoogleDriveConfig } from '../../types/cloudSync';
 import { BaseButton } from '../ui/BaseButton';
 import { CloudFile, GoogleCloudLibrary, cloudLibraryReportText, withCloudLibraryLock } from '../../utils/googleCloudLibrary';
-import { CloudPackage, materializeCloudPackage, mergeCloudPackages } from '../../utils/googleCloudPackage';
+import { CloudPackage, combineCloudPackages, materializeCloudPackage, mergeCloudPackages } from '../../utils/googleCloudPackage';
 import { googleLibraryToken, subscribeGoogleDriveSessions, resolveGoogleDriveClientId } from '../../utils/googleDriveAuth';
 import { configureGoogleAutoSync, googleCloudStatus, readGoogleAutoSync, subscribeGoogleCloudStatus } from '../../utils/googleCloudScheduler';
 
@@ -68,9 +68,12 @@ export function GoogleCloudLibraryPanel({ appData, config = { clientId: '', root
       <label><input type="checkbox" disabled={busy} checked={!!visibleIds.length && visibleIds.every(id => selected.includes(id))} onChange={e => setSelected(e.target.checked ? visibleIds : [])} /> 全选</label>
       <label><input type="checkbox" disabled={busy} checked={copy} onChange={e => setCopy(e.target.checked)} /> 另存副本</label>
       <BaseButton disabled={!selected.length || busy || disabled || !connected} onClick={() => {
+        if (tab === 'backup' && selected.length !== 1) { setMessage('整库备份请一次只恢复一份'); return; }
         if (!confirm(copy ? `将选中的 ${selected.length} 份资料作为独立副本导入本地？` : `将选中的 ${selected.length} 份资料合并到本地？按 ID 优先、唯一同名其次更新，同名有歧义则停止；替换前的本地角色卡保留在版本历史中。`)) return;
         void run(async (service, signal, current) => {
-          const packages: CloudPackage[] = []; for (const id of selected) packages.push(await materializeCloudPackage(await service.read(id), signal));
+          const sources: CloudPackage[] = []; for (const id of selected) sources.push(await service.read(id));
+          const portable = copy ? sources : [combineCloudPackages(sources)];
+          const packages: CloudPackage[] = []; for (const pkg of portable) packages.push(await materializeCloudPackage(pkg, signal));
           service.assertSession(); if (!current()) throw new Error('账号或卡库已变化');
           // Validate conflicts before scheduling the pure state update; re-evaluate against the latest state too.
           mergeCloudPackages(latest.current, packages, copy);

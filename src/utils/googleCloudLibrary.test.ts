@@ -116,3 +116,25 @@ test('30 minute scheduler is opt-in, binds account, prevents overlapping jobs an
     await withCloudLibraryLock(async () => { await assert.rejects(withCloudLibraryLock(async () => {}), /其他任务/); });
   } finally { globalThis.fetch = original; delete (globalThis as any).localStorage; disconnectGoogleDrive(client); }
 });
+
+test('conflicting portable packages never silently choose an input order; backup restore accepts one archive', () => {
+  const pkg = (description: string, kind: 'card' | 'backup' = 'card'): any => ({ format: 'toolbox1-cloud', version: 1, kind, sourceId: 'a', name: '来源', taxonomies: {}, data: { cards: [card('a', '角色', { updatedAt: description === 'new' ? 20 : 10, rawData: { data: { description } } })] } });
+  const original = data([card('local', '本地保留')]), before = JSON.stringify(original);
+  for (const input of [[pkg('new'), pkg('old')], [pkg('old'), pkg('new')]]) assert.throws(() => mergeCloudPackages(original, input), /云端资料冲突/);
+  assert.equal(JSON.stringify(original), before);
+  for (const copy of [true, false]) assert.throws(() => mergeCloudPackages(original, [pkg('new', 'backup'), pkg('old', 'backup')], copy), /一次只恢复一份/);
+  const copies = mergeCloudPackages(data(), [pkg('new'), pkg('old')], true);
+  assert.equal(copies.cards.length, 2); assert.notEqual(copies.cards[0].id, copies.cards[1].id);
+  assert.deepEqual(copies.cards.map(x => x.rawData.data.description), ['new', 'old']);
+  assert.equal(mergeCloudPackages(data(), [pkg('new'), pkg('new')]).cards.length, 1);
+});
+
+test('shared resources deduplicate independent of object key order; same-sized different bytes conflict', () => {
+  const pkg = (id: string, bytes: string): any => ({ format: 'toolbox1-cloud', version: 1, kind: 'card', sourceId: id, name: id, taxonomies: {}, data: { cards: [card(id, id, { boundWorldBooks: ['shared'] })], stWorldBooks: [{ id: 'shared', name: '共同资源', entries: [{ content: '正文', extension: { a: 1, b: 2 } }], original: { __toolboxBinary: 'data:text/plain;base64,' + bytes } }] } });
+  const a = pkg('a', 'YQ=='), b = pkg('b', 'YQ==');
+  b.data.stWorldBooks[0].entries[0].extension = { b: 2, a: 1 };
+  const merged = mergeCloudPackages(data(), [a, b]); assert.equal(merged.cards.length, 2); assert.equal(merged.stWorldBooks!.length, 1);
+  const different = pkg('b', 'Yg=='); assert.throws(() => mergeCloudPackages(data(), [a, different]), /共同资源/);
+  const copies = mergeCloudPackages(data(), [a, different], true); assert.equal(copies.stWorldBooks!.length, 2);
+  assert.equal(copies.cards[0].boundWorldBooks![0], copies.stWorldBooks![0].id); assert.equal(copies.cards[1].boundWorldBooks![0], copies.stWorldBooks![1].id);
+});

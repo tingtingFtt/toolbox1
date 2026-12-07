@@ -1,9 +1,11 @@
+import { APP_DATA_FIELDS, normalizeAppData } from './utils/appDataSchema';
+import { appDataRevision, stampAppData, readAppDataRevision, commitAppDataFields, withAppDataLock, notifyAppDataSaved, AppDataConflictError } from './utils/appDataCoordination';
 import { resourceLeaves, cardEmbeddedResources } from './utils/tavernFileTypes';
 import { delMany } from 'idb-keyval';
-import { readCollection, writeCollection } from './utils/recordPersistence';
+import { readCollection, writeCollection, prepareCollection } from './utils/recordPersistence';
 import { hydrateCard, getCardCover, portableCard, hydrateCardAsset, referencedImportKeys, hydrateCardBoundAssets } from './utils/largeCardStore';
 import { compareWorldBooks, compareScripts, compareRegexScripts } from './utils/diffEngine';
-import { get, set } from 'idb-keyval';
+import { get, getMany, set } from 'idb-keyval';
 import mammoth from 'mammoth';
 import {
   AppData,
@@ -38,193 +40,64 @@ export const STORAGE_KEY = 'tavern_vault_data_v1';
 export const THEME_KEY = 'tavern_vault_theme';
 export const SIDEBAR_KEY = 'tavern_vault_sidebar';
 
-const defaultAppData: AppData = {
-  cards: [],
-  groups: ['默认'],
-  phoneLinks: [],
-  themes: [],
-  themeCategories: ['默认'],
-  beautifications: [],
-  beautificationCategories: ['默认'],
-  presets: [],
-  presetCategories: ['默认'],
-  plugins: [],
-  pluginCategories: ['默认'],
-  scripts: [],
-  scriptCategories: ['默认'],
-  stWorldBooks: [],
-  stWorldBookCategories: ['默认'],
-  stRegexScripts: [],
-  stRegexCategories: ['默认'],
-  chatLogs: [],
-  chatLogCategories: ['默认'],
-  normalCards: [],
-  normalCardCategories: ['默认'],
-  apis: [],
-  apiCategories: ['默认'],
-  fonts: [],
-  fontCategories: ['默认'],
-  userPersonas: [],
-  userPersonaCategories: ['默认'],
-  backgroundImages: [],
-  backgroundImageCategories: ['默认'],
-  cardCovers: [],
-  cardCoverCategories: ['默认'],
-  extraStories: [],
-  extraStoryCategories: ['默认'],
-  stickerPacks: [],
-  stickerCategories: ['默认'],
-  worldBooks: [],
-  worldBookCategories: ['默认'],
-  chatMemes: [],
-  chatMemeCategories: ['默认'],
-  mobilePresets: [],
-  mobilePresetCategories: ['默认'],
-  htmlStorages: [],
-  htmlStorageCategories: ['默认'],
-};
-
 // In-memory cache for fast synchronous access.
 let cachedAppData: AppData | null = null;
 let saveQueue: Promise<boolean> = Promise.resolve(true);
 
-/**
- * Sanitize data before storing in IndexedDB.
- * Since IndexedDB natively uses asynchronous browser-level Structured Clone,
- * we bypass expensive synchronous JSON.parse(JSON.stringify) on the UI thread
- * and only sanitize if an error occurs.
- */
-function sanitizeForStorage<T>(val: T): T {
-  if (val === undefined || val === null) return val;
-  return val;
-}
-
-// 大数据版本的关键优化：不再每次保存都把整个 AppData（可能包含大量图片/字体）
-// 一次性 structured-clone 到 IndexedDB。每个顶层数据集合独立存储，只保存发生变化的集合。
-const DATA_FIELDS: (keyof AppData)[] = [
-  'importRecords', 'stagedDuplicateCards', 'cards', 'groups', 'phoneLinks', 'themes', 'themeCategories',
-  'beautifications', 'beautificationCategories', 'presets', 'presetCategories',
-  'plugins', 'pluginCategories', 'scripts', 'scriptCategories',
-  'stWorldBooks', 'stWorldBookCategories', 'stRegexScripts', 'stRegexCategories',
-  'chatLogs', 'chatLogCategories',
-  'normalCards', 'normalCardCategories',
-  'apis', 'apiCategories', 'fonts', 'fontCategories', 
-  'userPersonas', 'userPersonaCategories',
-  'backgroundImages', 'backgroundImageCategories',
-  'cardCovers', 'cardCoverCategories',
-  'extraStories', 'extraStoryCategories', 'stickerPacks', 'stickerCategories', 'worldBooks',
-  'worldBookCategories', 'chatMemes', 'chatMemeCategories',
-  'mobilePresets', 'mobilePresetCategories', 'mobilePresetTags',
-  'htmlStorages', 'htmlStorageCategories', 'htmlStorageTags',
-  'cardTags', 'themeTags', 'beautificationTags', 'presetTags',
-  'pluginTags', 'scriptTags', 'stWorldBookTags', 'stRegexTags',
-  'chatLogTags', 'normalCardTags', 'apiTags', 'fontTags',
-  'extraStoryTags', 'stickerTags', 'worldBookTags', 'chatMemeTags'
-];
+const DATA_FIELDS = APP_DATA_FIELDS;
+const mergeDefaults = normalizeAppData;
 const fieldKey = (field: keyof AppData) => `${STORAGE_KEY}::${String(field)}`;
 const SPLIT_MARKER_KEY = `${STORAGE_KEY}::__split_v1`;
-
-const mergeDefaults = (data: any): AppData => ({
-  importRecords: Array.isArray(data?.importRecords) ? data.importRecords : [],
-  stagedDuplicateCards: Array.isArray(data?.stagedDuplicateCards) ? data.stagedDuplicateCards : [],
-  cards: Array.isArray(data?.cards) ? data.cards : [],
-  groups: Array.isArray(data?.groups) && data.groups.length ? data.groups : ['默认'],
-  phoneLinks: Array.isArray(data?.phoneLinks) ? data.phoneLinks : [],
-  themes: Array.isArray(data?.themes) ? data.themes : [],
-  themeCategories: Array.isArray(data?.themeCategories) ? data.themeCategories : ['默认'],
-  beautifications: Array.isArray(data?.beautifications) ? data.beautifications : [],
-  beautificationCategories: Array.isArray(data?.beautificationCategories) ? data.beautificationCategories : ['默认'],
-  presets: Array.isArray(data?.presets) ? data.presets : [],
-  presetCategories: Array.isArray(data?.presetCategories) ? data.presetCategories : ['默认'],
-  plugins: Array.isArray(data?.plugins) ? data.plugins : [],
-  pluginCategories: Array.isArray(data?.pluginCategories) ? data.pluginCategories : ['默认'],
-  scripts: Array.isArray(data?.scripts) ? data.scripts : [],
-  scriptCategories: Array.isArray(data?.scriptCategories) ? data.scriptCategories : ['默认'],
-  stWorldBooks: Array.isArray(data?.stWorldBooks) ? data.stWorldBooks : [],
-  stWorldBookCategories: Array.isArray(data?.stWorldBookCategories) ? data.stWorldBookCategories : ['默认'],
-  stRegexScripts: Array.isArray(data?.stRegexScripts) ? data.stRegexScripts : [],
-  stRegexCategories: Array.isArray(data?.stRegexCategories) ? data.stRegexCategories : ['默认'],
-  chatLogs: Array.isArray(data?.chatLogs) ? data.chatLogs : [],
-  chatLogCategories: Array.isArray(data?.chatLogCategories) ? data.chatLogCategories : ['默认'],
-  normalCards: Array.isArray(data?.normalCards) ? data.normalCards : [],
-  normalCardCategories: Array.isArray(data?.normalCardCategories) ? data.normalCardCategories : ['默认'],
-  apis: Array.isArray(data?.apis) ? data.apis : [],
-  apiCategories: Array.isArray(data?.apiCategories) ? data.apiCategories : ['默认'],
-  fonts: Array.isArray(data?.fonts) ? data.fonts : [],
-  fontCategories: Array.isArray(data?.fontCategories) ? data.fontCategories : ['默认'],
-  userPersonas: Array.isArray(data?.userPersonas) ? data.userPersonas : [],
-  userPersonaCategories: Array.isArray(data?.userPersonaCategories) ? data.userPersonaCategories : ['默认'],
-  backgroundImages: Array.isArray(data?.backgroundImages) ? data.backgroundImages : [],
-  backgroundImageCategories: Array.isArray(data?.backgroundImageCategories) ? data.backgroundImageCategories : ['默认'],
-  cardCovers: Array.isArray(data?.cardCovers) ? data.cardCovers : [],
-  cardCoverCategories: Array.isArray(data?.cardCoverCategories) ? data.cardCoverCategories : ['默认'],
-  extraStories: Array.isArray(data?.extraStories) ? data.extraStories : [],
-  extraStoryCategories: Array.isArray(data?.extraStoryCategories) ? data.extraStoryCategories : ['默认'],
-  stickerPacks: Array.isArray(data?.stickerPacks) ? data.stickerPacks : [],
-  stickerCategories: Array.isArray(data?.stickerCategories) ? data.stickerCategories : ['默认'],
-  worldBooks: Array.isArray(data?.worldBooks) ? data.worldBooks : [],
-  worldBookCategories: Array.isArray(data?.worldBookCategories) ? data.worldBookCategories : ['默认'],
-  chatMemes: Array.isArray(data?.chatMemes) ? data.chatMemes : [],
-  chatMemeCategories: Array.isArray(data?.chatMemeCategories) ? data.chatMemeCategories : ['默认'],
-  mobilePresets: Array.isArray(data?.mobilePresets) ? data.mobilePresets : [],
-  mobilePresetCategories: Array.isArray(data?.mobilePresetCategories) ? data.mobilePresetCategories : ['默认'],
-  mobilePresetTags: Array.isArray(data?.mobilePresetTags) ? data.mobilePresetTags : [],
-  htmlStorages: Array.isArray(data?.htmlStorages) ? data.htmlStorages : [],
-  htmlStorageCategories: Array.isArray(data?.htmlStorageCategories) ? data.htmlStorageCategories : ['默认'],
-  htmlStorageTags: Array.isArray(data?.htmlStorageTags) ? data.htmlStorageTags : [],
-  cardTags: Array.isArray(data?.cardTags) ? data.cardTags : [],
-  themeTags: Array.isArray(data?.themeTags) ? data.themeTags : [],
-  beautificationTags: Array.isArray(data?.beautificationTags) ? data.beautificationTags : [],
-  presetTags: Array.isArray(data?.presetTags) ? data.presetTags : [],
-  pluginTags: Array.isArray(data?.pluginTags) ? data.pluginTags : [],
-  scriptTags: Array.isArray(data?.scriptTags) ? data.scriptTags : [],
-  stWorldBookTags: Array.isArray(data?.stWorldBookTags) ? data.stWorldBookTags : [],
-  stRegexTags: Array.isArray(data?.stRegexTags) ? data.stRegexTags : [],
-  chatLogTags: Array.isArray(data?.chatLogTags) ? data.chatLogTags : [],
-  normalCardTags: Array.isArray(data?.normalCardTags) ? data.normalCardTags : [],
-  apiTags: Array.isArray(data?.apiTags) ? data.apiTags : [],
-  fontTags: Array.isArray(data?.fontTags) ? data.fontTags : [],
-  extraStoryTags: Array.isArray(data?.extraStoryTags) ? data.extraStoryTags : [],
-  stickerTags: Array.isArray(data?.stickerTags) ? data.stickerTags : [],
-  worldBookTags: Array.isArray(data?.worldBookTags) ? data.worldBookTags : [],
-  chatMemeTags: Array.isArray(data?.chatMemeTags) ? data.chatMemeTags : [],
-});
+let loadedRevision = '';
+const ownRevisions = new Set<string>();
+let lastSaveError = '';
+export const getAppDataSaveError = () => lastSaveError;
+function acceptLoadedData(data: AppData, revision: string) {
+  if (!ownRevisions.has(revision)) { ownRevisions.clear(); ownRevisions.add(revision); }
+  loadedRevision = revision; cachedAppData = stampAppData(data, revision); return cachedAppData;
+}
 
 /** Load legacy root data and overlay any new per-field stores. */
 export async function loadAppDataAsync(): Promise<AppData> {
-  try {
-    const splitReady = await get<boolean>(SPLIT_MARKER_KEY);
-    let merged: AppData;
-    if (splitReady) {
-      // 新版本启动时只读取分片数据，避免再次 clone 整个巨型 AppData。
-      const values = await Promise.all(DATA_FIELDS.map((field) => get<any>(fieldKey(field))));
-      const partial: any = {};
-      DATA_FIELDS.forEach((field, index) => {
-        if (values[index] !== undefined) partial[field] = values[index];
-      });
-      for (const field of DATA_FIELDS) {
-        const value = partial[field];
-        partial[field] = await readCollection(String(field), value);
-        if (Array.isArray(value) && value.length && value.every(v => v && typeof v.id === 'string')) partial[field] = await writeCollection(fieldKey(field), String(field), value);
+  return withAppDataLock(async () => {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const revision = await readAppDataRevision();
+      try {
+        const splitReady = await get<boolean>(SPLIT_MARKER_KEY);
+        const entries: [IDBValidKey, any][] = [];
+        let merged: AppData;
+        if (splitReady) {
+          const values = await getMany(DATA_FIELDS.map(fieldKey)), partial: any = {};
+          for (let i = 0; i < DATA_FIELDS.length; i++) {
+            const field = DATA_FIELDS[i], value = values[i];
+            partial[field] = await readCollection(String(field), value);
+            if (Array.isArray(value) && value.length && value.every(v => v && typeof v.id === 'string')) {
+              const prepared = await prepareCollection(String(field), partial[field]);
+              entries.push([fieldKey(field), prepared.stored]); partial[field] = prepared.value;
+            }
+          }
+          merged = mergeDefaults(partial);
+        } else {
+          const root = await get<AppData>(STORAGE_KEY);
+          merged = mergeDefaults(root || loadAppDataFromLocalStorage());
+          for (const field of DATA_FIELDS) {
+            const prepared = await prepareCollection(String(field), (merged as any)[field]);
+            entries.push([fieldKey(field), prepared.stored]); (merged as any)[field] = prepared.value;
+          }
+          entries.push([SPLIT_MARKER_KEY, true]);
+        }
+        if (await readAppDataRevision() !== revision) continue;
+        const nextRevision = entries.length ? crypto.randomUUID() : revision;
+        if (entries.length) await commitAppDataFields(entries, revision, nextRevision);
+        return acceptLoadedData(merged, nextRevision);
+      } catch (error) {
+        // Without Web Locks a writer may commit/clean old records while this reader is hydrating.
+        if (error instanceof AppDataConflictError || await readAppDataRevision() !== revision) continue;
+        throw new Error('存储读取失败：' + (error instanceof Error ? error.message : String(error)));
       }
-      merged = mergeDefaults(partial);
-    } else {
-      // 首次从旧版本迁移时读取一次旧根数据，随后立刻拆分保存；之后启动不再读取巨型根对象。
-      const root = await get<AppData>(STORAGE_KEY);
-      merged = mergeDefaults(root || loadAppDataFromLocalStorage());
-      for (const field of DATA_FIELDS) {
-        (merged as any)[field] = await writeCollection(fieldKey(field), String(field), sanitizeForStorage((merged as any)[field]));
-        // 迁移大数据时主动让出主线程，避免移动端同时 clone 多个大数组。
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      }
-      await set(SPLIT_MARKER_KEY, true);
     }
-    cachedAppData = merged;
-    return merged;
-  } catch (err) {
-    console.error('存储读取失败，保留现有数据', err);
-    throw new Error('存储读取失败：' + (err instanceof Error ? err.message : String(err)));
-  }
+    throw new Error('其他页面正在频繁更新资料，请稍后重新读取');
+  });
 }
 
 export function loadAppData(): AppData {
@@ -252,21 +125,29 @@ function queuePendingSave() {
   if (!snapshot) return saveQueue;
   const resolvers = pendingSaveResolvers.splice(0);
   pendingSaveData = null;
-  const write = async () => {
+  const requestedRevision = appDataRevision(snapshot) ?? loadedRevision;
+  const write = async () => withAppDataLock(async () => {
     const previous = cachedAppData;
     const saved: AppData = { ...snapshot };
     try {
+      const revision = await readAppDataRevision();
+      if (revision !== requestedRevision && !(ownRevisions.has(revision) && ownRevisions.has(requestedRevision))) throw new AppDataConflictError();
+      const entries: [IDBValidKey, any][] = [], obsolete: string[] = [];
       for (const field of DATA_FIELDS) {
         if (previous && (previous as any)[field] === (snapshot as any)[field]) continue;
-        (saved as any)[field] = await writeCollection(fieldKey(field), String(field), (snapshot as any)[field], (previous as any)?.[field]);
+        const prepared = await prepareCollection(String(field), (snapshot as any)[field], (previous as any)?.[field], await get(fieldKey(field)));
+        entries.push([fieldKey(field), prepared.stored]); (saved as any)[field] = prepared.value;
+        obsolete.push(...prepared.obsolete);
         await new Promise(resolve => setTimeout(resolve, 0));
       }
-      await set(SPLIT_MARKER_KEY, true);
-      cachedAppData = saved;
+      const nextRevision = crypto.randomUUID();
+      await commitAppDataFields([...entries, [SPLIT_MARKER_KEY, true]], revision, nextRevision);
+      ownRevisions.add(requestedRevision); ownRevisions.add(revision); ownRevisions.add(nextRevision);
+      loadedRevision = nextRevision; cachedAppData = stampAppData(saved, nextRevision); lastSaveError = '';
+      notifyAppDataSaved(nextRevision);
+      try { for (let i = 0; i < obsolete.length; i += 64) await delMany(obsolete.slice(i, i + 64)); } catch (error) { console.warn('旧记录清理稍后重试', error); }
       if (previous) {
         const live = referencedImportKeys(saved), old = referencedImportKeys(previous);
-        // Older compact bodies have no reference summary. Their hidden history may
-        // still use an original file; defer cleanup until those bodies are resaved.
         const legacyHistory = (saved.cards || []).some(card => card.payloadStub && !!card.versionCount && !Array.isArray((card as any).referencedBodyKeys)) ||
           [...(saved.stWorldBooks || []), ...(saved.stRegexScripts || []), ...(saved.scripts || [])].some(item => item.assetStub && !Array.isArray((item as any).referencedBodyKeys));
         const unused = legacyHistory ? [] : [...old].filter(key => !live.has(key));
@@ -274,11 +155,15 @@ function queuePendingSave() {
       }
       return true;
     } catch (error) {
+      lastSaveError = error instanceof Error ? error.message : '资料保存失败，请释放空间后重试';
       console.error('数据未保存，保留内存中的数据以供重试', error);
       return false;
     }
-  };
-  saveQueue = saveQueue.then(write, write).then(saved => { resolvers.forEach(resolve => resolve(saved)); return saved; });
+  });
+  saveQueue = saveQueue.then(write, write).catch(error => {
+    lastSaveError = error instanceof Error ? error.message : '资料保存失败，请重试';
+    console.error('无法开始保存事务', error); return false;
+  }).then(saved => { resolvers.forEach(resolve => resolve(saved)); return saved; });
   return saveQueue;
 }
 
