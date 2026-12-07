@@ -257,6 +257,9 @@ try {
     ),
     "24px",
   );
+  await page.select('[aria-label="预览页面"]','设置');
+  await previewFrame.waitForFunction(()=>document.querySelector('[data-design-id="settings-tavern-api-panel"]')&&getComputedStyle(document.querySelector('[data-design-id="settings-tavern-api-panel"]')).borderRadius==='24px');
+  await page.select('[aria-label="预览页面"]','管理列表');
   await click("应用并保存");
   await page.waitForFunction(
     () =>

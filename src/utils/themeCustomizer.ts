@@ -1078,7 +1078,7 @@ export function applyCustomPaletteCss(palette: Partial<CustomThemePalette>, targ
 
   rootRules.push(`--ui-radius: ${palette.radius || 'var(--appearance-theme-radius, 12px)'};`, `--ui-control-height: ${palette.density === 'compact' ? '32px' : '40px'};`, `--ui-body-font-size: ${palette.bodyFontSize || '14px'};`);
   extraRules.push(`
-    :where(.app-shell-root) :is([data-variant], input:not([type=checkbox]):not([type=radio]), select, textarea, .sub-block-card, .modal-panel) {
+    :where(.app-shell-root) :is([data-variant], [data-ui-card], input:not([type=checkbox]):not([type=radio]), select, textarea, .sub-block-card, .modal-panel) {
       border-radius: var(--ui-radius) !important;
     }
   `);
