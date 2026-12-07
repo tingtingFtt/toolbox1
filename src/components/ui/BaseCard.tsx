@@ -12,6 +12,7 @@ export const BaseCard = React.forwardRef<HTMLDivElement, BaseCardProps>(
       <div
         ref={ref}
         data-design-id={designId}
+        data-ui-card="true"
         data-nested={nested ? "true" : undefined}
         className={cn(
           "text-[var(--text,#18181b)] transition-all duration-200",

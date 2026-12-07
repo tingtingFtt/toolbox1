@@ -222,9 +222,10 @@ body[data-theme] {
   --radius: 0px;
 }
 
-:root.theme-flat * {
-  border-radius: 0px !important;
-  box-shadow: none !important;
+:root.theme-flat {
+  --ui-radius: 0px;
+  --appearance-theme-radius: 0px;
+  --ui-shadow: none;
 }
 
 :root.theme-flat body,

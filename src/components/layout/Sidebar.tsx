@@ -8,7 +8,9 @@ export function Sidebar({ sidebarOpen, setSidebarOpen, currentPage, setCurrentPa
         {/* Sidebar Navigation */}
         <aside
           data-design-id="app-sidebar"
-          style={{ fontFamily: 'var(--font-sidebar)' }}
+          aria-hidden={!sidebarOpen}
+          {...(!sidebarOpen ? { inert: '' } : {})}
+          style={{ fontFamily: 'var(--font-sidebar)', pointerEvents: sidebarOpen ? 'auto' : 'none' }}
           className={`fixed top-0 bottom-0 left-0 z-[1001] w-64 bg-[var(--bg-paper,#f3eee8)] border-r border-[var(--line,#e2d0bc)] text-[var(--text-serif,#1a232d)] flex flex-col transition-transform duration-300 ease-in-out ${
             sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
           }`}

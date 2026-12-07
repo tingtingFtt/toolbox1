@@ -1,3 +1,4 @@
+import { validateComponentStyles, type ComponentStyles } from './appearanceStyles';
 // Enhanced Theme Customizer with Exclusively Light Harmonious Schemes, Detailed Transparency Controls, and Gradient Spread Controllers
 
 import { generateRandomLightPalette, LIGHT_THEME_SEEDS } from './colorUtils';
@@ -8,6 +9,10 @@ export interface CustomThemePalette {
   createdAt: number;
   updatedAt?: number;
   tags?: string[];
+  componentOverrides?: ComponentStyles;
+  radius?: string;
+  density?: 'comfortable' | 'compact';
+  bodyFontSize?: string;
 
   // 1. 大背景相关 (Background & Wallpaper)
   bgType?: 'solid' | 'gradient' | 'image';
@@ -90,6 +95,9 @@ export interface CustomThemePalette {
   tabBgGradient?: string;
   borderStyle?: 'solid' | 'dashed' | 'dotted';
 }
+
+const PALETTE_KEYS = new Set("id name createdAt updatedAt tags bgType bgPaper bgGradient bgGradientFrom bgGradientVia bgGradientTo bgGradientAngle bgGradientIntensity bgImage bgImageOpacity bgImageBlur bgImageFit headerBg headerText headerBorder sidebarBg sidebarText sidebarBorder cardBg cardBorder cardInnerBg modalBg modalBorder btnPrimaryBg btnPrimaryHover btnPrimaryText btnPrimaryBorder btnSecondaryBg btnSecondaryHover btnSecondaryText btnSecondaryBorder btnDangerBg btnDangerHover btnDangerText inputBg inputBorder inputText inputFocus badgeBg badgeText headerBorderWidth headerBorderSides sidebarBorderWidth sidebarBorderSides cardBorderWidth cardBorderSides modalBorderWidth modalBorderSides accent accentHover text textSerif dim faint line lineSoft lineFocus warn err ok tabBgGradient borderStyle componentOverrides radius density bodyFontSize".split(' '));
+const paletteFields = (value: any): any => Object.fromEntries(Object.entries(value).filter(([key]) => PALETTE_KEYS.has(key)));
 
 export const SYSTEM_THEME_IDS = [
   'wulan',
@@ -602,10 +610,10 @@ export function exportSingleThemeToJson(palette: CustomThemePalette): string {
   return JSON.stringify(
     {
       format: 'sillytavern-vault-theme',
-      version: 2,
+      version: 3,
       exportedAt: Date.now(),
       theme: {
-        ...palette,
+        ...paletteFields(palette),
       },
     },
     null,
@@ -617,10 +625,10 @@ export function exportPalettesToJson(palettes: CustomThemePalette[]): string {
   return JSON.stringify(
     {
       format: 'sillytavern-vault-themes-pack',
-      version: 2,
+      version: 3,
       exportedAt: Date.now(),
       appName: 'SillyTavern Vault Theme Palettes',
-      palettes: palettes,
+      palettes: palettes.map(paletteFields),
     },
     null,
     2
@@ -628,10 +636,11 @@ export function exportPalettesToJson(palettes: CustomThemePalette[]): string {
 }
 
 export function importPalettesFromJson(
-  jsonStr: string
+  jsonStr: string, mode: 'copy' | 'replace' = 'copy', dryRun = false
 ): { success: boolean; count: number; palettes: CustomThemePalette[]; error?: string } {
   try {
     const parsed = JSON.parse(jsonStr);
+    if (parsed?.version > 3) throw new Error('主题格式版本较新，请先更新应用');
     let list: any[] = [];
 
     if (Array.isArray(parsed)) {
@@ -661,7 +670,7 @@ export function importPalettesFromJson(
         const name = item.name || item.theme_name || `导入主题 ${i + 1}`;
 
         validPalettes.push({
-          ...item,
+          ...paletteFields(item),
           id: item.id || `custom_theme_${now}_${i}`,
           name: name,
           createdAt: item.createdAt || now,
@@ -678,8 +687,11 @@ export function importPalettesFromJson(
       return { success: false, count: 0, palettes: [], error: '文件中没有合法的配色字段' };
     }
 
+    for (const palette of validPalettes) validatePalette(palette);
+    if (mode === 'copy') validPalettes.forEach(p => { p.id = `custom_theme_${crypto.randomUUID()}`; });
+    if (dryRun) return { success: true, count: validPalettes.length, palettes: validPalettes };
     const current = getUserSavedPalettes();
-    // Merge by id or add
+    // Replacement is explicit; copying never overwrites an existing ID.
     const currentMap = new Map(current.map((p) => [p.id, p]));
     validPalettes.forEach((p) => currentMap.set(p.id, p));
     const merged = Array.from(currentMap.values());
@@ -703,6 +715,7 @@ export function getUserSavedPalettes(): CustomThemePalette[] {
 }
 
 export function saveUserPalette(palette: CustomThemePalette): CustomThemePalette[] {
+  validatePalette(palette);
   try {
     const current = getUserSavedPalettes();
     const existingIdx = current.findIndex((p) => p.id === palette.id);
@@ -714,10 +727,9 @@ export function saveUserPalette(palette: CustomThemePalette): CustomThemePalette
       updated = [palette, ...current];
     }
     localStorage.setItem(STORAGE_KEY_CUSTOM_PALETTES, JSON.stringify(updated));
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('toolbox:theme-library-updated'));
     return updated;
-  } catch {
-    return [];
-  }
+  } catch { throw new Error('主题未保存，存储空间不足或访问被阻止。草稿已保留。'); }
 }
 
 export function deleteUserPalette(paletteId: string): CustomThemePalette[] {
@@ -806,15 +818,15 @@ export function generateRandomHarmonyPalette(): Partial<CustomThemePalette> {
 /**
  * Apply Custom Palette CSS Rules across the entire DOM tree
  */
-export function applyCustomPaletteCss(palette: Partial<CustomThemePalette>) {
-  let styleEl = document.getElementById('custom-theme-overrides') as HTMLStyleElement | null;
+export function applyCustomPaletteCss(palette: Partial<CustomThemePalette>, targetDocument: Document = document) {
+  let styleEl = targetDocument.getElementById('custom-theme-overrides') as HTMLStyleElement | null;
   if (!styleEl) {
-    styleEl = document.createElement('style');
+    styleEl = targetDocument.createElement('style');
     styleEl.id = 'custom-theme-overrides';
-    document.head.appendChild(styleEl);
+    targetDocument.head.appendChild(styleEl);
   }
 
-  let bgLayer = document.getElementById('custom-theme-bg-layer');
+  let bgLayer = targetDocument.getElementById('custom-theme-bg-layer');
   if (bgLayer) {
     bgLayer.remove();
   }
@@ -823,7 +835,7 @@ export function applyCustomPaletteCss(palette: Partial<CustomThemePalette>) {
   const extraRules: string[] = [];
 
   if (palette.bgType === 'image' && palette.bgImage) {
-    bgLayer = document.createElement('div');
+    bgLayer = targetDocument.createElement('div');
     bgLayer.id = 'custom-theme-bg-layer';
     bgLayer.style.position = 'fixed';
     bgLayer.style.top = '0';
@@ -832,7 +844,7 @@ export function applyCustomPaletteCss(palette: Partial<CustomThemePalette>) {
     bgLayer.style.height = '100vh';
     bgLayer.style.zIndex = '-1';
     bgLayer.style.pointerEvents = 'none';
-    bgLayer.style.backgroundImage = "url('" + palette.bgImage + "')";
+    bgLayer.style.backgroundImage = `url(${JSON.stringify(palette.bgImage)})`;
     bgLayer.style.backgroundSize = palette.bgImageFit || 'cover';
     bgLayer.style.backgroundPosition = 'center';
     bgLayer.style.backgroundRepeat = palette.bgImageFit === 'tile' ? 'repeat' : 'no-repeat';
@@ -845,7 +857,7 @@ export function applyCustomPaletteCss(palette: Partial<CustomThemePalette>) {
     bgLayer.style.transform = blur > 0 ? 'scale(1.04)' : 'none';
     bgLayer.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
     
-    document.body.prepend(bgLayer);
+    targetDocument.body.prepend(bgLayer);
 
     extraRules.push(`
       html, body, #root, #root > div, .app-shell-root, .min-h-screen, #app-content {
@@ -1064,6 +1076,12 @@ export function applyCustomPaletteCss(palette: Partial<CustomThemePalette>) {
     }
   `);
 
+  rootRules.push(`--ui-radius: ${palette.radius || 'var(--appearance-theme-radius, 12px)'};`, `--ui-control-height: ${palette.density === 'compact' ? '32px' : '40px'};`, `--ui-body-font-size: ${palette.bodyFontSize || '14px'};`);
+  extraRules.push(`
+    :where(.app-shell-root) :is([data-variant], [data-ui-card], input:not([type=checkbox]):not([type=radio]), select, textarea, .sub-block-card, .modal-panel) {
+      border-radius: var(--ui-radius) !important;
+    }
+  `);
   const fullCss = `
     :root, body {
       ${rootRules.join('\n      ')}
@@ -1072,4 +1090,25 @@ export function applyCustomPaletteCss(palette: Partial<CustomThemePalette>) {
   `;
 
   styleEl.textContent = fullCss;
+}
+
+/** Validate only fields that may be emitted as CSS; labels and metadata are not CSS. */
+export function validatePalette(palette: Partial<CustomThemePalette>) {
+  if (palette.id !== undefined && typeof palette.id !== 'string' || palette.name !== undefined && typeof palette.name !== 'string') throw new Error('主题名称和 ID 必须为文字');
+  if (palette.tags && (!Array.isArray(palette.tags) || palette.tags.some(tag => typeof tag !== 'string'))) throw new Error('主题标签格式不正确');
+
+  for (const [key,value] of Object.entries(palette)) {
+    if (['id','name','tags','createdAt','updatedAt','componentOverrides','bgImage'].includes(key)) continue;
+    if (value != null && !['string','number'].includes(typeof value)) throw new Error(`主题属性 ${key} 格式不正确`);
+    if (typeof value === 'string' && /[{}<>;]/.test(value)) throw new Error(`主题属性 ${key} 包含无效 CSS`);
+    if (typeof value === 'number' && !Number.isFinite(value)) throw new Error(`主题属性 ${key} 不是有效数字`);
+  }
+  if (typeof CSS !== 'undefined') {
+    for (const [key,property] of [['radius','border-radius'],['bodyFontSize','font-size']] as const) {
+      if (palette[key] && !CSS.supports(property,palette[key]!)) throw new Error(`无效属性：${key}`);
+    }
+  }
+  if (palette.density && !['comfortable','compact'].includes(palette.density)) throw new Error('界面密度无效');
+  if (palette.componentOverrides) validateComponentStyles(palette.componentOverrides);
+  if (palette.bgImage && !/^(https?:|data:image\/|blob:)/i.test(palette.bgImage)) throw new Error('背景图应为图片数据或 HTTP/HTTPS 链接');
 }

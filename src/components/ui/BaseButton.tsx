@@ -31,7 +31,7 @@ export const BaseButton = React.forwardRef<HTMLButtonElement, BaseButtonProps>(
         data-design-id={designId}
         data-variant={variant}
         className={cn(
-          "inline-flex items-center justify-center gap-1.5 font-medium transition-colors cursor-pointer rounded-xl border disabled:opacity-50 disabled:cursor-not-allowed",
+          "inline-flex items-center justify-center gap-1.5 font-medium transition-colors cursor-pointer rounded-[var(--ui-radius,0.75rem)] border disabled:opacity-50 disabled:cursor-not-allowed",
           variantClasses[variant],
           sizes[size],
           className

@@ -1,3 +1,4 @@
+import type { ComponentStyles } from './utils/appearanceStyles';
 import { inheritAppDataRevision, subscribeAppDataUpdates } from './utils/appDataCoordination';
 import { useGoogleCloudAutoSync } from './hooks/useGoogleCloudAutoSync';
 import { getGoogleRedirectResult } from './utils/googleAuthRedirect';
@@ -135,6 +136,7 @@ export default function App() {
   
   const [showGroupTagManager, setShowGroupTagManager] = useState(false);
   const [isInspectMode, setIsInspectMode] = useState(false);
+  const [appearancePreview, setAppearancePreview] = useState<ComponentStyles | null>(null);
   useEffect(() => {
     const handleOpenGroupManager = () => setShowGroupTagManager(true);
     window.addEventListener('open-group-manager', handleOpenGroupManager);
@@ -4852,8 +4854,8 @@ export default function App() {
       </div>
     )}
 
-    <DynamicStyleEngine overrides={appData.customOverrides} />
-    <InspectWorkspace appData={appData} updateAppData={updateAppData} isInspectMode={isInspectMode} setIsInspectMode={setIsInspectMode} />
+    <DynamicStyleEngine overrides={appearancePreview ?? appData.customOverrides as ComponentStyles} />
+    <InspectWorkspace appData={appData} updateAppData={updateAppData} isInspectMode={isInspectMode} setIsInspectMode={setIsInspectMode} onPreviewOverrides={setAppearancePreview} />
     <div
       id="app-root-container"
       className="app-shell-root h-[100dvh] w-full overflow-hidden bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col font-sans antialiased selection:bg-zinc-800 selection:text-white"
