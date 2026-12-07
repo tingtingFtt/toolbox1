@@ -6,7 +6,7 @@ export const GOOGLE_AUTO_INTERVAL = 30 * 60 * 1000;
 const KEY = 'toolbox1_google_cloud_auto:v1';
 export interface GoogleAutoSyncConfig { enabled: boolean; mode: 'cloud_library' | 'zip'; clientId: string; rootPath: string; accountId: string; nextAt: number }
 const listeners = new Set<() => void>();
-let status = '自动同步未开启', active = false;
+let status = '未开启自动同步', active = false;
 export const subscribeGoogleCloudStatus = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 export const googleCloudStatus = () => status;
 const publish = (message: string) => { status = message; listeners.forEach(fn => fn()); };
@@ -14,7 +14,7 @@ export function readGoogleAutoSync(): GoogleAutoSyncConfig | null {
   try { const value = JSON.parse(localStorage.getItem(KEY) || 'null'); return value && ['cloud_library', 'zip'].includes(value.mode) && typeof value.accountId === 'string' && Number.isFinite(value.nextAt) ? value : null; } catch { return null; }
 }
 export function saveGoogleAutoSync(value: GoogleAutoSyncConfig) {
-  localStorage.setItem(KEY, JSON.stringify(value)); publish(value.enabled ? '已开启：网页运行期间每 30 分钟同步一次' : '自动同步已关闭');
+  localStorage.setItem(KEY, JSON.stringify(value)); publish(value.enabled ? '已开启，仅网页打开时运行' : '自动同步已关闭');
 }
 export async function configureGoogleAutoSync(config: GoogleDriveConfig, enabled: boolean, mode: GoogleAutoSyncConfig['mode']) {
   if (!enabled) { const previous = readGoogleAutoSync(); if (previous) saveGoogleAutoSync({ ...previous, enabled: false }); return; }

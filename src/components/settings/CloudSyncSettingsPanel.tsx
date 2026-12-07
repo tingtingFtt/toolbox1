@@ -693,12 +693,12 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
         </div>
       )}
 
-      {/* 第一区：网盘连接配置区 */}
+      {/* 第一区：网盘连接区 */}
       <div className="p-4 sm:p-5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white/60 dark:bg-stone-900/40 space-y-4">
         <div className="flex items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2.5">
           <div className="flex items-center gap-1.5 shrink-0">
             <Server className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-            <h4 className="font-semibold text-[13px] tracking-wide" style={{ fontSize: '13px' }}>网盘连接配置</h4>
+            <h4 className="font-semibold text-[13px] tracking-wide" style={{ fontSize: '13px' }}>网盘连接</h4>
           </div>
 
           {/* 桌面界面保留分段选择 */}
@@ -713,7 +713,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                     : 'text-stone-500 hover:text-stone-900 dark:hover:text-stone-200'
                 }`}
               >
-                {p === 'google_drive' ? 'Google Drive' : p === 'baidu' ? '百度网盘 (支持跳转登录)' : p === 'webdav' ? 'WebDAV 网盘' : 'S3 对象存储'}
+                {p === 'google_drive' ? 'Google Drive' : p === 'baidu' ? '百度网盘' : p === 'webdav' ? 'WebDAV 网盘' : 'S3 对象存储'}
               </button>
             ))}
           </div>
@@ -751,9 +751,6 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                   <RefreshCw className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
                   <div>
                     <div className="text-xs font-bold text-stone-800 dark:text-stone-200">立即同步</div>
-                    <div className="text-[10px] text-stone-500 dark:text-stone-400 leading-tight mt-0.5">
-                      直接上传，对比云端文件如果有重复则跳过上传新文件
-                    </div>
                   </div>
                 </button>
 
@@ -767,9 +764,6 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                   <DownloadCloud className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0" />
                   <div>
                     <div className="text-xs font-bold text-stone-800 dark:text-stone-200">云端覆盖本地</div>
-                    <div className="text-[10px] text-stone-500 dark:text-stone-400 leading-tight mt-0.5">
-                      直接把云端现有所有数据拉取覆盖到本地
-                    </div>
                   </div>
                 </button>
 
@@ -783,9 +777,6 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                   <UploadCloud className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 mt-0.5 shrink-0" />
                   <div>
                     <div className="text-xs font-bold text-stone-800 dark:text-stone-200">本地覆盖云端</div>
-                    <div className="text-[10px] text-stone-500 dark:text-stone-400 leading-tight mt-0.5">
-                      直接把本地现有所有数据强制全部覆盖掉云端的数据
-                    </div>
                   </div>
                 </button>
               </div>
@@ -800,9 +791,9 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
             onChange={(val) => { if (!isProcessing) { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); updateConfig({ provider: val }); } }}
             options={[
               { value: 'google_drive', label: 'Google Drive' },
-              { value: 'baidu', label: '百度网盘 (支持跳转登录)' },
-              { value: 'webdav', label: 'WebDAV 网盘 (坚果云/Nextcloud等)' },
-              { value: 's3', label: 'S3 对象存储 (Cloudflare R2/AWS/MinIO)' },
+              { value: 'baidu', label: '百度网盘' },
+              { value: 'webdav', label: 'WebDAV' },
+              { value: 's3', label: 'S3 对象存储' },
             ]}
             className="w-full justify-between py-1.5 px-3 bg-stone-100 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-xs font-semibold"
           />
@@ -888,10 +879,10 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                 <div className="max-w-md mx-auto space-y-1 mb-2.5">
                   <h5 className="font-bold text-xs text-stone-900 dark:text-stone-100 flex items-center justify-center gap-1.5" style={{ fontSize: '12px' }}>
                     <Cloud className="w-3.5 h-3.5 text-blue-500" />
-                    百度网盘官方开放平台授权
+                    百度网盘登录
                   </h5>
                   <p className="text-[10px] sm:text-[11px] text-stone-400 dark:text-stone-500 leading-tight">
-                    先配置连接服务和百度应用 AppKey，再通过扫码或网页授权登录；账号验证通过后完成绑定。
+                    配置服务后登录。
                   </p>
                 </div>
 
@@ -901,7 +892,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                     className="flex items-center gap-1.5 px-3.5 h-7 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs shadow-sm transition"
                   >
                     <QrCode className="w-3.5 h-3.5" />
-                    百度网盘App扫码登录
+                    扫码登录
                   </button>
 
                   <button
@@ -910,7 +901,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                     style={{ fontSize: '10px' }}
                   >
                     <ExternalLink className="w-3 h-3" />
-                    网页跳转授权
+                    网页登录
                   </button>
 
                   <button
@@ -1001,7 +992,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
             )}
             <div id="baidu-backend-settings" className="p-3.5 border border-stone-200 dark:border-stone-700 space-y-2 text-xs">
               <label htmlFor="baidu-backend-url" className="block font-semibold">百度网盘连接服务地址</label>
-              <p className="text-[var(--dim)] leading-relaxed">GitHub Pages 版本需填写已部署的后端服务地址，扫码和云端同步共用。运行完整服务时可留空。请使用您自己的服务。</p>
+              <p className="text-[var(--dim)] leading-relaxed">静态网页需配置自己的连接服务。</p>
               <div className="flex flex-col sm:flex-row gap-2">
                 <input id="baidu-backend-url" type="url" placeholder="https://your-backend.example.com" value={config.baidu.apiBaseUrl || ''}
                   onChange={event => { setBaiduBackendResult(null); updateConfig({ baidu: { ...config.baidu, apiBaseUrl: event.target.value } }); }}
@@ -1195,10 +1186,10 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
         <div className="border-b border-stone-200 dark:border-stone-800 pb-2 sm:pb-2.5 space-y-1">
           <div className="flex items-center gap-1.5">
             <Lock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <h4 className="font-semibold text-[13px] tracking-wide" style={{ fontSize: '13px' }}>文件加密</h4>
+            <h4 className="font-semibold text-[13px] tracking-wide" style={{ fontSize: '13px' }}>快照加密</h4>
           </div>
           <p className="text-[10px] text-stone-400 dark:text-stone-500 leading-tight ml-[5px]" style={{ marginLeft: '5px' }}>
-            加密保护：无论您选择免密透明模式还是自定义密码模式，所有数据在上传前均在浏览器本地直转换为加密模式。第三方无法查看真实数据。
+            仅用于快照备份；云端卡库和 ZIP 不加密。
           </p>
         </div>
 
@@ -1221,11 +1212,8 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                   </div>
                   <div>
                     <h5 className="font-bold text-[11px] sm:text-xs text-stone-900 dark:text-stone-100">
-                      免密透明加密 (系统设备硬件密钥)
+                      设备密钥（免输密码）
                     </h5>
-                    <span className="text-[9px] sm:text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                      推荐单设备 · 免记忆密码 · 依然密文上传
-                    </span>
                   </div>
                 </div>
                 <input
@@ -1238,7 +1226,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
               </div>
 
               <p className="text-[10px] sm:text-[11px] text-stone-400 dark:text-stone-500 leading-relaxed">
-                无需手动设置或记忆密码。系统自动生成 256 位高熵设备专属密钥，<strong>上传网盘时依然对全部文件直接加密</strong>。本设备上一键备份与秒级还原。
+                跨设备恢复需导入设备密钥。
               </p>
             </div>
 
@@ -1253,7 +1241,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                   className="h-6 px-2 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold transition flex items-center gap-1 active:scale-95"
                 >
                   <Key className="w-2.5 h-2.5" />
-                  查看/导出设备密钥
+                  导出密钥
                 </button>
                 <button
                   type="button"
@@ -1264,7 +1252,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                   className="h-6 px-2 rounded border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-400 text-[10px] transition flex items-center gap-1 active:scale-95"
                 >
                   <DownloadCloud className="w-2.5 h-2.5" />
-                  导入已有设备密钥
+                  导入密钥
                 </button>
               </div>
             )}
@@ -1287,11 +1275,8 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                   </div>
                   <div>
                     <h5 className="font-bold text-[11px] sm:text-xs text-stone-900 dark:text-stone-100">
-                      自定义主密码加密 (跨端设备通行)
+                      密码加密
                     </h5>
-                    <span className="text-[9px] sm:text-[10px] text-amber-600 dark:text-amber-400 font-semibold">
-                      推荐多端多设备同步 · 手动掌控密码
-                    </span>
                   </div>
                 </div>
                 <input
@@ -1304,7 +1289,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
               </div>
 
               <p className="text-[10px] sm:text-[11px] text-stone-400 dark:text-stone-500 leading-relaxed">
-                手动设定专属加密密码。所有文件离开浏览器时使用 PBKDF2 (100,000次迭代) + AES-GCM-256 独立加密。在任何新设备上只需输入该密码即可直接解密还原。
+                跨设备恢复使用同一密码，请妥善保存。
               </p>
             </div>
 
@@ -1355,7 +1340,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 border-b border-stone-200 dark:border-stone-800 pb-2 sm:pb-3">
           <div className="flex items-center gap-1.5">
             <History className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-            <h4 className="font-semibold text-[13px] tracking-wide" style={{ fontSize: '13px' }}>快照历史与安全回溯中心 (保留 10 次)</h4>
+            <h4 className="font-semibold text-[13px] tracking-wide" style={{ fontSize: '13px' }}>快照历史（最近 10 次）</h4>
           </div>
 
           <div className="flex bg-stone-100 dark:bg-stone-800 p-0.5 rounded-lg text-xs font-medium">
@@ -1453,7 +1438,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                         className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 font-semibold transition text-xs"
                       >
                         <RotateCcw className="w-3 h-3" />
-                        解密回滚此版本
+                        恢复此版本
                       </button>
                     </div>
                   </div>
@@ -1520,7 +1505,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
         )}
       </div>
 
-      {/* 查看/导出设备密钥对话框 */}
+      {/* 导出密钥对话框 */}
       {deviceKeyModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
           <div className="w-full max-w-md p-6 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl space-y-4">
@@ -1529,8 +1514,8 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                 <Key className="w-6 h-6" />
               </div>
               <div>
-                <h4 className="font-bold text-base text-stone-900 dark:text-stone-100">当前设备专属安全密钥</h4>
-                <p className="text-xs text-stone-500">256 位高熵加密种子 (用于免密加密与跨端迁移)</p>
+                <h4 className="font-bold text-base text-stone-900 dark:text-stone-100">设备密钥</h4>
+                <p className="text-xs text-stone-500">跨设备恢复时需要此密钥，请妥善保存。</p>
               </div>
             </div>
 
@@ -1539,7 +1524,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
             </div>
 
             <p className="text-xs text-stone-500 dark:text-stone-400">
-              💡 提示：若要在新电脑或手机上恢复此前由免密透明加密上传的云端数据，可将此密钥复制并在新设备上点击「导入已有设备密钥」即可直接解密。
+              在新设备导入此密钥即可恢复加密快照。
             </p>
 
             <div className="flex items-center justify-between pt-2">
@@ -1578,8 +1563,8 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                 <DownloadCloud className="w-6 h-6" />
               </div>
               <div>
-                <h4 className="font-bold text-base text-stone-900 dark:text-stone-100">导入其他设备的加密密钥</h4>
-                <p className="text-xs text-stone-500">粘贴此前导出的 256 位设备密钥以实现免密还原</p>
+                <h4 className="font-bold text-base text-stone-900 dark:text-stone-100">导入设备密钥</h4>
+                <p className="text-xs text-stone-500">粘贴原设备导出的密钥。</p>
               </div>
             </div>
 
@@ -1622,15 +1607,15 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
               </div>
               <div>
                 <h4 className="font-bold text-base text-stone-900 dark:text-stone-100">确认回滚到目标云端快照？</h4>
-                <p className="text-xs text-stone-500">时序解密拉取并重构所有关联关系</p>
+                <p className="text-xs text-stone-500">将恢复所选快照的数据与关联资源。</p>
               </div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-stone-100 dark:bg-stone-800/60 text-xs space-y-1.5 text-stone-600 dark:text-stone-300">
               <p><strong>快照日期</strong>：{selectedRemoteSnapshot.dateStr}</p>
-              <p><strong>回滚机制</strong>：系统将逐个从网盘拉取对应的独立加密文件，执行直接解密，并自动挂载角色卡内嵌资源与外部关联指针。</p>
+              <p><strong>回滚机制</strong>：下载并解密所选快照，恢复关联资源。</p>
               <p className="text-emerald-600 dark:text-emerald-400 font-medium">
-                🛡️ 安全哨兵：执行回滚前，系统已自动将当前本地实时状态暂存为「临时保护点」，防止误操作。
+                恢复前会保存本地保护点。
               </p>
             </div>
 
