@@ -38,7 +38,7 @@ export const STMobileSection = (props: any) => {
                       }} />
                       <Upload className="w-3.5 h-3.5" /> 导入
                     </label>
-                    <button
+                    <button data-ui-action="secondary"
                       onClick={() => {
                         const newLink = {
                           id: 'phone_' + Date.now(),
@@ -55,7 +55,7 @@ export const STMobileSection = (props: any) => {
                       <Plus className="w-3.5 h-3.5" /> 新建
                     </button>
 
-                    <button
+                    <button data-ui-action="secondary"
                       onClick={() => {
                         setPhoneBatchMode(!phoneBatchMode);
                         setSelectedPhoneIds([]);

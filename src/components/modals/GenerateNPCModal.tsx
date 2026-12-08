@@ -466,7 +466,7 @@ ${activeReq ? `- 用户自定义特殊要求: ${activeReq}` : ''}
                 </label>
                 <div className="grid grid-cols-5 gap-2">
                   {[1, 2, 3, 4, 5].map((cnt) => (
-                    <button
+                    <button data-ui-action="primary"
                       key={cnt}
                       type="button"
                       onClick={() => setNpcCount(cnt)}
@@ -495,7 +495,7 @@ ${activeReq ? `- 用户自定义特殊要求: ${activeReq}` : ''}
                   {RELATION_PRESETS.map((preset) => {
                     const isSelected = selectedRelations.includes(preset.id);
                     return (
-                      <button
+                      <button data-ui-action="ghost"
                         key={preset.id}
                         type="button"
                         onClick={() => toggleRelation(preset.id)}
@@ -547,7 +547,7 @@ ${activeReq ? `- 用户自定义特殊要求: ${activeReq}` : ''}
                     生成的 NPC 配角预览 ({generatedList.filter((n) => n.selected).length}/{generatedList.length})
                   </span>
                 </div>
-                <button
+                <button data-ui-action="secondary"
                   type="button"
                   onClick={() => setGenerationStep('config')}
                   className="text-[10px] text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-0.5"
@@ -676,7 +676,7 @@ ${activeReq ? `- 用户自定义特殊要求: ${activeReq}` : ''}
         <div className="p-3.5 sm:p-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between bg-zinc-50/80 dark:bg-zinc-950/60">
           {generationStep === 'config' ? (
             <>
-              <button
+              <button data-ui-action="ghost"
                 type="button"
                 onClick={onClose}
                 className="px-3 py-1.5 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
@@ -707,7 +707,7 @@ ${activeReq ? `- 用户自定义特殊要求: ${activeReq}` : ''}
             </>
           ) : (
             <>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setGenerationStep('config')}
                 className="px-3 py-1.5 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"

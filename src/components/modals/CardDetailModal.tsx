@@ -404,7 +404,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                             <div className="mt-3 pt-2.5 flex items-center justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800/50">
                               {!ver.isCurrent && (
                                 <div className="flex items-center gap-1.5">
-                                  <BaseButton size="xs"
+                                  <BaseButton variant="danger" size="xs"
                                     type="button"
                                     onClick={() => {
                                       setVersionToDelete({
@@ -424,7 +424,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                                     <Trash2 className="w-3 h-3" /> 删除版本
                                   </BaseButton>
 
-                                  <BaseButton size="xs"
+                                  <BaseButton variant="primary" size="xs"
                                     type="button"
                                     onClick={() => {
                                       // Perform the swap logic
@@ -652,7 +652,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                                 >
                                   <ArrowRightLeft className="w-2.5 h-2.5" /> 换绑
                                 </BaseButton>
-                                <BaseButton size="xs"
+                                <BaseButton variant="danger" size="xs"
                                   type="button"
                                   onClick={() => handleUnbindAsset('worldbook', wbId, wb.name)}
                                   className="px-1.5 sm:px-2 py-0.5 sm:py-0.8 text-[8px] sm:text-[9px] font-medium rounded border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-1 transition-colors whitespace-nowrap shrink-0"
@@ -755,7 +755,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                                 >
                                   <ArrowRightLeft className="w-2.5 h-2.5" /> 换绑
                                 </BaseButton>
-                                <BaseButton size="xs"
+                                <BaseButton variant="danger" size="xs"
                                   type="button"
                                   onClick={() => handleUnbindAsset('regex', rId, rx.scriptName)}
                                   className="px-1.5 sm:px-2 py-0.5 sm:py-0.8 text-[8px] sm:text-[9px] font-medium rounded border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-1 transition-colors whitespace-nowrap shrink-0"
@@ -849,7 +849,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                                 >
                                   <ArrowRightLeft className="w-2.5 h-2.5" /> 换绑
                                 </BaseButton>
-                                <BaseButton size="xs"
+                                <BaseButton variant="danger" size="xs"
                                   type="button"
                                   onClick={() => handleUnbindAsset('script', sId, scr.name)}
                                   className="px-1.5 sm:px-2 py-0.5 sm:py-0.8 text-[8px] sm:text-[9px] font-medium rounded border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-1 transition-colors whitespace-nowrap shrink-0"
@@ -959,7 +959,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                           className="w-full px-3 py-2 text-[10px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg text-zinc-800 dark:text-zinc-200 focus:outline-none"
                         />
 
-                        <BaseButton size="xs"
+                        <BaseButton variant="primary" size="xs"
                           type="button"
                           onClick={handleAddCardAssociation}
                           className="w-full py-1 sm:py-1.5 text-[9px] sm:text-[10px] font-bold rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition-opacity"
@@ -999,7 +999,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                                 </div>
                               </div>
                             </div>
-                            <BaseButton size="xs"
+                            <BaseButton variant="danger" size="xs"
                               type="button"
                               onClick={() => handleRemoveCardAssociation(assoc.cardId)}
                               className="p-1 text-zinc-400 hover:text-rose-500 transition-colors"
@@ -1096,14 +1096,14 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
 
                       {/* Requirement 6: "在概览里导出png的右侧新加一个更新角色卡，点击之后可以任选png/json格式更新，更新后覆盖先前的" */}
                       <div className="grid grid-cols-2 gap-2">
-                        <BaseButton size="xs"
+                        <BaseButton variant="primary" size="xs"
                           type="button"
                           onClick={() => updateCardInputRef.current?.click()}
                           className="w-full !py-1 !px-2 !h-[26px] !text-[10px] font-bold rounded-md bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 flex items-center justify-center gap-1 shadow-sm cursor-pointer transition-all"
                         >
                           <RefreshCw className="w-2.5 h-2.5" /> 覆盖更新
                         </BaseButton>
-                        <BaseButton size="xs"
+                        <BaseButton variant="primary" size="xs"
                           type="button"
                           onClick={() => setShowAIRefineModal(true)}
                           className="w-full !py-1 !px-2 !h-[26px] !text-[10px] font-bold rounded-md border border-[var(--line-focus,rgba(96,126,149,0.4))] bg-[var(--btn-primary-bg,rgba(96,126,149,0.18))] text-[var(--accent,#607E95)] hover:bg-[var(--accent,#607E95)] hover:text-white flex items-center justify-center gap-1 shadow-sm cursor-pointer transition-all active:scale-95"
@@ -1327,7 +1327,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                         <span className="text-[9px] font-normal text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-1 rounded">
                           总计 ~{getCardAlternateGreetings(displayDetailCard).reduce((sum, g) => sum + estimateTokens(g), 0)} tokens
                         </span>
-                        <BaseButton size="xs"
+                        <BaseButton variant="primary" size="xs"
                           onClick={() => {
                             setShowAddAltGreetingModal(true);
                             setNewAltGreetingInputText('');
@@ -1379,7 +1379,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                                   <Edit3 className="w-3.5 h-3.5" />
                                 </BaseButton>
                               )}
-                              <BaseButton size="xs"
+                              <BaseButton variant="danger" size="xs"
                                 onClick={() => {
                                   const currentAlts = getCardAlternateGreetings(displayDetailCard);
                                   const updatedAlts = currentAlts.filter((_: any, i: number) => i !== idx);
@@ -1698,7 +1698,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                       >
                         <Upload className="w-3 sm:w-3.5 h-3 sm:h-3.5" /> 导入
                       </BaseButton>
-                      <BaseButton size="xs"
+                      <BaseButton variant="primary" size="xs"
                         type="button"
                         onClick={() => {
                           const currentRegex = [...(getCardRegex(displayDetailCard) || [])];
@@ -1736,7 +1736,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                   {(!getCardRegex(displayDetailCard) || getCardRegex(displayDetailCard).length === 0) ? (
                     <div className="text-center py-8 space-y-3 bg-zinc-50 dark:bg-zinc-800/30 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-2xl">
                       <p className="text-[10px] text-zinc-400">此角色卡暂无正则脚本</p>
-                      <BaseButton size="xs"
+                      <BaseButton variant="primary" size="xs"
                         onClick={() => setCardSectionImportModal('regex')}
                         className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[8.5px] sm:text-[10px] font-bold rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 inline-flex items-center gap-1.5 shadow-sm"
                       >
@@ -1774,7 +1774,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                 </BaseButton>
-                                <BaseButton size="xs"
+                                <BaseButton variant="danger" size="xs"
                                   type="button"
                                   onClick={() => {
                                     const rxList = JSON.parse(JSON.stringify(getCardRegex(displayDetailCard)));
@@ -1850,7 +1850,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                         作者的话（截图） ({displayDetailCard.screenshots?.authorsNote?.length || 0})
                       </h3>
                       <div className="flex flex-wrap items-center gap-2">
-                        <BaseButton size="xs"
+                        <BaseButton variant="primary" size="xs"
                           onClick={() => authorNoteInputRef.current?.click()}
                           className="px-2 sm:px-2.5 py-0.5 sm:py-1 text-[8.5px] sm:text-[10px] font-medium rounded bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 flex items-center gap-1"
                         >
@@ -1892,7 +1892,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                             </BaseButton>
 
                             {selectedAuthorNoteIndices.length > 0 && (
-                              <BaseButton size="xs"
+                              <BaseButton variant="danger" size="xs"
                                 onClick={() => {
                                   if (!confirm(`确定要删除选中的 ${selectedAuthorNoteIndices.length} 张“作者的话”截图吗？`)) return;
                                   const updatedNotes = (displayDetailCard.screenshots?.authorsNote || []).filter(
@@ -2020,7 +2020,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                         回忆（截图） ({displayDetailCard.screenshots?.favoriteScenes?.length || 0})
                       </h3>
                       <div className="flex flex-wrap items-center gap-2">
-                        <BaseButton size="xs"
+                        <BaseButton variant="primary" size="xs"
                           onClick={() => memoryInputRef.current?.click()}
                           className="px-2 sm:px-2.5 py-0.5 sm:py-1 text-[8.5px] sm:text-[10px] font-medium rounded bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 flex items-center gap-1"
                         >
@@ -2062,7 +2062,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                             </BaseButton>
 
                             {selectedMemoryIndices.length > 0 && (
-                              <BaseButton size="xs"
+                              <BaseButton variant="danger" size="xs"
                                 onClick={() => {
                                   if (!confirm(`确定要删除选中的 ${selectedMemoryIndices.length} 张“回忆”截图吗？`)) return;
                                   const updatedScenes = (displayDetailCard.screenshots?.favoriteScenes || []).filter(
@@ -2330,7 +2330,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                             />
                             将关联卡设为主卡
                           </label>
-                          <BaseButton size="xs"
+                          <BaseButton variant="primary" size="xs"
                             type="button"
                             onClick={handleAddCardAssociation}
                             className="px-3 py-2 text-[10px] font-bold rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 whitespace-nowrap"
@@ -2416,7 +2416,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                         <BaseButton size="xs" type="button" onClick={() => setCardSectionImportModal('qr')} className="px-2 sm:px-3 py-1 sm:py-2 text-[8.5px] sm:text-[10px] font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1">
                           <Upload className="w-3.5 h-3.5" /> 导入
                         </BaseButton>
-                        <BaseButton size="xs" type="button" onClick={addManualQr} className="px-2 sm:px-3 py-1 sm:py-2 text-[8.5px] sm:text-[10px] font-bold rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 flex items-center gap-1">
+                        <BaseButton variant="primary" size="xs" type="button" onClick={addManualQr} className="px-2 sm:px-3 py-1 sm:py-2 text-[8.5px] sm:text-[10px] font-bold rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 flex items-center gap-1">
                           <Plus className="w-3.5 h-3.5" /> 增加 QR
                         </BaseButton>
                         <BaseButton size="xs" type="button" onClick={() => downloadJsonFile(`${qrDoc.name || getCardDisplayName(displayDetailCard)}_qr.json`, qrDoc)} className="px-2 sm:px-3 py-1 sm:py-2 text-[8.5px] sm:text-[10px] font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1">

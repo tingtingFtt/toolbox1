@@ -186,7 +186,7 @@ export const AIThemeDraftGenerator = ({
           disabled={isAiGenerating}
         />
         <div className="flex justify-end">
-          <BaseButton
+          <BaseButton variant="primary"
             type="button"
             onClick={handleAiGenerate}
             disabled={isAiGenerating || !aiPrompt.trim()}

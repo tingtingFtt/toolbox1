@@ -266,7 +266,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
           <div className="flex items-center justify-end gap-2 pt-0.5">
             {/* Pool Type Switcher */}
             <div className="flex items-center bg-zinc-200/70 dark:bg-zinc-800/80 p-0.5 rounded-lg text-[10px] flex-shrink-0">
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => { setPoolType('st'); setSelectedGroup('全部'); }}
                 className={`h-[24px] px-2.5 rounded-md text-[10px] transition-all cursor-pointer flex items-center justify-center ${
@@ -277,7 +277,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
               >
                 酒馆卡池
               </button>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => { setPoolType('normal'); setSelectedGroup('全部'); }}
                 className={`h-[24px] px-2.5 rounded-md text-[10px] transition-all cursor-pointer flex items-center justify-center ${
@@ -292,7 +292,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
             
             {/* Tab switch */}
             <div className="flex items-center bg-zinc-200/70 dark:bg-zinc-800/80 p-0.5 rounded-lg text-[10px] flex-shrink-0">
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setActiveTab('stage')}
                 className={`h-[24px] px-2.5 rounded-md text-[10px] transition-all cursor-pointer flex items-center justify-center ${
@@ -303,7 +303,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
               >
                 抽卡台
               </button>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setActiveTab('history')}
                 className={`h-[24px] px-2.5 rounded-md text-[10px] transition-all cursor-pointer flex items-center justify-center ${
@@ -467,7 +467,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
                           <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                             {getCardDisplayName(currentDrawnCard)}
                           </h4>
-                          <BaseButton
+                          <BaseButton variant="primary"
                             type="button"
                             onClick={() => {
                               onClose();
@@ -567,7 +567,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
                             <Quote className="w-2.5 h-2.5 text-[var(--accent,#D97706)]" />
                             开场白问候语
                           </span>
-                          <button
+                          <button data-ui-action="secondary"
                             type="button"
                             onClick={() => handleCopyGreeting(getCardGreeting(drawnPayload || currentDrawnCard))}
                             className="h-5 px-1.5 py-0 text-[9px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-[var(--accent,#D97706)] hover:bg-black/5 dark:hover:bg-white/5 rounded transition-colors flex items-center gap-1 cursor-pointer leading-none"
@@ -598,7 +598,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
 
                     {/* Action Buttons */}
                     <div className="pt-1 flex flex-wrap items-center gap-2">
-                      <BaseButton
+                      <BaseButton variant="primary"
                         type="button"
                         onClick={() => {
                           onClose();
@@ -644,7 +644,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
               <span>单抽</span>
             </BaseButton>
 
-            <BaseButton
+            <BaseButton variant="primary"
               type="button"
               onClick={handleMultiDraw}
               disabled={isSpinning || cardPool.length === 0}

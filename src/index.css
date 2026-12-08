@@ -99,8 +99,8 @@ aside {
 .theme-flat textarea,
 .theme-flat select,
 .theme-flat .base-input-override,
-.theme-flat [class*="rounded-xl"]:is(input, textarea, select),
-.theme-flat [class*="rounded-lg"]:is(input, textarea, select, .text-input-like) {
+.theme-flat [class*="rounded-xl"]:is(input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])), textarea, select),
+.theme-flat [class*="rounded-lg"]:is(input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])), textarea, select, .text-input-like) {
   border-radius: 0 !important;
   background-color: var(--input-bg, transparent) !important;
   border-color: var(--line, rgba(0,0,0,0.1)) !important;

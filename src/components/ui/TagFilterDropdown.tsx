@@ -102,7 +102,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
 
   return (
     <div ref={containerRef} className={`relative z-10 ${className}`}>
-      <BaseButton
+      <BaseButton variant="ghost"
         type="button"
         size="sm"
         onClick={toggleDropdown}
@@ -123,7 +123,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
         createPortal(
           <>
             <div className="fixed inset-0 z-[850]" onClick={() => setIsOpen(false)} />
-            <div
+            <div data-design-id="tagfilterdropdown-surface-0" data-ui-surface="popover" data-appearance-portal="true"
               style={popStyle}
               className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95"
             >
@@ -135,7 +135,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
                 </h3>
                 <div className="flex items-center gap-1.5">
                   {selectedTags.length > 0 && (
-                    <button
+                    <button data-ui-action="ghost"
                       type="button"
                       onClick={() => onChange([])}
                       className="h-5 px-1.5 text-[10px] text-zinc-500 hover:text-rose-500 dark:hover:text-rose-400 font-medium transition-colors rounded leading-none flex items-center cursor-pointer border-0 bg-transparent"
@@ -183,7 +183,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
                           {filteredCustomTags.map((tag) => {
                             const isSelected = selectedTags.includes(tag);
                             return (
-                              <BaseButton
+                              <BaseButton variant="ghost"
                                 key={'c_' + tag}
                                 type="button"
                                 size="xs"
@@ -212,7 +212,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
                           {filteredBuiltInTags.map((tag) => {
                             const isSelected = selectedTags.includes(tag);
                             return (
-                              <BaseButton
+                              <BaseButton variant="ghost"
                                 key={'b_' + tag}
                                 type="button"
                                 size="xs"
@@ -240,7 +240,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
                 <span>
                   {selectedTags.length > 0 ? `已选 ${selectedTags.length} 项` : '未选择标签'}
                 </span>
-                <BaseButton
+                <BaseButton variant="primary"
                   type="button"
                   onClick={() => setIsOpen(false)}
                   className="px-3 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-bold hover:opacity-90 transition-opacity cursor-pointer"

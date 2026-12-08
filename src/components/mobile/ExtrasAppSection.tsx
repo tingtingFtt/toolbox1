@@ -117,7 +117,7 @@ export const ExtrasAppSection = (props: any) => {
                       className="h-[30px] px-2.5 rounded-lg bg-transparent border border-[var(--line,#e6e3dd)] dark:border-zinc-700/60 text-[var(--text-serif,#3f3f46)] dark:text-zinc-300 hover:bg-[var(--btn-bg,rgba(0,0,0,0.05))] dark:hover:bg-white/10 hover:shadow-sm text-[10px] font-medium flex items-center justify-between gap-1.5 transition-all cursor-pointer"
                     />
 
-                    <button
+                    <button data-ui-action="primary"
                       type="button"
                       onClick={() => {
                         setExtraStoryBatchMode((prev: any) => {

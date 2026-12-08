@@ -135,7 +135,7 @@ export const ManagementToolbar: React.FC<ManagementToolbarProps> = ({
         )}
 
         {hasBatchMode && onToggleBatchMode && (
-          <BaseButton
+          <BaseButton variant="ghost"
             type="button"
             size="sm"
             onClick={onToggleBatchMode}

@@ -78,7 +78,7 @@ export const SearchableCardPicker: React.FC<SearchableCardPickerProps> = ({
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       {/* Trigger Button */}
-      <button
+      <button data-ui-action="secondary"
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="w-full h-8 px-2.5 text-left text-[10px] sm:text-[11px] rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 flex items-center justify-between gap-1.5 hover:border-purple-300 dark:hover:border-purple-700 transition-colors focus:outline-none focus:ring-1 focus:ring-purple-500"
@@ -165,7 +165,7 @@ export const SearchableCardPicker: React.FC<SearchableCardPickerProps> = ({
                 const isNpc = c.isNpc || c.cardRole === 'npc';
                 const cardTitle = c.name || c.charName || c.fileName || '未命名';
                 return (
-                  <button
+                  <button data-ui-action="secondary"
                     key={c.id}
                     type="button"
                     onClick={() => {

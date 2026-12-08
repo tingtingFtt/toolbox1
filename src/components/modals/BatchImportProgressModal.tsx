@@ -190,7 +190,7 @@ export const BatchImportProgressModal: React.FC<BatchImportProgressModalProps> =
 
           {/* Action Icons: Zoom Toggle, Minimize, Close */}
           <div className="flex items-center gap-1 shrink-0 ml-2">
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
               title={isExpanded ? '还原紧凑窗口' : '缩放展开宽屏窗口'}
@@ -198,7 +198,7 @@ export const BatchImportProgressModal: React.FC<BatchImportProgressModalProps> =
             >
               {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={onMinimize}
               title="缩小为悬浮球 (后台静默执行)"
@@ -314,7 +314,7 @@ export const BatchImportProgressModal: React.FC<BatchImportProgressModalProps> =
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <button
+                  <button data-ui-action="primary"
                     type="button"
                     onClick={() => setShowDuplicateList(!showDuplicateList)}
                     className="px-2 py-1 text-[10px] font-medium rounded-lg border border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 transition-colors flex items-center gap-1 cursor-pointer"
@@ -328,7 +328,7 @@ export const BatchImportProgressModal: React.FC<BatchImportProgressModalProps> =
                   </button>
 
                   {onOpenStagingVault && (
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={onOpenStagingVault}
                       className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
@@ -351,7 +351,7 @@ export const BatchImportProgressModal: React.FC<BatchImportProgressModalProps> =
                   一键确定重复文件导入方式:
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-                  <button
+                  <button data-ui-action="primary"
                     type="button"
                     onClick={() => {
                       setSelectedGlobalDecision('skip');
@@ -367,7 +367,7 @@ export const BatchImportProgressModal: React.FC<BatchImportProgressModalProps> =
                     <span>全部跳过 (保留本地)</span>
                   </button>
 
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={() => {
                       setSelectedGlobalDecision('overwrite');
@@ -383,7 +383,7 @@ export const BatchImportProgressModal: React.FC<BatchImportProgressModalProps> =
                     <span>全部覆盖 (更新本地)</span>
                   </button>
 
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={() => {
                       setSelectedGlobalDecision('distinct_face');
@@ -475,7 +475,7 @@ export const BatchImportProgressModal: React.FC<BatchImportProgressModalProps> =
         >
           {!state.isCompleted ? (
             <>
-              <button
+              <button data-ui-action="ghost"
                 type="button"
                 onClick={onCancel}
                 className="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 dark:border-stone-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 transition-colors cursor-pointer shrink-0"
@@ -483,7 +483,7 @@ export const BatchImportProgressModal: React.FC<BatchImportProgressModalProps> =
                 终止导入
               </button>
 
-              <button
+              <button data-ui-action="primary"
                 type="button"
                 onClick={onMinimize}
                 className="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-amber-600 hover:bg-amber-500 text-white shadow-sm transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
@@ -495,7 +495,7 @@ export const BatchImportProgressModal: React.FC<BatchImportProgressModalProps> =
           ) : (
             <>
               {duplicateCount > 0 && onOpenStagingVault ? (
-                <button
+                <button data-ui-action="ghost"
                   type="button"
                   onClick={() => {
                     onClose();
@@ -512,7 +512,7 @@ export const BatchImportProgressModal: React.FC<BatchImportProgressModalProps> =
                 </div>
               )}
 
-              <button
+              <button data-ui-action="ghost"
                 type="button"
                 onClick={onClose}
                 className="px-4 py-1.5 text-xs font-bold rounded-lg bg-amber-600 hover:bg-amber-500 text-white shadow-sm transition-all cursor-pointer shrink-0"

@@ -685,7 +685,7 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
             className="h-[30px] px-2.5 rounded-lg bg-transparent border-0 border-b border-b-zinc-200 dark:border-b-zinc-800 hover:border-b-[var(--line-focus)] text-[var(--text-serif,#3f3f46)] dark:text-zinc-300 hover:text-[var(--accent)] hover:bg-black/5 dark:hover:bg-white/10 text-[10px] font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer active:bg-black/10 dark:active:bg-white/15"
           />
 
-          <button
+          <button data-ui-action="primary"
             type="button"
             onClick={() => {
               setBatchMode((prev) => {
@@ -729,13 +729,13 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
             导入酒馆脚本 JSON 文件或点击“新建脚本”创建独立或角色卡绑定的脚本
           </p>
           <div className="flex items-center justify-center gap-3">
-            <button
+            <button data-ui-action="secondary"
               onClick={() => fileInputRef.current?.click()}
               className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors"
             >
               <Upload className="w-3.5 h-3.5" /> 导入脚本
             </button>
-            <button
+            <button data-ui-action="secondary"
               onClick={() => setShowAddModal(true)}
               className="px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-medium transition-colors flex items-center gap-1.5"
             >
@@ -845,7 +845,7 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
                   </span>
                   {!batchMode && (
                     <div className="flex items-center gap-1.5" onClick={(e: any) => e.stopPropagation()}>
-                        <button
+                        <button data-ui-action="secondary"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 const newTag = prompt('输入新标签：');
@@ -868,14 +868,14 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
                         >
                             + 标签
                         </button>
-                      <button
+                      <button data-ui-action="secondary"
                         onClick={() => handleExportScript(script)}
                         className="px-2 py-1 text-[9px] rounded bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
                       >
                         导出 JSON
                       </button>
                       {script.sourceCardId && onOpenCardDetail && (
-                        <button
+                        <button data-ui-action="secondary"
                           onClick={() => onOpenCardDetail(script.sourceCardId!)}
                           className="p-1 text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 rounded hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors"
                           title="跳转查看角色卡"
@@ -883,7 +883,7 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
                           <ExternalLink className="w-3 h-3" />
                         </button>
                       )}
-                      <button
+                      <button data-ui-action="danger"
                         onClick={() => handleDeleteScript(script.id)}
                         className="p-1 text-zinc-400 hover:text-red-600 rounded hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                         title="删除"
@@ -1011,7 +1011,7 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs text-[var(--dim)]">共 {activeScript.entries?.length || 0} 个脚本条目，编辑后同步到所属预设。</p>
-                    <button type="button" className="px-3 py-2 text-xs border-b border-[var(--line)] text-[var(--accent)]" onClick={() => {
+                    <button data-ui-action="secondary" type="button" className="px-3 py-2 text-xs border-b border-[var(--line)] text-[var(--accent)]" onClick={() => {
                       setSelectedSubEntryIndex(null);
                       setSubEntryForm({ name: '', type: 'script', content: '', enabled: true });
                       setShowAddSubEntryModal(true);
@@ -1027,11 +1027,11 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
                         {entry.__presetSourceFolder && <p className="text-[10px] text-[var(--dim)] break-words">文件夹：{entry.__presetSourceFolder}</p>}
                         <pre className="text-[10px] max-h-24 overflow-auto whitespace-pre-wrap break-words">{entry.content || entry.code || entry.script || ''}</pre>
                         <div className="flex flex-wrap gap-2">
-                          <button className="px-2 py-1.5 text-xs border-b border-[var(--line)]" onClick={() => {
+                          <button data-ui-action="secondary" className="px-2 py-1.5 text-xs border-b border-[var(--line)]" onClick={() => {
                             setSelectedSubEntryIndex(index); setSubEntryForm({ ...entry }); setShowAddSubEntryModal(true);
                           }}><Edit3 className="w-3 h-3 inline mr-1" />编辑条目</button>
-                          <button className="px-2 py-1.5 text-xs border-b border-[var(--line)]" onClick={() => handleToggleSubEntry(index)}>{entry.enabled !== false ? '禁用' : '启用'}</button>
-                          <button className="px-2 py-1.5 text-xs border-b border-[var(--line)]" onClick={() => handleDeleteSubEntry(index)}>删除条目</button>
+                          <button data-ui-action="ghost" className="px-2 py-1.5 text-xs border-b border-[var(--line)]" onClick={() => handleToggleSubEntry(index)}>{entry.enabled !== false ? '禁用' : '启用'}</button>
+                          <button data-ui-action="secondary" className="px-2 py-1.5 text-xs border-b border-[var(--line)]" onClick={() => handleDeleteSubEntry(index)}>删除条目</button>
                         </div>
                       </article>
                     ))}
@@ -1046,7 +1046,7 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
                     <span className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400">
                       JSON 脚本内容（支持在线编辑与校验）
                     </span>
-                    <button
+                    <button data-ui-action="secondary"
                       onClick={() => {
                         navigator.clipboard.writeText(editingContent);
                         showToast('已复制代码到剪贴板', 'success');
@@ -1112,7 +1112,7 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
                               </span>
                             </div>
 
-                            <button
+                            <button data-ui-action="secondary"
                               onClick={() => {
                                 if (!ver.data) return;
                                 const currentSnap = {
@@ -1200,13 +1200,13 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
         maxWidth="md"
         footer={
           <>
-            <button
+            <button data-ui-action="secondary"
               onClick={() => setShowAddSubEntryModal(false)}
               className="px-3 py-1.5 text-[10px] font-medium rounded border border-zinc-300 dark:border-zinc-700"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               onClick={handleSaveSubEntryForm}
               className="px-3 py-1.5 text-[10px] font-semibold rounded bg-emerald-600 text-white hover:bg-emerald-700"
             >
@@ -1263,14 +1263,14 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
         maxWidth="lg"
         footer={
           <>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setShowAddModal(false)}
               className="px-4 py-2 text-[10px] font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 hover:bg-black/5 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-300"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={handleCreateManualScript}
               className="px-4 py-2 text-[10px] font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
@@ -1354,13 +1354,13 @@ export const STScriptsSection = React.memo<STScriptsSectionProps>(({
         maxWidth="sm"
         footer={
           <>
-            <button
+            <button data-ui-action="secondary"
               onClick={() => setShowBatchMoveModal(false)}
               className="px-3 py-2 text-[10px] font-medium rounded border border-zinc-300 dark:border-zinc-700 hover:bg-black/5 dark:hover:bg-white/5"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               disabled={!batchTargetCategory}
               onClick={handleBatchMove}
               className="px-4 py-2 text-[10px] font-semibold rounded bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50"

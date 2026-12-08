@@ -225,7 +225,7 @@ export const BackgroundCustomizer: React.FC<BackgroundCustomizerProps> = ({
     <div className="space-y-6">
       {/* 1. Background Type Selection Tabs */}
       <div className="flex items-center gap-2 p-1.5 bg-zinc-100 dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700">
-        <BaseButton
+        <BaseButton variant="primary"
           type="button"
           onClick={() => onChange('bgType', 'solid')}
           className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
@@ -238,7 +238,7 @@ export const BackgroundCustomizer: React.FC<BackgroundCustomizerProps> = ({
           <span>纯色纸张底色</span>
         </BaseButton>
 
-        <BaseButton
+        <BaseButton variant="primary"
           type="button"
           onClick={() => {
             if (!draft.bgGradient) {
@@ -257,7 +257,7 @@ export const BackgroundCustomizer: React.FC<BackgroundCustomizerProps> = ({
           <span>浅色渐变背景</span>
         </BaseButton>
 
-        <BaseButton
+        <BaseButton variant="primary"
           type="button"
           onClick={() => onChange('bgType', 'image')}
           className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
@@ -447,7 +447,7 @@ export const BackgroundCustomizer: React.FC<BackgroundCustomizerProps> = ({
                   onChange={handleFileUpload}
                   className="hidden"
                 />
-                <BaseButton
+                <BaseButton variant="primary"
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
@@ -457,7 +457,7 @@ export const BackgroundCustomizer: React.FC<BackgroundCustomizerProps> = ({
                 </BaseButton>
 
                 {draft.bgImage && (
-                  <BaseButton
+                  <BaseButton variant="danger"
                     type="button"
                     onClick={() => {
                       onChange({

@@ -308,7 +308,7 @@ const MemoizedCardGridItem = React.memo<CardGridItemProps>(({
       {/* Quick Action buttons */}
       {!batchMode && cardViewMode === 'grid-3' && (
         <div className="p-2 pt-0 flex gap-1 border-t border-[var(--line-soft,rgba(96,126,149,0.12))]">
-          <button
+          <button data-ui-action="secondary"
             type="button"
             onClick={(e) => {
               e.stopPropagation();
@@ -318,7 +318,7 @@ const MemoizedCardGridItem = React.memo<CardGridItemProps>(({
           >
             查看
           </button>
-          <button
+          <button data-ui-action="secondary"
             type="button"
             onClick={(e) => {
               e.stopPropagation();
@@ -328,7 +328,7 @@ const MemoizedCardGridItem = React.memo<CardGridItemProps>(({
           >
             导出
           </button>
-          <button
+          <button data-ui-action="danger"
             type="button"
             onClick={(e) => {
               e.stopPropagation();
@@ -537,7 +537,7 @@ export const STCardsSection = React.memo<STCardsSectionProps>(({
               </span>
             </div>
           </div>
-          <button
+          <button data-ui-action="primary"
             type="button"
             onClick={onOpenStagingVault}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex-shrink-0 cursor-pointer"
@@ -599,7 +599,7 @@ export const STCardsSection = React.memo<STCardsSectionProps>(({
           />
           <ViewModeDropdown viewMode={cardViewMode} setViewMode={setCardViewMode} />
           
-          <button
+          <button data-ui-action="primary"
             type="button"
             onClick={() => {
               setBatchMode((prev) => {

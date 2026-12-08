@@ -314,14 +314,14 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
     <div data-design-id="home-section-container" className="max-w-6xl mx-auto space-y-4 sm:space-y-6 pb-12">
       {/* 选项卡导航 (酒馆 \ 小手机 切换按键) */}
       <div className="home-top-tabs-container">
-        <button
+        <button data-ui-action="secondary"
           type="button"
           onClick={() => setActiveTab('st')}
           className={`home-top-tab-btn ${activeTab === 'st' ? 'active' : ''}`}
         >
           SillyTavern 酒馆
         </button>
-        <button
+        <button data-ui-action="secondary"
           type="button"
           onClick={() => setActiveTab('mobile')}
           className={`home-top-tab-btn ${activeTab === 'mobile' ? 'active' : ''}`}
@@ -354,7 +354,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 flex-shrink-0">
-                <button
+                <button data-ui-action="secondary"
                   data-design-id="home-st-hero-gacha-btn"
                   type="button"
                   onClick={onDrawRandomCard}
@@ -629,7 +629,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 flex-shrink-0">
-                <button
+                <button data-ui-action="secondary"
                   data-design-id="home-mobile-hero-gacha-btn"
                   type="button"
                   onClick={onDrawRandomNormalCard}

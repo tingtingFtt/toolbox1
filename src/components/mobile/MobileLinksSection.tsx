@@ -112,7 +112,7 @@ export const MobileLinksSection = ({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button
+                    <button data-ui-action="primary"
                       type="button"
                       onClick={() => {
                         setPhoneBatchMode((prev: any) => {
@@ -283,14 +283,14 @@ export const MobileLinksSection = ({
                                   <span>打开</span>
                                 </a>
                               )}
-                              <button
+                              <button data-ui-action="secondary"
                                 type="button"
                                 onClick={() => setEditingPhoneLink({ ...item })}
                                 className="px-2 py-1 text-[10px] font-medium rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-colors"
                               >
                                 编辑
                               </button>
-                              <button
+                              <button data-ui-action="danger"
                                 type="button"
                                 onClick={() => {
                                   if (confirm(`确定删除小手机链接「${item.name}」吗？`)) {

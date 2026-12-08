@@ -82,7 +82,7 @@ export const BatchTagModal: React.FC<BatchTagModalProps> = ({
                 placeholder="输入新标签或选择下方预设..."
                 className="flex-1 px-3 py-1.5 text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/50"
               />
-              <BaseButton
+              <BaseButton variant="primary"
                 onClick={() => handleAddTag(inputValue)}
                 disabled={!inputValue.trim()}
                 className="px-3 py-1.5 text-xs font-bold bg-amber-500 text-white rounded-lg hover:bg-amber-600 disabled:opacity-50 transition-colors"
@@ -141,7 +141,7 @@ export const BatchTagModal: React.FC<BatchTagModalProps> = ({
           >
             取消
           </BaseButton>
-          <BaseButton
+          <BaseButton variant="primary"
             onClick={() => onApply(tagsToAdd)}
             disabled={tagsToAdd.length === 0}
             className="px-4 py-1.5 text-xs font-bold bg-amber-500 text-white rounded-lg hover:bg-amber-600 disabled:opacity-50 transition-colors"

@@ -27,7 +27,7 @@ export const BaseBadge = React.forwardRef<HTMLSpanElement, BaseBadgeProps>(
     };
 
     return (
-      <span
+      <span data-ui-badge="true"
         ref={ref}
         data-design-id={designId}
         data-component="badge"

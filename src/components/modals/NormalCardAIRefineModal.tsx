@@ -701,7 +701,7 @@ export const NormalCardAIRefineModal: React.FC<NormalCardAIRefineModalProps> = (
                         </option>
                       ))}
                     </select>
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       disabled={cardIndex === 0}
                       onClick={() => setCardIndex((prev) => Math.max(0, prev - 1))}
@@ -710,7 +710,7 @@ export const NormalCardAIRefineModal: React.FC<NormalCardAIRefineModalProps> = (
                     >
                       ◀
                     </button>
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       disabled={cardIndex >= cardList.length - 1}
                       onClick={() => setCardIndex((prev) => Math.min(cardList.length - 1, prev + 1))}
@@ -736,7 +736,7 @@ export const NormalCardAIRefineModal: React.FC<NormalCardAIRefineModalProps> = (
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setShowApiSettings(!showApiSettings)}
               className={`p-1.5 rounded-lg transition-colors flex items-center gap-1 border ${
@@ -765,11 +765,11 @@ export const NormalCardAIRefineModal: React.FC<NormalCardAIRefineModalProps> = (
             </div>
 
             <div className="flex p-0.5 bg-zinc-100 dark:bg-zinc-800 rounded-lg mb-3">
-               <button 
+               <button data-ui-action="secondary"
                   onClick={() => setApiTab('preset')}
                   className={`flex-1 py-1 text-[11px] font-medium rounded-md ${apiTab === 'preset' ? 'bg-white dark:bg-zinc-700 shadow-xs text-zinc-900 dark:text-zinc-100' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                >保存的预设</button>
-               <button 
+               <button data-ui-action="secondary"
                   onClick={() => setApiTab('custom')}
                   className={`flex-1 py-1 text-[11px] font-medium rounded-md ${apiTab === 'custom' ? 'bg-white dark:bg-zinc-700 shadow-xs text-zinc-900 dark:text-zinc-100' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
                >新增自定义</button>
@@ -778,7 +778,7 @@ export const NormalCardAIRefineModal: React.FC<NormalCardAIRefineModalProps> = (
             {apiTab === 'preset' ? (
               <div className="max-h-[200px] overflow-y-auto no-scrollbar space-y-2 pb-1">
                 {(globalApi.key || globalApi.url) ? (
-                  <button 
+                  <button data-ui-action="secondary"
                     onClick={() => {
                       setApiUrl(globalApi.url || '');
                       setApiKey(globalApi.key || '');
@@ -797,7 +797,7 @@ export const NormalCardAIRefineModal: React.FC<NormalCardAIRefineModalProps> = (
                 {/* Iterate over appData.apiKeys */}
                 {appData?.apiKeys?.map((apiEntry: any) => 
                   apiEntry.keys?.map((k: any) => (
-                    <button
+                    <button data-ui-action="secondary"
                       key={`${apiEntry.id}-${k.id}`}
                       onClick={() => {
                         setApiUrl(apiEntry.url);
@@ -1011,7 +1011,7 @@ export const NormalCardAIRefineModal: React.FC<NormalCardAIRefineModalProps> = (
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>精修完成！已成功从文档中提取结构化属性，确认后将自动创建新版本。</span>
                 </div>
-                <button
+                <button data-ui-action="secondary"
                   type="button"
                   onClick={() => setStep('config')}
                   className="text-xs text-emerald-700 dark:text-emerald-300 hover:underline font-bold"
@@ -1070,7 +1070,7 @@ export const NormalCardAIRefineModal: React.FC<NormalCardAIRefineModalProps> = (
                       className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800"
                     >
                       {tag}
-                      <button
+                      <button data-ui-action="secondary"
                         type="button"
                         onClick={() => handleRemoveTag(idx)}
                         className="hover:text-rose-500 font-bold"
@@ -1088,7 +1088,7 @@ export const NormalCardAIRefineModal: React.FC<NormalCardAIRefineModalProps> = (
                       placeholder="添加标签..."
                       className="text-[10px] px-2 py-0.5 bg-transparent outline-hidden w-24"
                     />
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={handleAddTag}
                       className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300"
@@ -1105,7 +1105,7 @@ export const NormalCardAIRefineModal: React.FC<NormalCardAIRefineModalProps> = (
                   <label className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100">
                     核心身世与详细设定 (Persona)
                   </label>
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={() => handleCopyField('persona', extractedData.persona)}
                     className="text-[10px] text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1"
@@ -1128,7 +1128,7 @@ export const NormalCardAIRefineModal: React.FC<NormalCardAIRefineModalProps> = (
                   <label className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100">
                     性格特征 (Personality)
                   </label>
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={() => handleCopyField('personality', extractedData.personality)}
                     className="text-[10px] text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1"

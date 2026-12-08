@@ -569,7 +569,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
           2. 【核心要求】左右按键分界面（线上 / 线下 左右切换按键）
          ══════════════════════════════════════════════════════════════════════ */}
       <div className="flex items-center gap-2 p-1 bg-black/5 dark:bg-white/5 border border-[var(--line,#e6e3dd)] dark:border-zinc-800 rounded-xl">
-        <button
+        <button data-ui-action="secondary"
           type="button"
           onClick={() => {
             setActiveMode('online');
@@ -595,7 +595,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
           </span>
         </button>
 
-        <button
+        <button data-ui-action="secondary"
           type="button"
           onClick={() => {
             setActiveMode('offline');
@@ -674,7 +674,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
           />
 
           {/* ST 标准选择按键 */}
-          <button
+          <button data-ui-action="primary"
             type="button"
             onClick={() => {
               setBatchMode((prev) => {
@@ -914,7 +914,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
                   </span>
 
                   <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => handleCopyPrompt(item.jailbreakPrompt || promptSnippet, item.id, '破限词')}
                       className="px-2 py-0.5 text-[9px] rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 flex items-center gap-1 cursor-pointer transition-colors"
@@ -924,7 +924,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
                       <span>{copiedId === item.id ? '已复制' : '复制'}</span>
                     </button>
 
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => {
                         setActivePreset(item);
@@ -936,7 +936,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
                       <ChevronRight className="w-2.5 h-2.5" />
                     </button>
 
-                    <button
+                    <button data-ui-action="danger"
                       type="button"
                       onClick={() => handleDeletePreset(item)}
                       className="p-1 text-zinc-400 hover:text-red-500 rounded-md cursor-pointer transition-colors"
@@ -1032,7 +1032,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
                         界面归属模式 (线上 / 线下)
                       </label>
                       <div className="grid grid-cols-2 gap-2">
-                        <button
+                        <button data-ui-action="primary"
                           type="button"
                           onClick={() => setActivePreset({ ...activePreset, mode: 'online' })}
                           className={`py-1.5 px-2 text-xs rounded-lg border font-medium flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -1044,7 +1044,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
                           <Globe className="w-3.5 h-3.5" />
                           <span>线上破限</span>
                         </button>
-                        <button
+                        <button data-ui-action="primary"
                           type="button"
                           onClick={() => setActivePreset({ ...activePreset, mode: 'offline' })}
                           className={`py-1.5 px-2 text-xs rounded-lg border font-medium flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -1141,7 +1141,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
                         <ShieldAlert className="w-4 h-4" />
                         <span>核心破限词 (Jailbreak / System Note)</span>
                       </label>
-                      <button
+                      <button data-ui-action="secondary"
                         type="button"
                         onClick={() => handleCopyPrompt(activePreset.jailbreakPrompt || '', activePreset.id, '破限词')}
                         className="text-[10px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center gap-1 cursor-pointer"
@@ -1166,7 +1166,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
                         <Terminal className="w-4 h-4" />
                         <span>系统全局提示词 (Main System Prompt)</span>
                       </label>
-                      <button
+                      <button data-ui-action="secondary"
                         type="button"
                         onClick={() => handleCopyPrompt(activePreset.systemPrompt || '', activePreset.id, '系统提示词')}
                         className="text-[10px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center gap-1 cursor-pointer"
@@ -1275,7 +1275,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
                     <span className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 font-mono">
                       MobilePresetEntry JSON Payload
                     </span>
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => {
                         navigator.clipboard.writeText(JSON.stringify(activePreset, null, 2));
@@ -1359,7 +1359,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
                     归属模式
                   </label>
                   <div className="grid grid-cols-2 gap-1.5">
-                    <button
+                    <button data-ui-action="primary"
                       type="button"
                       onClick={() => setNewPresetForm({ ...newPresetForm, mode: 'online' })}
                       className={`py-1.5 text-xs rounded-lg border flex items-center justify-center gap-1 cursor-pointer ${
@@ -1371,7 +1371,7 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
                       <Globe className="w-3 h-3" />
                       <span>线上</span>
                     </button>
-                    <button
+                    <button data-ui-action="primary"
                       type="button"
                       onClick={() => setNewPresetForm({ ...newPresetForm, mode: 'offline' })}
                       className={`py-1.5 text-xs rounded-lg border flex items-center justify-center gap-1 cursor-pointer ${
@@ -1445,14 +1445,14 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
             </div>
 
             <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-black/5 dark:bg-white/5 flex items-center justify-end gap-2">
-              <button
+              <button data-ui-action="primary"
                 type="button"
                 onClick={() => setShowAddModal(false)}
                 className="px-4 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300"
               >
                 取消
               </button>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={handleSaveNewPreset}
                 className="px-5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent,#8C2F2D)] text-white shadow-xs"
@@ -1486,14 +1486,14 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
               className="w-full text-xs"
             />
             <div className="flex justify-end gap-2">
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setShowBatchMoveModal(false)}
                 className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700"
               >
                 取消
               </button>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={handleConfirmBatchMove}
                 className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent,#8C2F2D)] text-white"
@@ -1526,14 +1526,14 @@ export const MobilePresetsSection: React.FC<MobilePresetsSectionProps> = ({
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900"
             />
             <div className="flex justify-end gap-2">
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setShowNewGroupModal(false)}
                 className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700"
               >
                 取消
               </button>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={handleCreateGroup}
                 className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent,#8C2F2D)] text-white"

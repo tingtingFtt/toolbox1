@@ -27,6 +27,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen, currentPage, setCurrentPa
             {/* Home Navigation Item */}
             <div>
               <BaseButton
+                variant="ghost"
                 key="home"
                 designId="sidebar-nav-home"
                 onClick={() => {
@@ -66,6 +67,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen, currentPage, setCurrentPa
                   const isActive = currentPage === item.id;
                   return (
                     <BaseButton
+                variant="ghost"
                       key={item.id}
                       designId={`sidebar-nav-${item.id}`}
                       onClick={() => {
@@ -107,6 +109,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen, currentPage, setCurrentPa
                   const isActive = currentPage === item.id;
                   return (
                     <BaseButton
+                variant="ghost"
                       key={item.id}
                       designId={`sidebar-nav-${item.id}`}
                       onClick={() => {
@@ -144,6 +147,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen, currentPage, setCurrentPa
                   const isActive = currentPage === item.id;
                   return (
                     <BaseButton
+                variant="ghost"
                       key={item.id}
                       designId={`sidebar-nav-${item.id}`}
                       onClick={() => {
@@ -173,6 +177,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen, currentPage, setCurrentPa
             className="p-2 border-t border-[var(--line,#e2d0bc)] grid grid-cols-2 gap-1.5 flex-shrink-0"
           >
             <BaseButton
+                variant="ghost"
               designId="sidebar-settings-btn"
               onClick={() => {
                 setCurrentPage('settings');
@@ -183,6 +188,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen, currentPage, setCurrentPa
               <Sliders className="w-3.5 h-3.5 flex-shrink-0" /> <span>设置中心</span>
             </BaseButton>
             <BaseButton
+                variant="ghost"
               designId="sidebar-import-backup-btn"
               onClick={() => importBackupInputRef.current?.click()}
               disabled={isImportingBackup}
@@ -192,6 +198,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen, currentPage, setCurrentPa
             </BaseButton>
 
             <BaseButton
+                variant="ghost"
               designId="sidebar-export-center-btn"
               onClick={() => {
                 setBigDataExportInitialScope('all');

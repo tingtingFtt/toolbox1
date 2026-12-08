@@ -140,7 +140,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({
         
         {!hideAddButton && (
           <div className="relative flex-shrink-0">
-            <BaseButton
+            <BaseButton variant="ghost"
               ref={btnRef}
               type="button"
               size="xs"
@@ -152,7 +152,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({
               <span>标签</span>
             </BaseButton>
             {isOpen && createPortal(
-              <div ref={popupRef}
+              <div data-design-id="tageditor-surface-0" data-ui-surface="popover" data-appearance-portal="true" ref={popupRef}
                 style={{
                   position: 'fixed',
                   top: `${popupPos.top}px`,
@@ -175,7 +175,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({
                     placeholder="输入标签名称..."
                     className="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500 text-zinc-900 dark:text-zinc-100"
                   />
-                  <BaseButton
+                  <BaseButton variant="primary"
                     type="button"
                     onClick={() => handleAdd(inputValue, false)}
                     disabled={!inputValue.trim()}
@@ -211,13 +211,13 @@ export const TagEditor: React.FC<TagEditorProps> = ({
 
       {/* Full Tags Modal with Safe Boundaries */}
       {isModalOpen && createPortal(
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in" role="dialog" aria-modal="true" onClick={event => event.stopPropagation()}>
+        <div data-appearance-portal="true" className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in" role="dialog" aria-modal="true" onClick={event => event.stopPropagation()}>
           <div 
             className="fixed inset-0 cursor-pointer"
             onClick={() => setIsModalOpen(false)}
             aria-label="关闭遮罩"
           />
-          <div 
+          <div data-design-id="tageditor-surface-1" data-ui-surface="popover"
             className="relative z-10 w-full max-w-sm max-h-[85vh] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col mx-auto"
             onClick={e => e.stopPropagation()}
           >
@@ -288,7 +288,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({
                 placeholder="输入新标签..."
                 className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500 text-zinc-900 dark:text-zinc-100"
               />
-              <BaseButton
+              <BaseButton variant="primary"
                 type="button"
                 onClick={() => handleAdd(modalInputValue, true)}
                 disabled={!modalInputValue.trim()}

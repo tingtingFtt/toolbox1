@@ -550,7 +550,7 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
             className="h-[30px] px-2.5 rounded-lg bg-transparent border-0 border-b border-b-zinc-200 dark:border-b-zinc-800 hover:border-b-[var(--line-focus)] text-[var(--text-serif,#3f3f46)] dark:text-zinc-300 hover:text-[var(--accent)] hover:bg-black/5 dark:hover:bg-white/10 text-[10px] font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer active:bg-black/10 dark:active:bg-white/15"
           />
 
-          <button
+          <button data-ui-action="primary"
             type="button"
             onClick={() => {
               setBatchMode((prev) => {
@@ -751,7 +751,7 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
                     </span>
                     {!batchMode && (
                       <div className="flex items-center gap-1.5" onClick={(e: any) => e.stopPropagation()}>
-                        <button
+                        <button data-ui-action="secondary"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 const newTag = prompt('输入新标签：');
@@ -774,14 +774,14 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
                         >
                             + 标签
                         </button>
-                        <button
+                        <button data-ui-action="secondary"
                           onClick={() => handleExportWb(wb)}
                           className="px-2 py-1 text-[9px] rounded bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
                         >
                           导出 JSON
                         </button>
                         {wb.sourceCardId && onOpenCardDetail && (
-                          <button
+                          <button data-ui-action="secondary"
                             onClick={() => onOpenCardDetail(wb.sourceCardId!)}
                             className="p-1 text-amber-600 hover:text-amber-700 dark:text-amber-400 rounded hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors"
                             title="跳转查看角色卡"
@@ -789,7 +789,7 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
                             <ExternalLink className="w-3 h-3" />
                           </button>
                         )}
-                        <button
+                        <button data-ui-action="danger"
                           onClick={() => handleDeleteWb(wb.id)}
                           className="p-1 text-zinc-400 hover:text-red-600 rounded hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                           title="删除"
@@ -913,7 +913,7 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
                         >
                           <div className="flex items-start justify-between gap-2 mb-1.5">
                             <div className="flex items-center gap-2 flex-wrap min-w-0">
-                              <button
+                              <button data-ui-action="ghost"
                                 onClick={() => handleToggleEntry(idx)}
                                 className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                                 title={entry.enabled !== false ? '点击禁用' : '点击启用'}
@@ -936,7 +936,7 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
                             </div>
 
                             <div className="flex items-center gap-1">
-                              <button
+                              <button data-ui-action="secondary"
                                 onClick={() => {
                                   setEditingEntryIndex(idx);
                                   setEntryForm({ ...entry });
@@ -946,7 +946,7 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
                               </button>
-                              <button
+                              <button data-ui-action="danger"
                                 onClick={() => handleDeleteEntry(idx)}
                                 className="p-1 text-zinc-400 hover:text-red-500 rounded"
                                 title="删除条目"
@@ -989,7 +989,7 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
                     <span className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400">
                       SillyTavern JSON 结构
                     </span>
-                    <button
+                    <button data-ui-action="secondary"
                       onClick={handleApplyRawJson}
                       className="px-3 py-1 text-[10px] font-semibold rounded-lg bg-amber-600 text-white hover:bg-amber-700 shadow-sm"
                     >
@@ -1020,7 +1020,7 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
                         </div>
                       </div>
                       {activeWb.sourceCardId && onOpenCardDetail && (
-                        <button
+                        <button data-ui-action="secondary"
                           onClick={() => {
                             setActiveWb(null);
                             onOpenCardDetail(activeWb.sourceCardId!);
@@ -1239,14 +1239,14 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
         maxWidth="lg"
         footer={
           <>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setShowAddEntryModal(false)}
               className="px-4 py-2 text-[10px] font-medium rounded border border-zinc-300 dark:border-zinc-700 hover:bg-black/5 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-300"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={handleSaveEntryForm}
               className="px-4 py-2 text-[10px] font-semibold rounded bg-amber-600 hover:bg-amber-700 text-white shadow-xs"
@@ -1347,14 +1347,14 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
         maxWidth="md"
         footer={
           <>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setShowAddWbModal(false)}
               className="px-4 py-2 text-[10px] font-medium rounded border border-zinc-300 dark:border-zinc-700 hover:bg-black/5 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-300"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={handleCreateManualWb}
               className="px-4 py-2 text-[10px] font-semibold rounded bg-amber-600 hover:bg-amber-700 text-white shadow-xs"
@@ -1404,14 +1404,14 @@ export const STWorldBooksSection = React.memo<STWorldBooksSectionProps>(({
         maxWidth="sm"
         footer={
           <>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setShowBatchMoveModal(false)}
               className="px-3 py-1.5 text-[10px] font-medium rounded border border-zinc-300 dark:border-zinc-700 hover:bg-black/5 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-300"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               disabled={!batchTargetCategory}
               onClick={handleBatchMove}

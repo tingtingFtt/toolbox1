@@ -175,7 +175,7 @@ export const AssetBindingModal: React.FC<AssetBindingModalProps> = ({
         {/* Category Tabs & Search Bar */}
         <div data-design-id="asset-binding-tabs" className="p-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/30 dark:bg-zinc-900/30 space-y-3">
           <div className="flex items-center gap-2">
-            <BaseButton
+            <BaseButton variant="primary"
               designId="asset-binding-tab-worldbook"
               type="button"
               onClick={() => {
@@ -190,7 +190,7 @@ export const AssetBindingModal: React.FC<AssetBindingModalProps> = ({
             >
               <BookOpen className="w-3.5 h-3.5" /> ST 世界书 ({(appData.stWorldBooks || []).length})
             </BaseButton>
-            <BaseButton
+            <BaseButton variant="primary"
               designId="asset-binding-tab-regex"
               type="button"
               onClick={() => {
@@ -372,7 +372,7 @@ export const AssetBindingModal: React.FC<AssetBindingModalProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            <BaseButton
+            <BaseButton variant="ghost"
               designId="asset-binding-cancel-btn"
               type="button"
               onClick={onClose}

@@ -1,3 +1,4 @@
+import { DESIGN_TARGET_NAMES } from "../../utils/appearanceTargets";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { AppData } from "../../types";
@@ -10,25 +11,7 @@ import {
 } from "../../utils/appearanceStyles";
 import { useDraftHistory } from "../../hooks/useDraftHistory";
 
-const names: Record<string, string> = {
-  "header-bar": "顶部导航栏",
-  sidebar: "侧边栏",
-  "sidebar-footer": "侧栏 / 底部操作",
-  "card-grid-container": "角色卡 / 展示区",
-  "search-filter-card": "角色卡 / 搜索筛选",
-  "card-detail-modal-box": "角色卡 / 详情弹窗",
-  "worldbook-section": "世界书管理",
-  "chat-meme-section": "聊天表情管理",
-  "settings-tab-bar": "设置 / 分类导航",
-
-  "app-header": "顶部导航",
-  "app-sidebar": "侧边栏",
-  "card-detail-dialog-box": "角色卡详情",
-  "card-detail-header": "详情标题",
-  "card-detail-tabbar": "详情标签",
-  "settings-tavern-api-panel": "设置 / 酒馆互通",
-  "theme-customizer-panel": "外观工作台",
-};
+const names = DESIGN_TARGET_NAMES;
 const groups = {
   背景: ["backgroundColor", "backgroundImage", "opacity"],
   边线: ["borderColor", "borderWidth", "borderStyle", "borderRadius"],
@@ -185,7 +168,7 @@ export function InspectWorkspace({
         >();
         document
           .querySelectorAll<HTMLElement>(
-            "#root [data-design-id],#root[data-design-id]",
+            "#root [data-design-id],#root[data-design-id],[data-appearance-portal] [data-design-id],[data-appearance-portal][data-design-id]",
           )
           .forEach((el) => {
             const id = el.dataset.designId!;
@@ -205,7 +188,7 @@ export function InspectWorkspace({
         setTargets([...items.values()]);
         const el = [
           ...document.querySelectorAll<HTMLElement>(
-            "#root [data-design-id],#root[data-design-id]",
+            "#root [data-design-id],#root[data-design-id],[data-appearance-portal] [data-design-id],[data-appearance-portal][data-design-id]",
           ),
         ].find((el) => el.dataset.designId === selected);
         setRect(el?.getBoundingClientRect() || null);
@@ -223,7 +206,7 @@ export function InspectWorkspace({
       });
     };
     const observer = new MutationObserver(refresh);
-    const app = document.getElementById("root");
+    const app = document.body;
     if (app) observer.observe(app, { childList: true, subtree: true });
     refresh();
     window.addEventListener("resize", refresh);
@@ -265,7 +248,11 @@ export function InspectWorkspace({
         e.target instanceof Element
           ? e.target.closest<HTMLElement>("[data-design-id]")
           : null;
-      if (target && document.getElementById("root")?.contains(target)) {
+      if (
+        target &&
+        (document.getElementById("root")?.contains(target) ||
+          target.closest("[data-appearance-portal]"))
+      ) {
         e.preventDefault();
         e.stopPropagation();
         history.endGroup();
@@ -315,8 +302,9 @@ export function InspectWorkspace({
     try {
       validateComponentStyles(draft);
       if (
-        JSON.stringify(appData.customOverrides || {}) !==
-        JSON.stringify(baseline.current)
+        JSON.stringify(
+          cloneStyles(appData.customOverrides as ComponentStyles),
+        ) !== JSON.stringify(baseline.current)
       ) {
         setError("其他操作已修改部件样式，请先导出草稿，再重新打开调试");
         return;
@@ -357,7 +345,11 @@ export function InspectWorkspace({
   if (!isInspectMode)
     return rescueNeeded
       ? createPortal(
-          <button className="rescue" onClick={() => setIsInspectMode(true)}>
+          <button
+            data-ui-action="secondary"
+            className="rescue"
+            onClick={() => setIsInspectMode(true)}
+          >
             外观调试
           </button>,
           root,
@@ -377,25 +369,44 @@ export function InspectWorkspace({
         />
       )}
       <div className="bar" role="toolbar" aria-label="外观调试工具">
-        <button aria-pressed={mode === "pick"} onClick={() => setMode("pick")}>
+        <button
+          data-ui-action="secondary"
+          aria-pressed={mode === "pick"}
+          onClick={() => setMode("pick")}
+        >
           点选
         </button>
         <button
+          data-ui-action="secondary"
           aria-pressed={mode === "browse"}
           onClick={() => setMode("browse")}
         >
           浏览
         </button>
-        <button disabled={!history.canUndo} onClick={history.undo}>
+        <button
+          data-ui-action="secondary"
+          disabled={!history.canUndo}
+          onClick={history.undo}
+        >
           撤销
         </button>
-        <button disabled={!history.canRedo} onClick={history.redo}>
+        <button
+          data-ui-action="secondary"
+          disabled={!history.canRedo}
+          onClick={history.redo}
+        >
           重做
         </button>
-        <button aria-pressed={paused} onClick={() => setPaused(!paused)}>
+        <button
+          data-ui-action="secondary"
+          aria-pressed={paused}
+          onClick={() => setPaused(!paused)}
+        >
           {paused ? "恢复预览" : "暂停覆盖"}
         </button>
-        <button onClick={cancel}>退出</button>
+        <button data-ui-action="ghost" onClick={cancel}>
+          退出
+        </button>
       </div>
       <section
         className="panel"
@@ -429,7 +440,11 @@ export function InspectWorkspace({
         >
           <span>拖动调整</span>
           {[25, 50, 85].map((n) => (
-            <button key={n} onClick={() => setHeight(n)}>
+            <button
+              data-ui-action="secondary"
+              key={n}
+              onClick={() => setHeight(n)}
+            >
               {n === 25 ? "收起" : n === 50 ? "半屏" : "展开"}
             </button>
           ))}
@@ -478,6 +493,7 @@ export function InspectWorkspace({
               <div className="tabs">
                 {[...Object.keys(groups), "高级 CSS"].map((name) => (
                   <button
+                    data-ui-action="secondary"
                     key={name}
                     aria-pressed={tab === name}
                     onClick={() => setTab(name)}
@@ -508,7 +524,10 @@ export function InspectWorkspace({
                         placeholder={computed[key] || "跟随全局"}
                         onChange={(e) => change(key, e.target.value)}
                       />
-                      <button onClick={() => resetProperty(key)}>
+                      <button
+                        data-ui-action="secondary"
+                        onClick={() => resetProperty(key)}
+                      >
                         跟随全局
                       </button>
                     </div>
@@ -526,6 +545,7 @@ export function InspectWorkspace({
                 ))
               )}
               <button
+                data-ui-action="secondary"
                 onClick={() => {
                   history.endGroup();
                   history.set((prev) => {
@@ -545,14 +565,20 @@ export function InspectWorkspace({
             <summary>本次修改清单（{changedIds.length}）</summary>
             <div className="list">
               {changedIds.map((id) => (
-                <button key={id} onClick={() => setSelected(id)}>
+                <button
+                  data-ui-action="secondary"
+                  key={id}
+                  onClick={() => setSelected(id)}
+                >
                   {names[id] || id}
                 </button>
               ))}
             </div>
           </details>
           <div className="row">
-            <button onClick={exportDraft}>导出部件草稿</button>
+            <button data-ui-action="secondary" onClick={exportDraft}>
+              导出部件草稿
+            </button>
             <label>
               导入部件草稿
               <input
@@ -579,6 +605,7 @@ export function InspectWorkspace({
               />
             </label>
             <button
+              data-ui-action="secondary"
               onClick={() => {
                 history.endGroup();
                 history.set({});
@@ -594,10 +621,17 @@ export function InspectWorkspace({
           )}
         </div>
         <footer className="foot">
-          <button className="primary" onClick={apply} disabled={!dirty}>
+          <button
+            data-ui-action="secondary"
+            className="primary"
+            onClick={apply}
+            disabled={!dirty}
+          >
             应用修改
           </button>
-          <button onClick={cancel}>取消修改</button>
+          <button data-ui-action="ghost" onClick={cancel}>
+            取消修改
+          </button>
           <small>
             应用后按现有资料保存规则写入；未应用的草稿不会写入资料库。
           </small>

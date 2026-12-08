@@ -697,7 +697,7 @@ export const BigDataExportModal: React.FC<BigDataExportModalProps> = ({
                     </span>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <span>{exportProgress.percent}%</span>
-                      <BaseButton
+                      <BaseButton variant="danger"
                         type="button"
                         onClick={handleInterruptExport}
                         className="px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold flex items-center gap-1 shadow-sm transition-colors cursor-pointer"
@@ -930,7 +930,7 @@ export const BigDataExportModal: React.FC<BigDataExportModalProps> = ({
           {activeTab === 'export' && (
             <div className="flex items-center w-full sm:w-auto order-1 sm:order-2">
               {isExporting ? (
-                <BaseButton
+                <BaseButton variant="danger"
                   type="button"
                   onClick={handleInterruptExport}
                   className="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
