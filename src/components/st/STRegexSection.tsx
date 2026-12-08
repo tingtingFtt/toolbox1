@@ -696,7 +696,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
             className="h-[30px] px-2.5 rounded-lg bg-transparent border-0 border-b border-b-zinc-200 dark:border-b-zinc-800 hover:border-b-[var(--line-focus)] text-[var(--text-serif,#3f3f46)] dark:text-zinc-300 hover:text-[var(--accent)] hover:bg-black/5 dark:hover:bg-white/10 text-[10px] font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer active:bg-black/10 dark:active:bg-white/15"
           />
 
-          <button
+          <button data-ui-action="primary"
             type="button"
             onClick={() => {
               setBatchMode((prev) => {
@@ -903,7 +903,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                   {!batchMode && (
                     <div className="flex items-center gap-1" onClick={(e: any) => e.stopPropagation()}>
                       {rx.sourceCardId && onOpenCardDetail && (
-                        <button
+                        <button data-ui-action="secondary"
                           onClick={() => onOpenCardDetail(rx.sourceCardId!)}
                           className="p-1.5 text-rose-600 hover:text-rose-700 dark:text-rose-400 rounded hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
                           title="跳转查看角色卡"
@@ -911,14 +911,14 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                           <ExternalLink className="w-3.5 h-3.5" />
                         </button>
                       )}
-                      <button
+                      <button data-ui-action="secondary"
                         onClick={() => handleExportRegex(rx)}
                         className="p-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                         title="导出 JSON"
                       >
                         <Download className="w-3.5 h-3.5" />
                       </button>
-                      <button
+                      <button data-ui-action="danger"
                         onClick={() => handleDeleteRegex(rx.id)}
                         className="p-1.5 text-zinc-500 hover:text-red-600 rounded hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                         title="删除"
@@ -949,7 +949,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
               version={activeRegex.activeVersionLabel || `v${activeVersionCount}`}
               badge={activeRegex.category || '默认'}
               onClose={() => { setActiveRegex(null); setSelectedSubRuleIndex(null); }}
-              actions={<button type="button" title="导出正则 JSON" aria-label="导出正则 JSON" className={detailIconButtonClass} onClick={() => handleExportRegex(activeRegex)}><Download className="w-4 h-4" /></button>}
+              actions={<button data-ui-action="secondary" type="button" title="导出正则 JSON" aria-label="导出正则 JSON" className={detailIconButtonClass} onClick={() => handleExportRegex(activeRegex)}><Download className="w-4 h-4" /></button>}
               tags={<TagEditor
                 customTags={activeRegex.customTags || []} availableTags={appData.stRegexTags || []} maxDisplay={3}
                 onChange={(newTags) => {
@@ -970,7 +970,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                 { id: 'tester' as const, name: '实时沙盒测试' }, { id: 'json' as const, name: 'JSON 原始数据' },
                 { id: 'versions' as const, name: `版本历史 (${activeVersionCount})` },
               ]}
-              actions={detailTab === 'rules' && selectedSubRuleIndex === null ? <button type="button" onClick={() => {
+              actions={detailTab === 'rules' && selectedSubRuleIndex === null ? <button data-ui-action="primary" type="button" onClick={() => {
                 setEditingRuleIndex(null);
                 setRuleForm({ scriptName: `规则 #${(activeRegex.rules || []).length + 1}`, findRegex: '', replaceString: '', disabled: false });
                 setShowRuleModal(true);
@@ -987,7 +987,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                     {/* Sub-Page Top Navigation Bar */}
                     <div className="detail-subnav px-3 sm:px-4 py-2 border-b border-[var(--line)] bg-[var(--modal-bar-bg)] flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
                       <div className="flex items-center gap-3">
-                        <button
+                        <button data-ui-action="secondary"
                           onClick={() => setSelectedSubRuleIndex(null)}
                           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 shadow-xs cursor-pointer transition-colors"
                         >
@@ -1006,7 +1006,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                       <div className="flex items-center gap-2">
                         {/* Prev / Next Rule Navigation */}
                         <div className="flex items-center border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-800">
-                          <button
+                          <button data-ui-action="secondary"
                             disabled={selectedSubRuleIndex <= 0}
                             onClick={() => setSelectedSubRuleIndex(selectedSubRuleIndex - 1)}
                             className="px-2.5 py-1 text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 disabled:opacity-30 disabled:hover:bg-transparent"
@@ -1017,7 +1017,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                           <span className="px-2 text-[10px] text-zinc-400 font-mono border-x border-zinc-200 dark:border-zinc-700">
                             {selectedSubRuleIndex + 1} / {totalRules}
                           </span>
-                          <button
+                          <button data-ui-action="secondary"
                             disabled={selectedSubRuleIndex >= totalRules - 1}
                             onClick={() => setSelectedSubRuleIndex(selectedSubRuleIndex + 1)}
                             className="px-2.5 py-1 text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 disabled:opacity-30 disabled:hover:bg-transparent"
@@ -1027,7 +1027,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                           </button>
                         </div>
 
-                        <button
+                        <button data-ui-action="ghost"
                           onClick={() => handleToggleRule(selectedSubRuleIndex)}
                           className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors flex items-center gap-1.5 ${
                             !curRule.disabled
@@ -1039,7 +1039,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                           {!curRule.disabled ? '规则生效中' : '规则已禁用'}
                         </button>
 
-                        <button
+                        <button data-ui-action="danger"
                           onClick={() => handleDeleteRule(selectedSubRuleIndex)}
                           className="px-3 py-1.5 text-xs font-medium rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-300 border border-red-200 dark:border-red-800 hover:bg-red-100 transition-colors"
                         >
@@ -1104,7 +1104,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                               <Code2 className="w-4 h-4" />
                               查找正则表达式 (Find Pattern)
                             </label>
-                            <button
+                            <button data-ui-action="secondary"
                               onClick={() => {
                                 navigator.clipboard.writeText(curRule.findRegex || '');
                                 showToast('已复制正则表达式', 'success');
@@ -1134,7 +1134,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                               <Sparkles className="w-4 h-4" />
                               替换目标内容 (Replace String)
                             </label>
-                            <button
+                            <button data-ui-action="secondary"
                               onClick={() => {
                                 navigator.clipboard.writeText(curRule.replaceString || '');
                                 showToast('已复制替换内容', 'success');
@@ -1165,7 +1165,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                             <Play className="w-3.5 h-3.5 text-rose-500" />
                             单条规则实时沙盒测试
                           </h4>
-                          <button
+                          <button data-ui-action="secondary"
                             onClick={() => setSubRuleTestInput('【测试数据】这是一段待处理文本 <thought>内部思考过程</thought> 结束。')}
                             className="text-[10px] text-rose-600 dark:text-rose-400 hover:underline"
                           >
@@ -1214,13 +1214,13 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
 
                     {/* Sub-Page Footer */}
                     <div data-design-id="regex-detail-footer" className={detailFooterClass}>
-                      <button
+                      <button data-ui-action="primary"
                         onClick={() => setSelectedSubRuleIndex(null)}
                         className="px-4 py-2 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100"
                       >
                         返回条目列表
                       </button>
-                      <button
+                      <button data-ui-action="secondary"
                         onClick={() => handleSaveActiveRegex(activeRegex)}
                         className="px-5 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-sm"
                       >
@@ -1254,7 +1254,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                             </div>
                           </div>
                           {activeRegex.sourceCardId && onOpenCardDetail && (
-                            <button
+                            <button data-ui-action="secondary"
                               onClick={() => {
                                 setActiveRegex(null);
                                 onOpenCardDetail(activeRegex.sourceCardId!);
@@ -1304,7 +1304,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                               </div>
 
                               <div className="flex items-center gap-1 sm:gap-1.5" onClick={(e) => e.stopPropagation()}>
-                                <button
+                                <button data-ui-action="ghost"
                                   onClick={() => handleToggleRule(idx)}
                                   className="p-1 sm:p-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                                   title={!rule.disabled ? '禁用此规则' : '启用此规则'}
@@ -1315,13 +1315,13 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                                     <Square className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-zinc-400" />
                                   )}
                                 </button>
-                                <button
+                                <button data-ui-action="secondary"
                                   onClick={() => setSelectedSubRuleIndex(idx)}
                                   className="px-1.5 sm:px-2 py-0.5 sm:py-1 text-[8.5px] sm:text-[11px] font-medium rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 flex items-center gap-0.5 sm:gap-1 cursor-pointer"
                                 >
                                   详情 <ChevronRight className="w-2.5 sm:w-3 h-2.5 sm:h-3" />
                                 </button>
-                                <button
+                                <button data-ui-action="danger"
                                   onClick={() => handleDeleteRule(idx)}
                                   className="p-1 sm:p-1.5 text-zinc-400 hover:text-red-600 rounded-md hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                                   title="删除规则"
@@ -1353,7 +1353,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                       <div className="flex flex-col space-y-2">
                         <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 flex items-center justify-between">
                           <span>输入测试文本</span>
-                          <button
+                          <button data-ui-action="secondary"
                             onClick={() => setTestInputText('【系统提示】这里是一段用于测试酒馆正则替换的示例文本。<thought>这是思考内容</thought>')}
                             className="text-xs text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
                           >
@@ -1372,7 +1372,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                       <div className="flex flex-col space-y-2">
                         <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 flex items-center justify-between">
                           <span>综合替换执行结果</span>
-                          <button
+                          <button data-ui-action="secondary"
                             onClick={() => {
                               navigator.clipboard.writeText(runLiveTest());
                               showToast('已复制替换结果', 'success');
@@ -1396,7 +1396,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                         <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">
                           SillyTavern 正则 JSON 结构
                         </span>
-                        <button
+                        <button data-ui-action="secondary"
                           onClick={handleApplyRawJson}
                           className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 shadow-xs cursor-pointer"
                         >
@@ -1555,7 +1555,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                                     </div>
                                   </div>
 
-                                  <button
+                                  <button data-ui-action="secondary"
                                     onClick={() => handleRestoreVersion(ver)}
                                     className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                                   >
@@ -1574,7 +1574,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
 
                 {/* Modal Footer */}
                 <div data-design-id="regex-detail-footer" className={`${detailFooterClass} justify-end`}>
-                  <button
+                  <button data-ui-action="secondary"
                     onClick={() => {
                       setActiveRegex(null);
                       setSelectedSubRuleIndex(null);
@@ -1583,7 +1583,7 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
                   >
                     关闭
                   </button>
-                  <button
+                  <button data-ui-action="secondary"
                     onClick={() => handleSaveActiveRegex(activeRegex)}
                     className="px-5 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-xs cursor-pointer"
                   >
@@ -1608,13 +1608,13 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
         }
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
-            <button
+            <button data-ui-action="secondary"
               onClick={() => setShowRuleModal(false)}
               className="px-4 py-2 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               onClick={handleSaveRuleForm}
               className="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700"
             >
@@ -1668,13 +1668,13 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
         title="新建 ST 正则脚本"
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
-            <button
+            <button data-ui-action="secondary"
               onClick={() => setShowAddRegexModal(false)}
               className="px-4 py-2 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               onClick={handleCreateManualRegex}
               className="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700"
             >
@@ -1743,13 +1743,13 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
         title={`移动 ${selectedIds.length} 项到新分组`}
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
-            <button
+            <button data-ui-action="secondary"
               onClick={() => setShowBatchMoveModal(false)}
               className="px-4 py-2 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               onClick={handleBatchMove}
               className="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700"
             >
@@ -1786,14 +1786,14 @@ export const STRegexSection = React.memo<STRegexSectionProps>(({
         maxWidth="lg"
         footer={
           <>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setShowRuleModal(false)}
               className="px-4 py-2 text-[10px] font-medium rounded border border-zinc-300 dark:border-zinc-700 hover:bg-black/5 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-300"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={handleSaveRuleForm}
               className="px-4 py-2 text-[10px] font-semibold rounded bg-cyan-600 hover:bg-cyan-700 text-white shadow-xs"

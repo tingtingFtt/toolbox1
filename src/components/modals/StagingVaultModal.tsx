@@ -188,7 +188,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
           {/* Row 1: Select All & Bottom-lined ONLY Search Input (No rounded border box) */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0 flex-1">
-              <button
+              <button data-ui-action="secondary"
                 data-design-id="staging-vault-select-all-btn"
                 type="button"
                 onClick={handleSelectAll}
@@ -234,7 +234,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
           </div>
           {/* Row 2: 4 Batch Preset Buttons strictly in one row on mobile and desktop, compressed height h-5.5 */}
           <div className="grid grid-cols-4 gap-1 sm:flex sm:items-center sm:gap-1.5 sm:justify-end">
-            <button
+            <button data-ui-action="secondary"
               data-design-id="staging-vault-batch-new-version-btn"
               type="button"
               onClick={() => handleSetBatchPreset('new_version')}
@@ -243,7 +243,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
               <span className="sm:hidden">升级新版</span>
               <span className="hidden sm:inline">升级为新版本</span>
             </button>
-            <button
+            <button data-ui-action="secondary"
               data-design-id="staging-vault-batch-distinct-face-btn"
               type="button"
               onClick={() => handleSetBatchPreset('distinct_face')}
@@ -252,7 +252,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
               <span className="sm:hidden">独立卡面</span>
               <span className="hidden sm:inline">同名独立卡面</span>
             </button>
-            <button
+            <button data-ui-action="primary"
               data-design-id="staging-vault-batch-overwrite-btn"
               type="button"
               onClick={() => handleSetBatchPreset('overwrite')}
@@ -260,7 +260,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
             >
               直接覆盖
             </button>
-            <button
+            <button data-ui-action="secondary"
               data-design-id="staging-vault-batch-skip-btn"
               type="button"
               onClick={() => handleSetBatchPreset('skip')}
@@ -305,7 +305,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
                     {/* Top Row: Checkbox + Name Title + Single-line Action Selector */}
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <button
+                        <button data-ui-action="ghost"
                           data-design-id={`staging-vault-check-${staged.id}`}
                           type="button"
                           onClick={() => handleToggleSelect(staged.id)}
@@ -421,7 +421,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
                 <CheckSquare className="w-3 h-3 text-[var(--accent,#D97706)] shrink-0" />
                 <span>已选中 <strong className="text-[var(--accent,#D97706)]">{selectedIds.length}</strong> 张卡面：</span>
               </span>
-              <button
+              <button data-ui-action="secondary"
                 data-design-id="staging-vault-unselect-all-btn"
                 type="button"
                 onClick={() => setSelectedIds([])}
@@ -434,7 +434,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
 
             {/* Row 2: Ultra-compressed Action buttons height h-5.5 */}
             <div className="grid grid-cols-4 gap-1">
-              <button
+              <button data-ui-action="secondary"
                 data-design-id="staging-vault-import-sel-newver-btn"
                 type="button"
                 onClick={() => handleApplySelectedWithAction('new_version')}
@@ -444,7 +444,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
                 <span className="truncate">升级版本</span>
               </button>
 
-              <button
+              <button data-ui-action="primary"
                 data-design-id="staging-vault-import-sel-distinct-btn"
                 type="button"
                 onClick={() => handleApplySelectedWithAction('distinct_face')}
@@ -454,7 +454,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
                 <span className="truncate">独立卡面</span>
               </button>
 
-              <button
+              <button data-ui-action="secondary"
                 data-design-id="staging-vault-import-sel-overwrite-btn"
                 type="button"
                 onClick={() => handleApplySelectedWithAction('overwrite')}
@@ -464,7 +464,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
                 <span className="truncate">直接覆盖</span>
               </button>
 
-              <button
+              <button data-ui-action="secondary"
                 data-design-id="staging-vault-skip-sel-btn"
                 type="button"
                 onClick={() => handleApplySelectedWithAction('skip')}
@@ -482,7 +482,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
           {/* Row 1: Left (Clear/Skip all, Delete Selected) + Right (Retain/Cancel) */}
           <div className="flex items-center justify-between flex-wrap gap-1.5">
             <div className="flex items-center gap-1.5">
-              <button
+              <button data-ui-action="secondary"
                 data-design-id="staging-vault-skip-all-btn"
                 type="button"
                 onClick={handleSkipAll}
@@ -492,7 +492,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
               </button>
 
               {/* Trash button: ONLY deletes selected staged cards */}
-              <button
+              <button data-ui-action="danger"
                 data-design-id="staging-vault-delete-selected-btn"
                 type="button"
                 onClick={handleDeleteSelected}
@@ -509,7 +509,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
               </button>
             </div>
 
-            <button
+            <button data-ui-action="ghost"
               data-design-id="staging-vault-cancel-btn"
               type="button"
               onClick={onClose}
@@ -521,7 +521,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
 
           {/* Row 2: One-click Upgrade All & Confirm Configured Decisions */}
           <div className="grid grid-cols-2 gap-1.5">
-            <button
+            <button data-ui-action="secondary"
               data-design-id="staging-vault-import-all-btn"
               type="button"
               onClick={() => handleImportAllWithAction('new_version')}
@@ -531,7 +531,7 @@ export const StagingVaultModal: React.FC<StagingVaultModalProps> = ({
               <span className="truncate">一键全部升级导入</span>
             </button>
 
-            <button
+            <button data-ui-action="secondary"
               data-design-id="staging-vault-submit-btn"
               type="button"
               onClick={handleConfirmAllDecisions}

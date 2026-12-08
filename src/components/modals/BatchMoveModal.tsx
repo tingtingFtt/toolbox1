@@ -220,7 +220,7 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
             {displayedGroups.map((group) => {
               const isSelected = targetGroup === group;
               return (
-                <button
+                <button data-ui-action="primary"
                   key={group}
                   type="button"
                   onClick={() => setTargetGroup(group)}
@@ -239,7 +239,7 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
 
             {/* If currently selected targetGroup is not among the first 3, also display it */}
             {targetGroup && !displayedGroups.includes(targetGroup) && (
-              <button
+              <button data-ui-action="primary"
                 type="button"
                 onClick={() => setTargetGroup(targetGroup)}
                 title={targetGroup === '默认' ? '默认分组 (未分组)' : targetGroup}
@@ -252,7 +252,7 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
 
             {/* 更多分组按键 */}
             {allGroups.length > 3 && (
-              <button
+              <button data-ui-action="primary"
                 type="button"
                 onClick={() => setShowMoreGroupsModal(true)}
                 className="px-2.5 py-1 text-[11px] font-semibold rounded-none transition-all cursor-pointer flex items-center gap-1 border-0 border-b border-b-[var(--accent,#607E95)] bg-[var(--btn-primary-bg,rgba(96,126,149,0.14))] text-[var(--accent,#607E95)] hover:bg-[var(--btn-primary-hover,rgba(96,126,149,0.22))]"
@@ -277,7 +277,7 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
               placeholder="输入新分组名称..."
               className="flex-1 px-2.5 py-1 text-[11px] bg-[var(--input-bg,rgba(255,255,255,0.6))] border border-[var(--line-focus,#9B8778)] rounded-none text-[var(--text,#2B3540)] focus:outline-none focus:border-[var(--accent,#607E95)]"
             />
-            <button
+            <button data-ui-action="primary"
               type="button"
               onClick={handleCreateGroup}
               disabled={!newGroupInput.trim()}
@@ -328,7 +328,7 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
             {displayedTags.map((tag) => {
               const isChecked = selectedTags.includes(tag);
               return (
-                <button
+                <button data-ui-action="ghost"
                   key={tag}
                   type="button"
                   onClick={() => handleToggleTag(tag)}
@@ -345,7 +345,7 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
 
             {/* 更多标签按键 */}
             {allCustomTags.length > 3 && (
-              <button
+              <button data-ui-action="primary"
                 type="button"
                 onClick={() => setShowMoreTagsModal(true)}
                 className="px-2 py-0.5 text-[10px] font-semibold rounded-none transition-all cursor-pointer border-0 border-b border-b-[var(--accent,#607E95)] bg-[var(--btn-primary-bg,rgba(96,126,149,0.14))] text-[var(--accent,#607E95)] hover:bg-[var(--btn-primary-hover,rgba(96,126,149,0.22))]"
@@ -370,7 +370,7 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
               placeholder="输入新标签名称并回车..."
               className="flex-1 px-2.5 py-1 text-[11px] bg-[var(--input-bg,rgba(255,255,255,0.6))] border border-[var(--line-focus,#9B8778)] rounded-none text-[var(--text,#2B3540)] focus:outline-none focus:border-[var(--accent,#607E95)]"
             />
-            <button
+            <button data-ui-action="primary"
               type="button"
               onClick={handleCreateTag}
               disabled={!newTagInput.trim()}
@@ -384,14 +384,14 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
 
         {/* Footer Actions */}
         <div className="flex justify-end gap-2 pt-2.5 border-t border-[var(--line,rgba(96,126,149,0.18))]">
-          <button
+          <button data-ui-action="ghost"
             type="button"
             onClick={onClose}
             className="px-3 py-1 text-[11px] font-medium text-[var(--dim,#647382)] hover:text-[var(--text,#2B3540)] hover:bg-black/5 dark:hover:bg-white/5 rounded-none transition-colors cursor-pointer border-0 bg-transparent"
           >
             取消
           </button>
-          <button
+          <button data-ui-action="secondary"
             type="button"
             onClick={handleConfirmMove}
             disabled={!targetGroup}
@@ -446,7 +446,7 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
                 filteredMoreGroups.map((group) => {
                   const isSelected = targetGroup === group;
                   return (
-                    <button
+                    <button data-ui-action="primary"
                       key={group}
                       type="button"
                       onClick={() => {
@@ -471,7 +471,7 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
 
             {/* Sub-modal Footer */}
             <div className="pt-2 flex justify-end">
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setShowMoreGroupsModal(false)}
                 className="px-3 py-1 text-[11px] font-bold bg-[var(--accent,#607E95)] text-white rounded-none border-0 cursor-pointer hover:opacity-90"
@@ -527,7 +527,7 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
                 filteredMoreTags.map((tag) => {
                   const isChecked = selectedTags.includes(tag);
                   return (
-                    <button
+                    <button data-ui-action="ghost"
                       key={tag}
                       type="button"
                       onClick={() => handleToggleTag(tag)}
@@ -547,7 +547,7 @@ export const BatchMoveModal: React.FC<BatchMoveModalProps> = ({
 
             {/* Sub-modal Footer */}
             <div className="pt-2 flex justify-end">
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setShowMoreTagsModal(false)}
                 className="px-3 py-1 text-[11px] font-bold bg-[var(--accent,#607E95)] text-white rounded-none border-0 cursor-pointer hover:opacity-90"

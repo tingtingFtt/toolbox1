@@ -1,8 +1,15 @@
+import { DESIGN_ID_ALIASES } from "./appearanceTargets";
 export type ComponentStyles = Record<string, Record<string, string | number>>;
-export const cloneStyles = (styles: ComponentStyles = {}): ComponentStyles =>
-  Object.fromEntries(
-    Object.entries(styles).map(([id, values]) => [id, { ...values }]),
-  );
+export function cloneStyles(styles: ComponentStyles = {}): ComponentStyles {
+  const result: ComponentStyles = {};
+  for (const [id, values] of Object.entries(styles)) {
+    const target = DESIGN_ID_ALIASES[id] || id;
+    if (target !== id && Object.prototype.hasOwnProperty.call(styles, target))
+      continue;
+    result[target] = { ...values };
+  }
+  return result;
+}
 export const cssProperty = (key: string) =>
   key.startsWith("--")
     ? key
@@ -103,9 +110,9 @@ export function styleDeclarations(
 }
 export function componentStylesCss(
   overrides: ComponentStyles = {},
-  root = "#root",
+  root = ":is(#root,[data-appearance-portal])",
 ) {
-  return Object.entries(overrides)
+  return Object.entries(cloneStyles(overrides))
     .map(([id, style]) => {
       const escaped =
         typeof CSS !== "undefined"
@@ -119,7 +126,7 @@ export function componentStylesCss(
           )
           .join("");
         // Root is included explicitly; editor controls live outside this editable subtree.
-        return `${root}[data-design-id="${escaped}"],${root} [data-design-id="${escaped}"]{${declarations}}`;
+        return `${root}${root}[data-design-id="${escaped}"],${root}${root} [data-design-id="${escaped}"]{${declarations}}`;
       } catch {
         return "";
       } // Imported invalid overrides never produce a partly escaped rule.

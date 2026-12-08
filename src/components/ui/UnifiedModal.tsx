@@ -81,7 +81,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           >
             {cancelText}
           </BaseButton>
-          <BaseButton
+          <BaseButton variant="primary"
             type="button"
             onClick={() => {
               onConfirm();
@@ -185,7 +185,7 @@ export const ChoiceModal: React.FC<ChoiceModalProps> = ({
           {/* 第二行：操作按钮，按钮字体较小 */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {options.map((opt) => (
-              <BaseButton
+              <BaseButton variant="primary"
                 key={opt.key}
                 onClick={opt.onClick}
                 className={`flex-1 min-w-[120px] px-3 py-2 rounded-xl border text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-xs active:scale-95 ${
@@ -622,7 +622,7 @@ export const NewGroupModal: React.FC<NewGroupModalProps> = ({
             className="w-[180px] px-2.5 py-1.5 text-[11px] bg-zinc-100 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 rounded focus:outline-none focus:ring-1 focus:ring-amber-500 text-zinc-900 dark:text-zinc-100"
             autoFocus
           />
-          <BaseButton
+          <BaseButton variant="primary"
             type="button"
             onClick={handleConfirm}
             disabled={!groupName.trim()}

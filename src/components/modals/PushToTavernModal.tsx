@@ -300,7 +300,7 @@ export const PushToTavernModal: React.FC<PushToTavernModalProps> = ({
             <div className="flex items-center gap-1.5">
 
 
-              <button
+              <button data-ui-action="ghost"
                 data-design-id="push-tavern-select-all-btn"
                 type="button"
                 onClick={handleToggleSelectAll}

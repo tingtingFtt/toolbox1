@@ -28,7 +28,7 @@ export function ResourceSourceControls({
         固定来源
       </span>
       {(Object.keys(labels) as ResourceSourceFilter[]).map((scope) => (
-        <button
+        <button data-ui-action="primary"
           key={scope}
           type="button"
           aria-pressed={value === scope}
@@ -77,7 +77,7 @@ export function ResourceSourceBadge({
   const className =
     'inline-flex items-center gap-1 max-w-full text-[10px] text-[var(--accent)] bg-[var(--btn-primary-bg)] border border-[var(--line)] px-1.5 py-1';
   return open ? (
-    <button
+    <button data-ui-action="secondary"
       type="button"
       title={scope === 'preset' ? '打开所属预设' : '打开所属角色卡'}
       className={`${className} cursor-pointer`}

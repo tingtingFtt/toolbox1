@@ -266,7 +266,7 @@ export const STPresetsSection = (props: any) => {
                       className="h-[30px] px-2.5 rounded-lg bg-transparent border-0 border-b border-b-zinc-200 dark:border-b-zinc-800 hover:border-b-[var(--line-focus)] text-[var(--text-serif,#3f3f46)] dark:text-zinc-300 hover:text-[var(--accent)] hover:bg-black/5 dark:hover:bg-white/10 text-[10px] font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer active:bg-black/10 dark:active:bg-white/15"
                     />
 
-                    <button
+                    <button data-ui-action="primary"
                       type="button"
                       onClick={() => {
                         setPresetBatchMode((prev: any) => {
@@ -453,7 +453,7 @@ export const STPresetsSection = (props: any) => {
                           {/* Line 3: Actions */}
                           {!presetBatchMode && (
                               <div className="flex items-center gap-1.5 pt-1 mt-auto border-t border-zinc-100 dark:border-zinc-800">
-                                  <button
+                                  <button data-ui-action="secondary"
                                       onClick={(e) => {
                                           e.stopPropagation();
                                           const newTag = prompt('输入新标签：');
@@ -476,7 +476,7 @@ export const STPresetsSection = (props: any) => {
                                   >
                                       + 标签
                                   </button>
-                                  <button
+                                  <button data-ui-action="secondary"
                                       onClick={(e) => {
                                           e.stopPropagation();
                                           const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(safeStringifyPreset(getPresetJson(item)));
@@ -492,7 +492,7 @@ export const STPresetsSection = (props: any) => {
                                   >
                                       导出
                                   </button>
-                                  <button
+                                  <button data-ui-action="secondary"
                                       onClick={(e) => {
                                           e.stopPropagation();
                                           openPresetDetail(item, 'details');

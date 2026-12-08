@@ -111,7 +111,7 @@ export const CardCoversSection = ({ appData, updateAppData, showToast }: any) =>
               <div className="aspect-[2/3] w-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden relative">
                 <img src={p.fileData} alt={p.name} className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                   <button onClick={() => handleDelete(p.id)} className="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600 transition-colors">
+                   <button data-ui-action="danger" onClick={() => handleDelete(p.id)} className="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600 transition-colors">
                      <Trash2 className="w-4 h-4" />
                    </button>
                 </div>

@@ -47,7 +47,7 @@ export const GroupCategoryBar: React.FC<GroupCategoryBarProps> = ({
     <div className="flex flex-col gap-1 w-full">
       {/* Row 1: 全部分组, 添加分组, 设置 */}
       <div className="flex items-center gap-1.5 flex-wrap">
-        <BaseButton
+        <BaseButton variant="ghost"
           type="button"
           size="sm"
           onClick={() => onSelectGroup(allGroupName)}
@@ -62,7 +62,7 @@ export const GroupCategoryBar: React.FC<GroupCategoryBarProps> = ({
           <span className="text-[8.5px] opacity-75">({totalCount})</span>
         </BaseButton>
 
-        <BaseButton
+        <BaseButton variant="ghost"
           id="btn-add-group"
           type="button"
           size="sm"
@@ -76,7 +76,7 @@ export const GroupCategoryBar: React.FC<GroupCategoryBarProps> = ({
           <span>添加分组</span>
         </BaseButton>
 
-        <BaseButton
+        <BaseButton variant="ghost"
           type="button"
           size="sm"
           onClick={() => window.dispatchEvent(new Event('open-group-manager'))}
@@ -96,7 +96,7 @@ export const GroupCategoryBar: React.FC<GroupCategoryBarProps> = ({
             const isSelected = currentGroup === groupName || ((groupName === '默认' || groupName === '未分组') && (currentGroup === '默认' || currentGroup === '未分组'));
             const displayLabel = groupName === '默认' ? '未分组' : groupName;
             return (
-              <BaseButton
+              <BaseButton variant="ghost"
                 type="button"
                 size="sm"
                 key={groupName}
@@ -214,7 +214,7 @@ export const CategoryFilterDropdown: React.FC<CategoryFilterDropdownProps> = ({
 
   return (
     <div ref={containerRef} className={`relative z-10 ${className}`}>
-      <BaseButton
+      <BaseButton variant="ghost"
         type="button"
         size="sm"
         onClick={toggleDropdown}
@@ -247,7 +247,7 @@ export const CategoryFilterDropdown: React.FC<CategoryFilterDropdownProps> = ({
                 </h3>
                 <div className="flex items-center gap-1.5">
                   {isSelected && (
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => {
                         onSelectGroup(allGroupName);

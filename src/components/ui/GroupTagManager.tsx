@@ -399,7 +399,7 @@ export const GroupTagManager: React.FC<GroupTagManagerProps> = ({
               className="flex-1 min-w-[140px] px-3 py-1.5 text-[11px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-zinc-400 text-zinc-900 dark:text-zinc-100"
             />
             <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-              <BaseButton
+              <BaseButton variant="primary"
                 onClick={handleAdd}
                 disabled={!newItemName.trim()}
                 className="flex-1 sm:flex-none px-3 py-1.5 bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-[11px] font-semibold rounded-lg hover:opacity-90 disabled:opacity-40 flex items-center justify-center gap-1 transition-all shadow-xs whitespace-nowrap"
@@ -407,7 +407,7 @@ export const GroupTagManager: React.FC<GroupTagManagerProps> = ({
                 <Plus className="w-3.5 h-3.5" />
                 <span>新建</span>
               </BaseButton>
-              <BaseButton
+              <BaseButton variant="primary"
                 onClick={() => {
                   setIsBatchMode((prev) => !prev);
                   setSelectedListItems([]);
@@ -620,7 +620,7 @@ export const GroupTagManager: React.FC<GroupTagManagerProps> = ({
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </BaseButton>
-                        <BaseButton
+                        <BaseButton variant="danger"
                           onClick={() => requestSingleDelete(item)}
                           className="p-1.5 text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors"
                           title="删除"
@@ -656,7 +656,7 @@ export const GroupTagManager: React.FC<GroupTagManagerProps> = ({
                 <span>同时彻底删除选中分组下的所有项目（默认将项目移至「默认」分组）</span>
               </label>
             )}
-            <BaseButton
+            <BaseButton variant="danger"
               type="button"
               onClick={requestBatchDelete}
               className="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all shadow-xs active:scale-98 cursor-pointer"

@@ -2141,7 +2141,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
-              <BaseButton
+              <BaseButton variant="primary"
                 key={tab.id}
                 designId={`settings-tab-${tab.id}`}
                 type="button"
@@ -2196,7 +2196,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                <BaseButton
+                <BaseButton variant="primary"
                   type="button"
                   onClick={() => multiFileInputRef.current?.click()}
                   disabled={isScanning}
@@ -2207,7 +2207,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   <span>多选文件导入</span>
                 </BaseButton>
 
-                <BaseButton
+                <BaseButton variant="primary"
                   type="button"
                   onClick={handleAddNewExtraFolder}
                   disabled={isScanning}
@@ -2248,7 +2248,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                                     if (e.key === 'Escape') setEditingExtraFolderId(null);
                                   }}
                                 />
-                                <button
+                                <button data-ui-action="secondary"
                                   type="button"
                                   onClick={() => handleSaveExtraFolderName(folder.id)}
                                   className="h-6 w-6 flex items-center justify-center text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 rounded cursor-pointer shrink-0 transition-colors"
@@ -2276,7 +2276,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                         </div>
 
                         <div className="flex items-center gap-1 shrink-0">
-                          <button
+                          <button data-ui-action="secondary"
                             type="button"
                             onClick={() => handleSyncExtraFolder(folder)}
                             disabled={isScanning || isSyncing}
@@ -2290,7 +2290,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                             )}
                             <span>同步</span>
                           </button>
-                          <button
+                          <button data-ui-action="danger"
                             type="button"
                             onClick={() => handleDeleteExtraFolder(folder.id)}
                             title="解除此附加文件夹"
@@ -2386,7 +2386,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                             </div>
 
                             <div className="flex items-center gap-1 shrink-0">
-                              <button
+                              <button data-ui-action="secondary"
                                 type="button"
                                 onClick={() => handleSyncArchivePoint(point)}
                                 className="h-6 px-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded text-[10px] font-medium flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap transition-colors"
@@ -2394,7 +2394,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                                 <RefreshCw className="w-3 h-3" />
                                 <span>同步</span>
                               </button>
-                              <button
+                              <button data-ui-action="danger"
                                 type="button"
                                 onClick={() => handleDeleteArchivePoint(point.id)}
                                 className="h-6 w-6 flex items-center justify-center text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded cursor-pointer shrink-0 transition-colors"
@@ -2468,7 +2468,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                       >
                         保存
                       </BaseButton>
-                      <BaseButton
+                      <BaseButton variant="ghost"
                         designId="settings-cancel-manual-backup-path-btn"
                         type="button"
                         onClick={() => setIsEditingBackupPath(false)}
@@ -2484,7 +2484,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                       <FileCheck className="w-4 h-4 text-[var(--accent,#D97706)] shrink-0" />
                       <span className="text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 flex-wrap">
                         固定备份目录: <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-black/5 dark:bg-white/10 px-2 py-0.5 rounded">{liveBackupPath}</span>
-                        <button
+                        <button data-ui-action="secondary"
                           type="button"
                           onClick={() => {
                             setEditBackupPathInput(liveBackupPath);
@@ -2547,7 +2547,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                       >
                         确认固定
                       </BaseButton>
-                      <BaseButton
+                      <BaseButton variant="ghost"
                         designId="settings-cancel-manual-backup-path-btn-2"
                         type="button"
                         onClick={() => setIsEditingBackupPath(false)}
@@ -2559,7 +2559,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   </div>
                 ) : (
                   <div className="pt-1">
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => {
                         setEditBackupPathInput('我的酒馆备份');
@@ -2577,7 +2577,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             <div className="flex flex-wrap gap-2 pt-1">
               {liveBackupPath ? (
                 <>
-                  <BaseButton
+                  <BaseButton variant="primary"
                     designId="settings-backup-now-btn"
                     type="button"
                     onClick={handleExecuteBackupNow}
@@ -2602,7 +2602,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                     <span>更换固定目录</span>
                   </BaseButton>
 
-                  <BaseButton
+                  <BaseButton variant="danger"
                     designId="settings-unpin-backup-btn"
                     type="button"
                     onClick={handleClearBackupDir}
@@ -2613,7 +2613,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   </BaseButton>
                 </>
               ) : (
-                <BaseButton
+                <BaseButton variant="primary"
                   designId="settings-select-live-backup-btn"
                   type="button"
                   onClick={handleSelectLiveBackupDir}
@@ -2689,7 +2689,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
 
               {appData.scannedDirectories && appData.scannedDirectories.length > 0 && (
                 <div className="flex items-center gap-2">
-                  <BaseButton
+                  <BaseButton variant="danger"
                     type="button"
                     onClick={handleClearAllHistory}
                     className="px-2.5 py-1.5 text-[10px] text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -2752,7 +2752,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                                 })}
                               </span>
                               {!record.isAnchor && (
-                                <BaseButton
+                                <BaseButton variant="danger"
                                   type="button"
                                   onClick={() => handleDeleteHistoryRecord(index)}
                                   title="删除此条历史记录"
@@ -2806,7 +2806,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                     {/* Fold / Expand Toggle Button when > 3 items */}
                     {isCompressed && (
                       <div className="text-center pt-1">
-                        <BaseButton
+                        <BaseButton variant="primary"
                           type="button"
                           onClick={() => setIsHistoryExpanded(!isHistoryExpanded)}
                           className="px-4 py-2 text-[10px] font-semibold text-[var(--accent-hover,#B45309)] hover:bg-[var(--btn-primary-bg,rgba(217,119,6,0.08))] rounded-xl transition-colors inline-flex items-center gap-1.5 cursor-pointer border border-[var(--accent)]/20"
@@ -2882,7 +2882,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   >
                     取消
                   </BaseButton>
-                  <BaseButton
+                  <BaseButton variant="primary"
                     type="button"
                     onClick={handleCreateArchivePoint}
                     className="px-4 py-2 bg-[var(--btn-primary-bg,var(--accent,#D97706))] hover:bg-[var(--btn-primary-hover,var(--accent-hover,#B45309))] text-white rounded-xl text-[10px] font-bold flex items-center gap-1.5"
@@ -2942,7 +2942,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 </p>
               </div>
 
-              <BaseButton
+              <BaseButton variant="primary"
                 designId="settings-add-api-btn"
                 type="button"
                 onClick={() => setShowNewApiModal(true)}
@@ -3042,7 +3042,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               {/* Actions & Test Result */}
               <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <BaseButton
+                  <BaseButton variant="primary"
                     type="button"
                     onClick={handleSaveGlobalApiConfig}
                     className="px-4 py-2 bg-[var(--btn-primary-bg,var(--accent,#D97706))] hover:bg-[var(--btn-primary-hover,var(--accent-hover,#B45309))] text-white text-[10px] font-bold rounded-xl shadow-xs transition-all cursor-pointer"
@@ -3119,7 +3119,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                       >
                         使用
                       </BaseButton>
-                      <BaseButton
+                      <BaseButton variant="danger"
                         type="button"
                         onClick={() => handleDeleteApi(api.id)}
                         className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
@@ -3423,7 +3423,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               </div>
 
               {(appData.scannedDirectories?.length || 0) > 0 && (
-                <BaseButton
+                <BaseButton variant="danger"
                   designId="settings-clear-history-btn"
                   type="button"
                   onClick={handleClearAllHistory}
@@ -3495,7 +3495,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               清空本工具箱中所有的角色卡、世界书、正则及聊天记录等本地存储数据。执行前请确认已备份重要数据。
             </p>
 
-            <BaseButton
+            <BaseButton variant="danger"
               designId="settings-clear-all-data-btn"
               type="button"
               onClick={() => setShowClearConfirmModal(true)}
@@ -3715,7 +3715,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               >
                 取消
               </BaseButton>
-              <BaseButton
+              <BaseButton variant="primary"
                 type="button"
                 onClick={handleAddNewApi}
                 className="px-4 py-1.5 text-[10px] font-bold rounded-lg bg-[var(--btn-primary-bg,var(--accent,#D97706))] text-white hover:bg-[var(--btn-primary-hover,var(--accent-hover,#B45309))] cursor-pointer shadow-xs"
@@ -3798,7 +3798,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                     placeholder="输入自定义名称 (如: 我的手机酒馆备份)"
                     className="flex-1 text-[10px] px-2.5 py-1.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg"
                   />
-                  <BaseButton
+                  <BaseButton variant="primary"
                     type="button"
                     onClick={() => {
                       if (!editBackupPathInput.trim()) {
@@ -3822,7 +3822,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
 
               {/* Option 3: Try System Folder Picker */}
               <div className="text-center pt-1">
-                <button
+                <button data-ui-action="secondary"
                   type="button"
                   onClick={() => {
                     setShowMobileBackupModal(false);

@@ -61,7 +61,7 @@ export const ColorPickerInput: React.FC<ColorPickerInputProps> = ({
             </span>
           )}
           {showOpacity && (
-            <BaseButton
+            <BaseButton variant="primary"
               type="button"
               onClick={() => setShowSlider(!showSlider)}
               className={`px-1.5 py-0.5 rounded text-[10px] font-mono flex items-center gap-1 transition-colors cursor-pointer border ${
@@ -124,7 +124,7 @@ export const ColorPickerInput: React.FC<ColorPickerInputProps> = ({
             <span>不透明度 (Alpha)</span>
             <div className="flex items-center gap-1 font-mono">
               {[25, 50, 75, 100].map((preset) => (
-                <BaseButton
+                <BaseButton variant="primary"
                   key={preset}
                   type="button"
                   onClick={() => handleOpacityChange(preset)}

@@ -390,7 +390,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
               </h2>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
+              <button data-ui-action="primary"
                 type="button"
                 data-design-id="upload-font-btn"
                 onClick={() => fileInputRef.current?.click()}
@@ -399,7 +399,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                 <Upload className="w-2.5 h-2.5" />
                 <span>上传字体</span>
               </button>
-              <button
+              <button data-ui-action="primary"
                 type="button"
                 data-design-id="add-webfont-btn"
                 onClick={() => setIsWebFontModalOpen(true)}
@@ -409,7 +409,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                 <span>网络字体</span>
               </button>
 
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setIsEntirePanelExpanded(!isEntirePanelExpanded)}
                 className="p-0.5 rounded text-[var(--dim,#647382)] hover:text-[var(--accent,#486175)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer ml-0.5 no-underline border-none outline-none"
@@ -432,7 +432,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
           <BaseCard designId="font-hierarchy-selector-card" className="p-2.5 sm:p-3 space-y-2 bg-[var(--bg-paper,#f3eee8)] border border-[var(--line,#e2d0bc)] shadow-xs">
             {/* 标题栏（支持点击展开/收起） */}
             <div className="flex items-center justify-between pb-0.5">
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setIsHierarchyExpanded(!isHierarchyExpanded)}
                 className="flex-1 flex items-center justify-between gap-2 text-xs font-bold text-[var(--text-serif,#1a232d)] hover:text-[var(--accent,#486175)] transition-colors cursor-pointer no-underline min-w-0 border-none outline-none"
@@ -484,7 +484,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                   </div>
 
                   {/* 全部重置按键 - 与下拉列表严格在同一行 */}
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     data-design-id="reset-all-zones-btn"
                     onClick={handleResetAllZones}
@@ -511,7 +511,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                       </span>
                     </div>
 
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={handleResetCurrentZone}
                       className="text-[10px] text-[var(--dim,#647382)] hover:text-red-500 px-2 py-0.5 rounded border border-[var(--line,#e2d0bc)]/60 hover:bg-black/5 transition-colors cursor-pointer shrink-0"
@@ -561,7 +561,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                       <div className="flex flex-wrap items-center gap-1 pt-0.5 text-[9.5px]">
                         <span className="text-[var(--dim,#647382)] shrink-0">快捷:</span>
                         {[8, 10, 11, 12, 13, 14, 16, 20, 24, 30].map((sz) => (
-                          <button
+                          <button data-ui-action="secondary"
                             key={sz}
                             type="button"
                             onClick={() => handleUpdateCurrentZone({ size: sz })}
@@ -605,7 +605,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                           当前生效：<span className={`font-mono ${!currentSetting.family ? 'text-[8.5px] text-[var(--dim,#647382)] font-normal' : 'font-bold text-[var(--accent,#486175)]'}`}>{getZoneFontDisplayName(currentSetting.family)}</span>
                         </div>
                         {currentSetting.family && (
-                          <button
+                          <button data-ui-action="secondary"
                             type="button"
                             onClick={() => handleUpdateCurrentZone({ family: '' })}
                             className="text-[9px] text-[var(--dim,#647382)] hover:text-red-500 cursor-pointer shrink-0 underline"
@@ -639,7 +639,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                             className="flex-1 min-w-0 max-w-[140px] h-6 px-1.5 text-[11px] font-mono bg-[var(--bg-page,#ffffff)] rounded border border-[var(--line,#e2d0bc)] focus:outline-none"
                           />
                           {currentSetting.color && (
-                            <button
+                            <button data-ui-action="secondary"
                               type="button"
                               onClick={() => handleUpdateCurrentZone({ color: '' })}
                               className="text-[9.5px] text-[var(--dim,#647382)] hover:text-red-500 cursor-pointer shrink-0"
@@ -671,7 +671,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                             { label: '粗体 700', val: 700 },
                             { label: '特粗 900', val: 900 },
                           ].map((w) => (
-                            <button
+                            <button data-ui-action="secondary"
                               key={w.val}
                               type="button"
                               onClick={() => handleUpdateCurrentZone({ weight: w.val })}
@@ -722,7 +722,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
           {/* ======================= 板块二：实时字体预览工作台 ======================= */}
           <BaseCard designId="font-live-preview-card" className="p-2.5 sm:p-3 space-y-2 bg-[var(--bg-paper,#f3eee8)] border border-[var(--line,#e2d0bc)] shadow-xs">
             <div className="flex items-center justify-between pb-0.5">
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setIsPreviewExpanded(!isPreviewExpanded)}
                 className="flex-1 flex items-center justify-between gap-2 text-xs font-bold text-[var(--text-serif,#1a232d)] hover:text-[var(--accent,#486175)] transition-colors cursor-pointer no-underline min-w-0 border-none outline-none"
@@ -762,7 +762,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                       { label: '粗体 700', val: 700 },
                       { label: '特粗 800', val: 800 },
                     ].map((w) => (
-                      <button
+                      <button data-ui-action="secondary"
                         key={w.val}
                         type="button"
                         onClick={() => setPreviewWeight(w.val)}
@@ -788,7 +788,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                     'SillyTavern ST角色卡 ST预设',
                     'The quick brown fox jumps over the lazy dog.',
                   ].map((sample, idx) => (
-                    <button
+                    <button data-ui-action="primary"
                       key={idx}
                       type="button"
                       onClick={() => setPreviewText(sample)}
@@ -828,7 +828,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                     当前预览：<strong className="text-[var(--text-serif,#1a232d)] font-mono">{selectedFont.name}</strong>
                   </span>
                   <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-                    <button
+                    <button data-ui-action="primary"
                       type="button"
                       onClick={() => handleApplyToAllZones(selectedFont)}
                       className="h-6 px-2 rounded bg-[var(--btn-primary-bg,rgba(96,126,149,0.12))] hover:bg-[var(--btn-primary-hover,rgba(96,126,149,0.22))] text-[var(--accent,#486175)] text-[10.5px] font-bold inline-flex items-center justify-center gap-1 border border-[var(--line-focus,rgba(96,126,149,0.3))] transition-all cursor-pointer leading-none min-h-0 shrink-0 shadow-2xs"
@@ -837,7 +837,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                       <Sparkles className="w-2.5 h-2.5" />
                       <span>一键全层级应用</span>
                     </button>
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       data-design-id="preview-apply-current-btn"
                       onClick={() => openApplyModal(selectedFont)}
@@ -855,7 +855,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
           {/* ======================= 板块三：可用字体库表 ======================= */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setIsFontListExpanded(!isFontListExpanded)}
                 className="text-xs font-bold uppercase tracking-wider text-[var(--dim,#647382)] flex items-center gap-1.5 hover:text-[var(--text-serif,#1a232d)] transition-colors cursor-pointer no-underline border-none outline-none"
@@ -911,7 +911,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                           </div>
 
                           {font.type === 'uploaded' || font.type === 'web' ? (
-                            <button
+                            <button data-ui-action="danger"
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -935,7 +935,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
 
                         {/* 底部精简操作条 */}
                         <div className="mt-1 flex items-center justify-between pt-0.5 border-t border-[var(--line-soft,rgba(0,0,0,0.06))]">
-                          <button
+                          <button data-ui-action="secondary"
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -947,7 +947,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                             <Eye className="w-2.5 h-2.5" />
                             <span>试样</span>
                           </button>
-                          <button
+                          <button data-ui-action="primary"
                             type="button"
                             data-design-id={`font-apply-btn-${font.id}`}
                             onClick={(e) => {
@@ -981,7 +981,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                 </h3>
                 <p className="text-[10px] text-[var(--dim,#647382)] mt-0.5">请勾选需要生效的具体界面与层级：</p>
               </div>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setIsApplyModalOpen(false)}
                 className="text-zinc-400 hover:text-zinc-600 text-sm leading-none cursor-pointer"
@@ -1031,7 +1031,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
               ))}
 
               <div className="pt-2 flex items-center justify-between text-[11px] border-t border-[var(--line-soft,rgba(0,0,0,0.06))]">
-                <button
+                <button data-ui-action="secondary"
                   type="button"
                   onClick={() => {
                     const allTrue: Record<FontZoneKey, boolean> = {} as any;
@@ -1044,7 +1044,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                 >
                   全部勾选
                 </button>
-                <button
+                <button data-ui-action="secondary"
                   type="button"
                   onClick={() => {
                     const allFalse: Record<FontZoneKey, boolean> = {} as any;
@@ -1061,7 +1061,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
             </div>
 
             <div className="p-2.5 bg-zinc-50 dark:bg-zinc-800/50 border-t border-[var(--line-soft,rgba(0,0,0,0.08))] flex items-center justify-end gap-2">
-              <button
+              <button data-ui-action="ghost"
                 type="button"
                 data-design-id="cancel-apply-modal-btn"
                 onClick={() => setIsApplyModalOpen(false)}
@@ -1069,7 +1069,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
               >
                 取消
               </button>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 data-design-id="confirm-apply-modal-btn"
                 onClick={handleConfirmApply}
@@ -1092,7 +1092,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
                 <h3 className="text-xs sm:text-sm font-bold text-[var(--text-serif,#1a232d)]">导入网络 WebFont 样式</h3>
                 <p className="text-[10px] text-[var(--dim,#647382)] mt-0.5">支持 ZeoSeven / Google Fonts / 自建 CDN CSS 链接</p>
               </div>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setIsWebFontModalOpen(false)}
                 className="text-zinc-400 hover:text-zinc-600 text-sm leading-none cursor-pointer"
@@ -1164,7 +1164,7 @@ export const FontManagerPanel: React.FC<FontManagerPanelProps> = ({ showToast })
             </div>
 
             <div className="p-2.5 bg-zinc-50 dark:bg-zinc-800/50 border-t border-[var(--line-soft,rgba(0,0,0,0.08))] flex items-center justify-end gap-1.5">
-              <BaseButton
+              <BaseButton variant="ghost"
                 designId="cancel-webfont-btn"
                 onClick={() => setIsWebFontModalOpen(false)}
                 className="px-3 py-1 rounded text-xs font-medium text-[var(--dim,#647382)] hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer h-7"

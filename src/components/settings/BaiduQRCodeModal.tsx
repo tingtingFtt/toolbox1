@@ -220,7 +220,7 @@ export const BaiduQRCodeModal: React.FC<BaiduQRCodeModalProps> = ({
               </div>
 
               <div className="pt-2 flex flex-col gap-2">
-                <button
+                <button data-ui-action="ghost"
                   type="button"
                   onClick={() => {
                     onClose();
@@ -231,7 +231,7 @@ export const BaiduQRCodeModal: React.FC<BaiduQRCodeModalProps> = ({
                   <Settings2 className="w-4 h-4" />
                   前往高级选项配置
                 </button>
-                <button
+                <button data-ui-action="ghost"
                   type="button"
                   onClick={onClose}
                   className="w-full py-2 px-4 rounded-xl border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 text-xs font-medium transition"
@@ -256,7 +256,7 @@ export const BaiduQRCodeModal: React.FC<BaiduQRCodeModalProps> = ({
                   </div>
 
                   <div className="flex flex-col gap-2 pt-1">
-                    <button
+                    <button data-ui-action="ghost"
                       type="button"
                       onClick={() => {
                         onClose();
@@ -268,7 +268,7 @@ export const BaiduQRCodeModal: React.FC<BaiduQRCodeModalProps> = ({
                       <Settings2 className="w-3.5 h-3.5" />
                       {errorKind === 'backend' || errorKind === 'network' ? '配置连接服务地址' : '前往高级选项检查应用配置'}
                     </button>
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => fetchQRCode()}
                       className="w-full py-2 px-3 rounded-xl border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 font-medium text-xs flex items-center justify-center gap-1.5 transition"
@@ -280,7 +280,7 @@ export const BaiduQRCodeModal: React.FC<BaiduQRCodeModalProps> = ({
 
                   {onSwitchToWebAuth && (
                     <div className="text-center pt-1">
-                      <button
+                      <button data-ui-action="ghost"
                         type="button"
                         onClick={() => {
                           onClose();
@@ -309,7 +309,7 @@ export const BaiduQRCodeModal: React.FC<BaiduQRCodeModalProps> = ({
                         <span className="text-xs font-bold text-stone-800 dark:text-stone-200">
                           二维码已失效
                         </span>
-                        <button
+                        <button data-ui-action="secondary"
                           onClick={() => fetchQRCode()}
                           className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition active:scale-95"
                         >
@@ -365,7 +365,7 @@ export const BaiduQRCodeModal: React.FC<BaiduQRCodeModalProps> = ({
 
                       {/* Fallback & Manual Trigger Actions */}
                       <div className="pt-2 border-t border-stone-200 dark:border-stone-800 flex flex-col gap-2">
-                        <button
+                        <button data-ui-action="secondary"
                           type="button"
                           onClick={() => checkTokenOnce(deviceCode, effectiveAppKey)}
                           className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition active:scale-98"
@@ -375,7 +375,7 @@ export const BaiduQRCodeModal: React.FC<BaiduQRCodeModalProps> = ({
                         </button>
 
                         {onSwitchToWebAuth && (
-                          <button
+                          <button data-ui-action="ghost"
                             type="button"
                             onClick={() => {
                               onClose();
@@ -402,7 +402,7 @@ export const BaiduQRCodeModal: React.FC<BaiduQRCodeModalProps> = ({
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
             官方 OAuth2.0 设备安全认证
           </span>
-          <button
+          <button data-ui-action="ghost"
             onClick={onClose}
             className="px-3 py-1 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 font-medium text-xs"
           >

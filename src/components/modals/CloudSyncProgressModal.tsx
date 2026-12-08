@@ -173,14 +173,14 @@ export const CloudSyncProgressModal: React.FC<CloudSyncProgressModalProps> = ({
 
           {/* Controls: Zoom/Fullscreen, Minimize, Close */}
           <div className="flex items-center gap-1 shrink-0 ml-2">
-            <button
+            <button data-ui-action="secondary"
               onClick={() => setIsExpanded(!isExpanded)}
               className="p-1.5 rounded-lg text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700/50 transition-colors"
               title={isExpanded ? '还原紧凑窗口' : '缩放展开宽屏窗口'}
             >
               {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
-            <button
+            <button data-ui-action="secondary"
               onClick={onMinimize}
               className="p-1.5 rounded-lg text-stone-500 hover:text-amber-600 dark:text-stone-400 dark:hover:text-amber-400 hover:bg-stone-100 dark:hover:bg-stone-700/50 transition-colors"
               title="缩小为悬浮球 (后台继续推送)"
@@ -370,7 +370,7 @@ export const CloudSyncProgressModal: React.FC<CloudSyncProgressModalProps> = ({
 
           <div className="flex items-center gap-2">
             {!isDone && !isError && (
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={onMinimize}
                 className="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-stone-600 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 text-xs font-medium transition-colors"
@@ -379,7 +379,7 @@ export const CloudSyncProgressModal: React.FC<CloudSyncProgressModalProps> = ({
               </button>
             )}
             {isDone && (
-              <button
+              <button data-ui-action="ghost"
                 type="button"
                 onClick={onClose}
                 className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition-colors"
@@ -388,7 +388,7 @@ export const CloudSyncProgressModal: React.FC<CloudSyncProgressModalProps> = ({
               </button>
             )}
             {isError && (
-              <button
+              <button data-ui-action="ghost"
                 type="button"
                 onClick={onClose}
                 className="px-4 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-white text-xs font-medium transition-colors"

@@ -220,7 +220,7 @@ export const DuplicateConfirmModal: React.FC<DuplicateConfirmModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {/* Option 1: New Version */}
-              <BaseButton
+              <BaseButton variant="primary"
                 designId="duplicate-strategy-new-version-btn"
                 type="button"
                 onClick={() => setSelectedAction('new_version')}
@@ -245,7 +245,7 @@ export const DuplicateConfirmModal: React.FC<DuplicateConfirmModalProps> = ({
               </BaseButton>
 
               {/* Option 2: Distinct Face */}
-              <BaseButton
+              <BaseButton variant="primary"
                 designId="duplicate-strategy-distinct-face-btn"
                 type="button"
                 onClick={() => setSelectedAction('distinct_face')}
@@ -270,7 +270,7 @@ export const DuplicateConfirmModal: React.FC<DuplicateConfirmModalProps> = ({
               </BaseButton>
 
               {/* Option 3: Overwrite */}
-              <BaseButton
+              <BaseButton variant="primary"
                 designId="duplicate-strategy-overwrite-btn"
                 type="button"
                 onClick={() => setSelectedAction('overwrite')}
@@ -290,7 +290,7 @@ export const DuplicateConfirmModal: React.FC<DuplicateConfirmModalProps> = ({
               </BaseButton>
 
               {/* Option 4: Skip */}
-              <BaseButton
+              <BaseButton variant="primary"
                 designId="duplicate-strategy-skip-btn"
                 type="button"
                 onClick={() => setSelectedAction('skip')}
@@ -332,7 +332,7 @@ export const DuplicateConfirmModal: React.FC<DuplicateConfirmModalProps> = ({
 
         {/* Footer */}
         <div data-design-id="duplicate-confirm-footer" className="px-5 py-3.5 border-t border-[var(--line,#e2d0bc)] flex items-center justify-between gap-2 flex-shrink-0 bg-[var(--btn-primary-bg,rgba(96,126,149,0.05))]">
-          <BaseButton
+          <BaseButton variant="ghost"
             designId="duplicate-confirm-cancel-btn"
             type="button"
             onClick={onCancel}

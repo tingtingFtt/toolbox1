@@ -73,7 +73,7 @@ export function DetailTabBar({ children, actions, designPrefix, label }: { child
 }
 
 export function DetailTabButton({ active, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { active: boolean; 'data-design-id'?: string }) {
-  return <button {...props} type="button" role="tab" aria-selected={active} aria-current={active ? 'page' : undefined}
+  return <button data-ui-action="primary" {...props} type="button" role="tab" aria-selected={active} aria-current={active ? 'page' : undefined}
     className={cn('detail-tab !py-0 h-[28px] px-2 sm:px-3 !text-[12px] !leading-none flex items-center justify-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer', active ? 'text-[var(--accent,#2563eb)] bg-[var(--btn-primary-bg,#eff6ff)]' : 'border-b-transparent text-[var(--dim,#647382)] hover:text-[var(--accent,#2563eb)] hover:bg-[var(--btn-primary-bg,#f4f4f5)]', className)} />;
 }
 

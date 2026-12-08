@@ -617,7 +617,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
           />
 
           {/* ST 标准选择按键 */}
-          <button
+          <button data-ui-action="primary"
             type="button"
             onClick={() => {
               setBatchMode((prev) => {
@@ -853,7 +853,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
                   </span>
 
                   <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => {
                         navigator.clipboard.writeText(item.htmlContent || '');
@@ -868,7 +868,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
                       <span>{copiedId === item.id ? '已复制' : '复制'}</span>
                     </button>
 
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => {
                         setActiveHtml(item);
@@ -881,7 +881,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
                       <ChevronRight className="w-2.5 h-2.5" />
                     </button>
 
-                    <button
+                    <button data-ui-action="danger"
                       type="button"
                       onClick={() => handleDeleteHtml(item)}
                       className="p-1 text-zinc-400 hover:text-red-500 rounded-md cursor-pointer transition-colors"
@@ -972,7 +972,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
                   <div className="flex items-center justify-between p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 flex-wrap gap-2">
                     <div className="flex items-center gap-1.5">
                       <span className="text-[10px] text-zinc-500 font-medium">视口尺寸:</span>
-                      <button
+                      <button data-ui-action="primary"
                         type="button"
                         onClick={() => setViewportMode('mobile')}
                         className={`px-2 py-1 text-[10px] rounded-lg flex items-center gap-1 cursor-pointer transition-colors ${
@@ -984,7 +984,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
                         <Smartphone className="w-3 h-3" />
                         <span>手机 (375px)</span>
                       </button>
-                      <button
+                      <button data-ui-action="primary"
                         type="button"
                         onClick={() => setViewportMode('tablet')}
                         className={`px-2 py-1 text-[10px] rounded-lg flex items-center gap-1 cursor-pointer transition-colors ${
@@ -996,7 +996,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
                         <Tablet className="w-3 h-3" />
                         <span>平板 (640px)</span>
                       </button>
-                      <button
+                      <button data-ui-action="primary"
                         type="button"
                         onClick={() => setViewportMode('desktop')}
                         className={`px-2 py-1 text-[10px] rounded-lg flex items-center gap-1 cursor-pointer transition-colors ${
@@ -1011,7 +1011,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <button
+                      <button data-ui-action="primary"
                         type="button"
                         onClick={() => setPreviewTheme(previewTheme === 'dark' ? 'light' : 'dark')}
                         className="px-2 py-1 text-[10px] rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 flex items-center gap-1 cursor-pointer"
@@ -1020,7 +1020,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
                         {previewTheme === 'dark' ? <Moon className="w-3 h-3 text-amber-400" /> : <Sun className="w-3 h-3 text-amber-500" />}
                         <span>{previewTheme === 'dark' ? '暗黑背景' : '明亮背景'}</span>
                       </button>
-                      <button
+                      <button data-ui-action="primary"
                         type="button"
                         onClick={() => setPreviewKey((k) => k + 1)}
                         className="p-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
@@ -1062,7 +1062,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
                       <Code2 className="w-4 h-4" />
                       <span>HTML 模板内容 (DOM 结构)</span>
                     </label>
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => {
                         navigator.clipboard.writeText(activeHtml.htmlContent || '');
@@ -1092,7 +1092,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
                       <Sparkles className="w-4 h-4" />
                       <span>CSS 样式表 (Custom Styles)</span>
                     </label>
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => {
                         navigator.clipboard.writeText(activeHtml.cssContent || '');
@@ -1122,7 +1122,7 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
                       <Terminal className="w-4 h-4" />
                       <span>JavaScript 交互脚本 (Vanilla JS)</span>
                     </label>
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => {
                         navigator.clipboard.writeText(activeHtml.jsContent || '');
@@ -1339,14 +1339,14 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
             </div>
 
             <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-black/5 dark:bg-white/5 flex items-center justify-end gap-2">
-              <button
+              <button data-ui-action="primary"
                 type="button"
                 onClick={() => setShowAddModal(false)}
                 className="px-4 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300"
               >
                 取消
               </button>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={handleSaveNewHtml}
                 className="px-5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent,#8C2F2D)] text-white shadow-xs"
@@ -1380,14 +1380,14 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
               className="w-full text-xs"
             />
             <div className="flex justify-end gap-2">
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setShowBatchMoveModal(false)}
                 className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700"
               >
                 取消
               </button>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={handleConfirmBatchMove}
                 className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent,#8C2F2D)] text-white"
@@ -1420,14 +1420,14 @@ export const MobileHtmlSection: React.FC<MobileHtmlSectionProps> = ({
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900"
             />
             <div className="flex justify-end gap-2">
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => setShowNewGroupModal(false)}
                 className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700"
               >
                 取消
               </button>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={handleCreateGroup}
                 className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent,#8C2F2D)] text-white"

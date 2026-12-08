@@ -281,7 +281,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
   return (
     <BaseCard designId="settings-ai-refine-presets-card" className="flex flex-col border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
       {/* Top Header - Clickable with small triangle chevron on the far right */}
-      <button 
+      <button data-ui-action="secondary"
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
         className="w-full flex items-center justify-between gap-3 p-3 sm:p-4 text-left transition-colors hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer border-none outline-none"
@@ -466,7 +466,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
                 <span className="text-[10px] text-zinc-500 dark:text-zinc-400">
                   {isFeatPersona ? '文风板块:' : '功能开关:'}
                 </span>
-                <button
+                <button data-ui-action="ghost"
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -578,7 +578,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
             <div className="flex items-center gap-2 flex-wrap">
               {isPersona ? (
                 <div className="inline-flex p-0.5 rounded-lg bg-zinc-200/70 dark:bg-zinc-700/60 text-[10px]">
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={() => setPersonaSubFilter('all')}
                     className={`px-2.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[10px] font-semibold transition-all cursor-pointer ${
@@ -589,7 +589,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
                   >
                     全部 ({currentFeature.presets.length})
                   </button>
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={() => setPersonaSubFilter('style')}
                     className={`flex items-center gap-1 px-2.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[10px] font-semibold transition-all cursor-pointer ${
@@ -607,7 +607,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
                       {currentFeature.presets.filter(p => p.kind !== 'prompt').length}
                     </span>
                   </button>
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={() => setPersonaSubFilter('prompt')}
                     className={`flex items-center gap-1 px-2.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[10px] font-semibold transition-all cursor-pointer ${
@@ -655,7 +655,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
 
                   return (
                     <>
-                      <button
+                      <button data-ui-action="secondary"
                         type="button"
                         onClick={() => handleSelectAllFiltered(filteredIds)}
                         className="flex items-center gap-1 px-2 py-1 text-[10px] sm:text-[10px] font-medium rounded-lg bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
@@ -667,7 +667,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
 
                       {currentFeature.activePresetIds.length > 0 && (
                         <>
-                          <button
+                          <button data-ui-action="secondary"
                             type="button"
                             onClick={handleClearAllSelected}
                             className="flex items-center gap-1 px-2 py-1 text-[10px] sm:text-[10px] font-medium rounded-lg bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
@@ -676,7 +676,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
                             <Square className="w-3 h-3 text-zinc-400" />
                             <span>清空</span>
                           </button>
-                          <button
+                          <button data-ui-action="danger"
                             type="button"
                             onClick={handleBatchDeleteSelected}
                             className="flex items-center gap-1 px-2 py-1 text-[10px] sm:text-[10px] font-medium rounded-lg bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 transition-colors cursor-pointer"
@@ -705,7 +705,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
                   className="w-full pl-8 pr-6 py-1 text-[10px] bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[var(--accent,#607E95)]"
                 />
                 {searchQuery && (
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={() => setSearchQuery('')}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 text-[10px]"
@@ -754,7 +754,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
                     <Filter className="w-6 h-6 mx-auto mb-2 opacity-40" />
                     <p>没有找到匹配的预设条目</p>
                     {(searchQuery || personaSubFilter !== 'all') && (
-                      <button
+                      <button data-ui-action="secondary"
                         type="button"
                         onClick={() => {
                           setSearchQuery('');
@@ -789,7 +789,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
                         <div className="flex items-center justify-between gap-1.5">
                           <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                             {/* Circle Toggle Button */}
-                            <button
+                            <button data-ui-action="ghost"
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -844,7 +844,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
 
                           {/* Action Buttons: Edit + Delete */}
                           <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                            <button
+                            <button data-ui-action="secondary"
                               type="button"
                               onClick={() => handleOpenEditModal(preset, selectedFeatureKey)}
                               className="flex items-center justify-center gap-0.5 px-2.5 py-0.5 sm:px-2 sm:py-1 text-[10px] sm:text-[10px] font-medium rounded-md bg-zinc-100 dark:bg-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-600 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-600 transition-colors cursor-pointer leading-tight h-auto"
@@ -854,7 +854,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
                               <span>修改</span>
                             </button>
 
-                            <button
+                            <button data-ui-action="danger"
                               type="button"
                               onClick={() => handleDeletePreset(selectedFeatureKey, preset.id, preset.name, preset.isBuiltIn)}
                               className="flex items-center justify-center gap-0.5 px-2.5 py-0.5 sm:px-2 sm:py-1 text-[10px] sm:text-[10px] font-medium rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-rose-200/60 dark:border-rose-800/40 transition-colors cursor-pointer leading-tight h-auto"
@@ -934,7 +934,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
                   </div>
                 </div>
                 <div className="inline-flex p-0.5 rounded-lg bg-zinc-200 dark:bg-zinc-700 text-[10px] shrink-0">
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={() => setFormKind('style')}
                     className={`px-3 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
@@ -945,7 +945,7 @@ export const AIRefineSettingsPanel: React.FC<AIRefineSettingsPanelProps> = ({
                   >
                     文风预设
                   </button>
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={() => setFormKind('prompt')}
                     className={`px-3 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${

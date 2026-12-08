@@ -319,7 +319,7 @@ export const GlobalModals = (props: GlobalModalsProps) => {
                   onChange={(e) => setRenameGroupInput(e.target.value)}
                   className="flex-1 px-3 py-1.5 text-[10px] bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg"
                 />
-                <BaseButton
+                <BaseButton variant="primary"
                   onClick={handleRenameGroup}
                   className="px-3 py-1.5 text-[10px] font-medium bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 rounded-lg"
                 >
@@ -366,7 +366,7 @@ export const GlobalModals = (props: GlobalModalsProps) => {
                 >
                   取消
                 </BaseButton>
-                <BaseButton
+                <BaseButton variant="danger"
                   onClick={handleConfirmDeleteGroup}
                   className="px-4 py-1.5 text-[10px] font-bold bg-rose-600 text-white hover:bg-rose-700 rounded-lg"
                 >
@@ -648,7 +648,7 @@ export const GlobalModals = (props: GlobalModalsProps) => {
                   onChange={(e) => setRenameThemeGroupInput(e.target.value)}
                   className="flex-1 px-3 py-1.5 text-[10px] bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-zinc-400"
                 />
-                <BaseButton
+                <BaseButton variant="primary"
                   onClick={handleRenameThemeGroup}
                   className="px-3 py-1.5 text-[10px] font-medium bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 rounded-lg whitespace-nowrap"
                 >
@@ -695,7 +695,7 @@ export const GlobalModals = (props: GlobalModalsProps) => {
                 >
                   取消
                 </BaseButton>
-                <BaseButton
+                <BaseButton variant="danger"
                   onClick={handleConfirmDeleteThemeGroup}
                   className="px-4 py-1.5 text-[10px] font-bold bg-rose-600 text-white hover:bg-rose-700 rounded-lg"
                 >
@@ -755,7 +755,7 @@ export const GlobalModals = (props: GlobalModalsProps) => {
               >
                 取消
               </BaseButton>
-              <BaseButton
+              <BaseButton variant="primary"
                 disabled={!batchTargetThemeGroup.trim()}
                 onClick={handleBatchMoveThemes}
                 className="px-4 py-1.5 text-[10px] font-bold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 rounded-lg hover:opacity-90 disabled:opacity-40"
@@ -939,7 +939,7 @@ export const GlobalModals = (props: GlobalModalsProps) => {
 
             {/* Bottom Action Buttons: 删除, 取消, 确定 */}
             <div className="flex items-center justify-between pt-2 border-t border-zinc-100 dark:border-zinc-800">
-              <BaseButton
+              <BaseButton variant="danger"
                 onClick={() => handleDeleteSinglePhoneLink(editingPhoneLink.id)}
                 className="px-3.5 py-2 text-[10px] font-bold rounded-lg bg-rose-600 text-white hover:bg-rose-700 flex items-center gap-1"
               >
@@ -953,7 +953,7 @@ export const GlobalModals = (props: GlobalModalsProps) => {
                 >
                   取消
                 </BaseButton>
-                <BaseButton
+                <BaseButton variant="primary"
                   onClick={handleSaveEditedPhoneLink}
                   className="px-4 py-2 text-[10px] font-bold rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200"
                 >
@@ -1308,7 +1308,7 @@ export const GlobalModals = (props: GlobalModalsProps) => {
             >
               取消
             </BaseButton>
-            <BaseButton
+            <BaseButton variant="primary"
               onClick={() => {
                 if (!newAltGreetingInputText.trim()) return;
                 const currentAlts = getCardAlternateGreetings(displayDetailCard!);

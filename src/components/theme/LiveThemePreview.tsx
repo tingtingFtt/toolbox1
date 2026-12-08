@@ -1,3 +1,8 @@
+import { Header } from "../layout/Header";
+import { Sidebar } from "../layout/Sidebar";
+import { DetailPanel } from "../ui/DetailChrome";
+import { BaseBadge } from "../ui/BaseBadge";
+import { CustomSelect } from "../ui/CustomSelect";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -27,6 +32,9 @@ export function LiveThemePreview({
     [width, setWidth] = useState("100%"),
     [columns, setColumns] = useState<3 | 4 | 5>(3),
     [dark, setDark] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false),
+    [themeMenu, setThemeMenu] = useState(false);
+  const noop = () => {};
   const init = () => {
     const document = frame.current?.contentDocument;
     if (!document) return;
@@ -47,6 +55,8 @@ export function LiveThemePreview({
   useEffect(() => {
     if (!doc) return;
     doc.documentElement.className = window.document.documentElement.className;
+    doc.documentElement.style.cssText =
+      window.document.documentElement.style.cssText;
     doc.documentElement.classList.toggle("dark", dark);
     const theme = window.document.documentElement.getAttribute("data-theme");
     if (theme) doc.documentElement.setAttribute("data-theme", theme);
@@ -122,17 +132,51 @@ export function LiveThemePreview({
       {doc?.getElementById("app-root-container") &&
         createPortal(
           <>
-            <header
-              data-design-id="app-header"
-              className="app-header p-3 mb-3 flex flex-wrap items-center gap-2"
-            >
-              <h3>{scene}</h3>
+            <Header
+              appDataHydrated={true}
+              appDataDirtyRef={{ current: false }}
+              handleExportFullBackup={noop}
+              uploadFileInputRef={{ current: null }}
+              qrFileInputRef={{ current: null }}
+              setSidebarOpen={setSidebarOpen}
+              currentPage={scene === "设置" ? "settings" : "st-cards"}
+              setCurrentPage={noop}
+              currentGroup="默认"
+              isImportingBackup={false}
+              setBigDataExportInitialScope={noop}
+              setIsBigDataExportModalOpen={noop}
+              handleDrawRandomCard={noop}
+              showThemeMenu={themeMenu}
+              setShowThemeMenu={setThemeMenu}
+            />
+            <Sidebar
+              sidebarOpen={sidebarOpen}
+              setSidebarOpen={setSidebarOpen}
+              currentPage={scene === "设置" ? "settings" : "st-cards"}
+              setCurrentPage={() => setSidebarOpen(false)}
+              importBackupInputRef={{ current: null }}
+              isImportingBackup={false}
+              setBigDataExportInitialScope={noop}
+              setIsBigDataExportModalOpen={noop}
+            />
+            <div className="flex gap-2 my-2 flex-wrap">
               <BaseButton variant="primary">主要操作</BaseButton>
+              <BaseButton>普通操作</BaseButton>
+              <BaseButton variant="danger">危险操作</BaseButton>
+              <BaseButton variant="outline">线框操作</BaseButton>
+              <BaseButton variant="ghost">透明操作</BaseButton>
               <BaseButton disabled>不可用</BaseButton>
-            </header>
+              <BaseBadge>通用标签</BaseBadge>
+              <CustomSelect
+                value="one"
+                onChange={noop}
+                options={[{ value: "one", label: "下拉菜单" }]}
+              />
+            </div>
             {scene === "管理列表" ? (
               <>
                 <BaseInput placeholder="搜索资料" aria-label="预览搜索" />
+                <BaseCard designId="preview-outer-card">外层资料区块</BaseCard>
                 <ManagementGrid viewMode={`grid-${columns}`} className="mt-3">
                   {Array.from({ length: columns }, (_, i) => (
                     <BaseCard key={i} nested designId="preview-resource-card">
@@ -144,15 +188,15 @@ export function LiveThemePreview({
                 </ManagementGrid>
               </>
             ) : scene === "详情弹窗" ? (
-              <BaseCard
-                className="modal-panel"
-                designId="card-detail-dialog-box"
+              <DetailPanel
+                data-design-id="card-detail-modal-panel"
+                style={{ height: 220 }}
               >
                 <h3>角色卡详情</h3>
                 <p className="my-3">正文、资源绑定与版本记录的展示区域。</p>
                 <BaseButton>编辑资料</BaseButton>
                 <BaseButton variant="danger">删除</BaseButton>
-              </BaseCard>
+              </DetailPanel>
             ) : (
               <BaseCard designId="settings-tavern-api-panel">
                 <h3>酒馆互通</h3>

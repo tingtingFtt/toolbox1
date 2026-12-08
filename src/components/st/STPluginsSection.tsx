@@ -352,7 +352,7 @@ export const STPluginsSection = React.memo<STPluginsSectionProps>(({
             className="h-[30px] px-2.5 rounded-lg bg-transparent border-0 border-b border-b-zinc-200 dark:border-b-zinc-800 hover:border-b-[var(--line-focus)] text-[var(--text-serif,#3f3f46)] dark:text-zinc-300 hover:text-[var(--accent)] hover:bg-black/5 dark:hover:bg-white/10 text-[10px] font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer active:bg-black/10 dark:active:bg-white/15"
           />
 
-          <button
+          <button data-ui-action="primary"
             type="button"
             onClick={() => {
               setBatchMode((prev) => {
@@ -524,7 +524,7 @@ export const STPluginsSection = React.memo<STPluginsSectionProps>(({
                             {plugin.url}
                         </span>
                         <div className="flex items-center gap-1 flex-shrink-0">
-                            <button
+                            <button data-ui-action="secondary"
                             type="button"
                             onClick={(e: any) => {
                                 e.stopPropagation();
@@ -557,7 +557,7 @@ export const STPluginsSection = React.memo<STPluginsSectionProps>(({
                   </span>
                   {!batchMode && (
                     <div className="flex items-center gap-1.5" onClick={(e: any) => e.stopPropagation()}>
-                        <button
+                        <button data-ui-action="secondary"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 const newTag = prompt('输入新标签：');
@@ -580,14 +580,14 @@ export const STPluginsSection = React.memo<STPluginsSectionProps>(({
                         >
                             + 标签
                         </button>
-                      <button
+                      <button data-ui-action="secondary"
                         onClick={() => setEditingPlugin(plugin)}
                         className="p-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                         title="编辑"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
-                      <button
+                      <button data-ui-action="danger"
                         onClick={() => handleDeletePlugin(plugin.id)}
                         className="p-1.5 text-zinc-500 hover:text-red-600 rounded hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                         title="删除"
@@ -617,14 +617,14 @@ export const STPluginsSection = React.memo<STPluginsSectionProps>(({
         maxWidth="md"
         footer={
           <>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setShowAddModal(false)}
               className="px-4 py-2 text-[10px] font-medium rounded border border-zinc-300 dark:border-zinc-700 hover:bg-black/5 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-300"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={handleCreatePlugin}
               className="px-4 py-2 text-[10px] font-semibold rounded bg-amber-600 hover:bg-amber-700 text-white shadow-xs"
@@ -847,14 +847,14 @@ export const STPluginsSection = React.memo<STPluginsSectionProps>(({
         maxWidth="sm"
         footer={
           <>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setShowBatchMoveModal(false)}
               className="px-3 py-1.5 text-[10px] font-medium rounded border border-zinc-300 dark:border-zinc-700 hover:bg-black/5 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-300"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               disabled={!batchTargetCategory}
               onClick={handleBatchMove}

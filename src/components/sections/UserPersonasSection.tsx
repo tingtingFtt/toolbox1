@@ -83,7 +83,7 @@ const PersonaEditorModal = ({ isOpen, onClose, onSave, initialData }: { isOpen: 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">自定义属性 (词条)</label>
-            <button 
+            <button data-ui-action="secondary"
               type="button" 
               onClick={() => setCustomFields([...customFields, {key: '', value: ''}])}
               className="text-[10px] flex items-center gap-1 text-indigo-600 hover:text-indigo-700"
@@ -294,7 +294,7 @@ export const UserPersonasSection = ({ appData, updateAppData, showToast }: any) 
               </div>
               <div className="flex items-center gap-1">
                 {p.format === 'json' && p.content && (
-                  <button 
+                  <button data-ui-action="secondary"
                     onClick={() => {
                       try {
                         const parsed = JSON.parse(p.content as string);
@@ -310,7 +310,7 @@ export const UserPersonasSection = ({ appData, updateAppData, showToast }: any) 
                     <Settings className="w-3.5 h-3.5" />
                   </button>
                 )}
-                <button onClick={() => handleDelete(p.id)} className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg" title="删除">
+                <button data-ui-action="danger" onClick={() => handleDelete(p.id)} className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg" title="删除">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>

@@ -150,7 +150,7 @@ export const SyncDiagnosticLogDrawer: React.FC<SyncDiagnosticLogDrawerProps> = (
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
+            <button data-ui-action="secondary"
               onClick={handleCopyAll}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold transition"
               title="复制全部诊断日志"
@@ -158,7 +158,7 @@ export const SyncDiagnosticLogDrawer: React.FC<SyncDiagnosticLogDrawerProps> = (
               {copiedAll ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
               <span className="hidden sm:inline">{copiedAll ? '已复制' : '复制日志'}</span>
             </button>
-            <button
+            <button data-ui-action="secondary"
               onClick={handleExportJson}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-medium transition"
               title="导出 JSON 日志文件"
@@ -166,7 +166,7 @@ export const SyncDiagnosticLogDrawer: React.FC<SyncDiagnosticLogDrawerProps> = (
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">导出</span>
             </button>
-            <button
+            <button data-ui-action="danger"
               onClick={() => syncLogger.clear()}
               className="flex items-center gap-1 px-2 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-rose-500/10 hover:text-rose-600 text-xs font-medium transition"
               title="清空日志"
@@ -175,7 +175,7 @@ export const SyncDiagnosticLogDrawer: React.FC<SyncDiagnosticLogDrawerProps> = (
             </button>
             
             {/* 显式叉号 / 返回按钮 */}
-            <button
+            <button data-ui-action="ghost"
               onClick={onClose}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-200/80 hover:bg-stone-300 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-bold transition border border-stone-300 dark:border-stone-700 active:scale-95 ml-1"
               title="返回 / 关闭 (ESC)"
@@ -210,7 +210,7 @@ export const SyncDiagnosticLogDrawer: React.FC<SyncDiagnosticLogDrawerProps> = (
                 { id: 's3', label: 'S3' },
                 { id: 'crypto', label: '加密引擎' },
               ].map((tab) => (
-                <button
+                <button data-ui-action="secondary"
                   key={tab.id}
                   onClick={() => setSelectedCategory(tab.id)}
                   className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md transition whitespace-nowrap ${
@@ -350,7 +350,7 @@ export const SyncDiagnosticLogDrawer: React.FC<SyncDiagnosticLogDrawerProps> = (
                           <FileCode className="w-3.5 h-3.5" />
                           报文与响应体详情 (Raw Payload)
                         </span>
-                        <button
+                        <button data-ui-action="secondary"
                           onClick={() => handleCopySingle(log)}
                           className="flex items-center gap-1 hover:text-amber-400 text-stone-400 transition"
                         >
@@ -401,7 +401,7 @@ export const SyncDiagnosticLogDrawer: React.FC<SyncDiagnosticLogDrawerProps> = (
               <span>就绪：已建立自动捕获监控</span>
             )}
           </div>
-          <button
+          <button data-ui-action="ghost"
             type="button"
             onClick={onClose}
             className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition active:scale-95 shadow-sm shrink-0"

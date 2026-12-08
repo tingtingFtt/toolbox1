@@ -35,7 +35,7 @@ class AppErrorBoundary extends React.Component<
           <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
             <h1 className="text-base font-bold">页面遇到错误，但数据没有因此删除</h1>
             <p className="mt-2 text-xs text-zinc-500 break-words">{this.state.message}</p>
-            <button
+            <button data-ui-action="primary"
               type="button"
               onClick={this.handleReload}
               className="mt-5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white"

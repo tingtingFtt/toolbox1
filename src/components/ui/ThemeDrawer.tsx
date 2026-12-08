@@ -184,7 +184,7 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
               外观风格
             </span>
             {uiStyle === 'glass' && (
-              <BaseButton
+              <BaseButton variant="ghost"
                 type="button"
                 onClick={toggleDarkLight}
                 className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium border border-zinc-200 dark:border-zinc-700 bg-white/70 dark:bg-zinc-800 hover:bg-white dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition-colors shadow-xs cursor-pointer"
@@ -204,7 +204,7 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
             )}
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <BaseButton
+            <BaseButton variant="ghost"
               type="button"
               onClick={handleSwitchToGlass}
               className={`py-2.5 px-3 rounded-lg text-center transition-all border-b ${
@@ -216,7 +216,7 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
               <div className="text-[10px] sm:text-xs font-bold">毛玻璃风格</div>
               <div className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">通透微光 · 支持暗黑</div>
             </BaseButton>
-            <BaseButton
+            <BaseButton variant="ghost"
               type="button"
               onClick={handleSwitchToFlat}
               className={`py-2.5 px-3 rounded-lg text-center transition-all border-b ${
@@ -242,7 +242,7 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
               {FLAT_THEMES.map((item: any) => {
                 const isActive = flatTheme === item.id;
                 return (
-                  <BaseButton
+                  <BaseButton variant="ghost"
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectFlatTheme(item.id, item.name, item.tag)}
@@ -282,7 +282,7 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
           <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
             需要精细调色、背景/按键定制或 AI 美化？
           </div>
-          <BaseButton
+          <BaseButton variant="primary"
             type="button"
             onClick={() => {
               onClose();

@@ -490,7 +490,7 @@ export const ChatLogsSection = React.memo<ChatLogsSectionProps>(({
             className="h-[30px] px-2.5 rounded-lg bg-transparent border-0 border-b border-b-zinc-200 dark:border-b-zinc-800 hover:border-b-[var(--line-focus)] text-[var(--text-serif,#3f3f46)] dark:text-zinc-300 hover:text-[var(--accent)] hover:bg-black/5 dark:hover:bg-white/10 text-[10px] font-medium flex items-center justify-between gap-1.5 transition-all cursor-pointer active:bg-black/10 dark:active:bg-white/15"
           />
 
-          <button
+          <button data-ui-action="primary"
             type="button"
             onClick={() => {
               setBatchMode((prev: any) => {
@@ -671,7 +671,7 @@ export const ChatLogsSection = React.memo<ChatLogsSectionProps>(({
                   {!batchMode && (
                     <div className="flex items-center gap-1" onClick={(e: any) => e.stopPropagation()}>
                       {log.sourceCardId && onOpenCardDetail && (
-                        <button
+                        <button data-ui-action="secondary"
                           onClick={() => onOpenCardDetail(log.sourceCardId!)}
                           className="p-1.5 text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                           title="跳转关联角色卡"
@@ -679,14 +679,14 @@ export const ChatLogsSection = React.memo<ChatLogsSectionProps>(({
                           <ExternalLink className="w-3.5 h-3.5" />
                         </button>
                       )}
-                      <button
+                      <button data-ui-action="secondary"
                         onClick={() => handleExportLog(log)}
                         className="p-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                         title="导出 JSON"
                       >
                         <Download className="w-3.5 h-3.5" />
                       </button>
-                      <button
+                      <button data-ui-action="danger"
                         onClick={() => handleDeleteLog(log.id)}
                         className="p-1.5 text-zinc-500 hover:text-red-600 rounded hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                         title="删除"
@@ -774,7 +774,7 @@ export const ChatLogsSection = React.memo<ChatLogsSectionProps>(({
                     <span className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400">
                       SillyTavern 聊天转储 JSON
                     </span>
-                    <button
+                    <button data-ui-action="primary"
                       onClick={handleApplyRawJson}
                       className="px-3 py-1 text-[10px] font-semibold rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 shadow-sm"
                     >
@@ -897,14 +897,14 @@ export const ChatLogsSection = React.memo<ChatLogsSectionProps>(({
         maxWidth="md"
         footer={
           <>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setShowAddLogModal(false)}
               className="px-4 py-2 text-[10px] font-medium rounded border border-zinc-300 dark:border-zinc-700 hover:bg-black/5 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-300"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="primary"
               type="button"
               onClick={handleCreateManualLog}
               className="px-4 py-2 text-[10px] font-semibold rounded bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 shadow-xs"
@@ -965,14 +965,14 @@ export const ChatLogsSection = React.memo<ChatLogsSectionProps>(({
         maxWidth="sm"
         footer={
           <>
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setShowBatchMoveModal(false)}
               className="px-3 py-1.5 text-[10px] font-medium rounded border border-zinc-300 dark:border-zinc-700 hover:bg-black/5 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-300"
             >
               取消
             </button>
-            <button
+            <button data-ui-action="primary"
               type="button"
               disabled={!batchTargetCategory}
               onClick={handleBatchMove}

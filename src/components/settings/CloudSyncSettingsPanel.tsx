@@ -704,7 +704,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
           {/* 桌面界面保留分段选择 */}
           <div className="hidden md:flex bg-stone-100 dark:bg-stone-800 p-0.5 rounded-lg text-xs font-medium -translate-y-0.5">
             {(['baidu', 'google_drive', 'webdav', 's3'] as const).map((p) => (
-              <button
+              <button data-ui-action="secondary"
                 key={p}
                 disabled={isProcessing} onClick={() => { remoteListGeneration.current++; setRemoteSnapshots([]); setSelectedRemoteSnapshot(null); updateConfig({ provider: p }); }}
                 className={`px-3 py-1 rounded-md transition ${
@@ -720,7 +720,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
 
           {/* 最右边：立刻同步按钮和下拉按钮 */}
           <div className="relative flex items-center shrink-0" ref={syncDropdownRef}>
-            <button
+            <button data-ui-action="secondary"
               onClick={handleIncrementalSync}
               disabled={isProcessing}
               className="h-7 px-3 rounded-l-lg bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition disabled:opacity-50 flex items-center justify-center gap-1.5"
@@ -729,7 +729,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
               {isProcessing ? '处理中...' : '立即同步'}
             </button>
 
-            <button
+            <button data-ui-action="secondary"
               type="button"
               onClick={() => setSyncDropdownOpen((prev) => !prev)}
               disabled={isProcessing}
@@ -743,7 +743,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
             {/* 下拉列表 (立即同步、云端覆盖本地、本地覆盖云端) */}
             {syncDropdownOpen && (
               <div className="absolute right-0 top-full mt-1.5 w-72 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-2xl z-50 py-1.5 animate-in fade-in zoom-in-95">
-                <button
+                <button data-ui-action="secondary"
                   type="button"
                   onClick={handleIncrementalSync}
                   className="w-full px-3.5 py-2 text-left hover:bg-amber-50 dark:hover:bg-amber-950/30 flex items-start gap-2.5 transition"
@@ -756,7 +756,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
 
                 <div className="border-t border-stone-100 dark:border-stone-800/80 my-1" />
 
-                <button
+                <button data-ui-action="secondary"
                   type="button"
                   onClick={handleCloudOverwriteLocal}
                   className="w-full px-3.5 py-2 text-left hover:bg-blue-50 dark:hover:bg-blue-950/30 flex items-start gap-2.5 transition"
@@ -769,7 +769,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
 
                 <div className="border-t border-stone-100 dark:border-stone-800/80 my-1" />
 
-                <button
+                <button data-ui-action="secondary"
                   type="button"
                   onClick={handleLocalOverwriteCloud}
                   className="w-full px-3.5 py-2 text-left hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-start gap-2.5 transition"
@@ -844,14 +844,14 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button
+                    <button data-ui-action="secondary"
                       onClick={handleBaiduOAuthLogin}
                       className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-emerald-500/30 hover:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-medium transition"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       重新授权
                     </button>
-                    <button
+                    <button data-ui-action="secondary"
                       onClick={handleBaiduLogout}
                       className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-rose-500/10 hover:text-rose-600 text-stone-600 dark:text-stone-400 text-xs font-medium transition"
                     >
@@ -887,7 +887,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-2">
-                  <button
+                  <button data-ui-action="secondary"
                     onClick={() => setBaiduQrModalOpen(true)}
                     className="flex items-center gap-1.5 px-3.5 h-7 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs shadow-sm transition"
                   >
@@ -895,7 +895,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                     扫码登录
                   </button>
 
-                  <button
+                  <button data-ui-action="secondary"
                     onClick={handleBaiduOAuthLogin}
                     className="flex items-center gap-1 px-2.5 h-7 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-[10px] font-medium transition"
                     style={{ fontSize: '10px' }}
@@ -904,7 +904,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                     网页登录
                   </button>
 
-                  <button
+                  <button data-ui-action="secondary"
                     onClick={handleBaiduPopupOAuthLogin}
                     className="flex items-center gap-1 px-2.5 h-7 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-[10px] font-medium transition"
                     style={{ fontSize: '10px' }}
@@ -915,7 +915,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
 
                 {/* 折叠高级设置 */}
                 <div className="pt-0.5">
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={() => setShowBaiduAdvanced(!showBaiduAdvanced)}
                     className="text-xs text-stone-500 hover:text-stone-700 dark:hover:text-stone-300 flex items-center gap-1 mx-auto"
@@ -947,7 +947,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                             onChange={(e) => updateConfig({ baidu: { ...config.baidu, appKey: e.target.value } })}
                             className="w-full pl-3 pr-8 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800/50 focus:border-amber-500 outline-none font-mono text-xs"
                           />
-                          <button
+                          <button data-ui-action="secondary"
                             type="button"
                             onClick={() => setShowBaiduAppKey(!showBaiduAppKey)}
                             className="absolute right-2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 p-1"
@@ -975,7 +975,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                             onChange={(e) => updateConfig({ baidu: { ...config.baidu, appSecret: e.target.value } })}
                             className="w-full pl-3 pr-8 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800/50 focus:border-amber-500 outline-none font-mono text-xs"
                           />
-                          <button
+                          <button data-ui-action="secondary"
                             type="button"
                             onClick={() => setShowBaiduAppSecret(!showBaiduAppSecret)}
                             className="absolute right-2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 p-1"
@@ -997,7 +997,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                 <input id="baidu-backend-url" type="url" placeholder="https://your-backend.example.com" value={config.baidu.apiBaseUrl || ''}
                   onChange={event => { setBaiduBackendResult(null); updateConfig({ baidu: { ...config.baidu, apiBaseUrl: event.target.value } }); }}
                   className="flex-1 min-w-0 px-3 py-2 border border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800/50 font-mono outline-none" />
-                <button type="button" disabled={testingBaiduBackend} onClick={handleTestBaiduBackend} className="px-3 py-2 border border-stone-200 dark:border-stone-700 whitespace-nowrap disabled:opacity-50">
+                <button data-ui-action="secondary" type="button" disabled={testingBaiduBackend} onClick={handleTestBaiduBackend} className="px-3 py-2 border border-stone-200 dark:border-stone-700 whitespace-nowrap disabled:opacity-50">
                   {testingBaiduBackend ? '正在检查...' : '检查连接服务'}
                 </button>
               </div>
@@ -1146,7 +1146,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-1.5 -mt-1.5 border-t border-stone-200/70 dark:border-stone-800/70">
           {/* 左侧：测试网盘连通性按钮和日志记录按钮放置在一行 */}
           <div className="flex flex-wrap items-center gap-2">
-            <button
+            <button data-ui-action="secondary"
               onClick={handleTestConnection}
               disabled={testingConnection}
               className="h-7 px-2.5 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-[11px] sm:text-xs font-semibold transition active:scale-98 flex items-center justify-center gap-1.5"
@@ -1155,7 +1155,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
               测试网盘连通性
             </button>
 
-            <button
+            <button data-ui-action="primary"
               type="button"
               onClick={() => setLogDrawerOpen(true)}
               className="h-7 px-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-semibold transition active:scale-98 flex items-center justify-center gap-1.5"
@@ -1232,7 +1232,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
 
             {currentMode === 'device_auto' && (
               <div className="pt-2 mt-2 border-t border-emerald-500/20 flex flex-wrap items-center gap-1.5">
-                <button
+                <button data-ui-action="secondary"
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1243,7 +1243,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                   <Key className="w-2.5 h-2.5" />
                   导出密钥
                 </button>
-                <button
+                <button data-ui-action="secondary"
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1297,7 +1297,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
               <div className="pt-2 mt-2 border-t border-amber-500/20 space-y-1.5">
                 <div className="flex items-center justify-between text-[10px]">
                   <span className="text-stone-400">加密主密码:</span>
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -1318,7 +1318,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                     onChange={(e) => updateConfig({ encryptionPassword: e.target.value })}
                     className="w-full pl-2.5 pr-8 h-7 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 focus:border-amber-500 outline-none font-mono text-xs"
                   />
-                  <button
+                  <button data-ui-action="secondary"
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -1344,7 +1344,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
           </div>
 
           <div className="flex bg-stone-100 dark:bg-stone-800 p-0.5 rounded-lg text-xs font-medium">
-            <button
+            <button data-ui-action="secondary"
               onClick={() => setActiveSnapshotTab('cloud')}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-md transition ${
                 activeSnapshotTab === 'cloud'
@@ -1355,7 +1355,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
               <Cloud className="w-3.5 h-3.5" />
               云端网盘快照 ({remoteSnapshots.length})
             </button>
-            <button
+            <button data-ui-action="secondary"
               onClick={() => setActiveSnapshotTab('local')}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-md transition ${
                 activeSnapshotTab === 'local'
@@ -1376,7 +1376,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
               <span className="text-[10px] sm:text-[11px] text-stone-400 dark:text-stone-500">
                 网盘中按日期归档的全局快照清单 (最多保留 10 份，回滚直接解密拉取)
               </span>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={handleRefreshRemoteSnapshots}
                 disabled={loadingRemoteSnapshots}
@@ -1429,7 +1429,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <button
+                      <button data-ui-action="primary"
                         onClick={() => {
                           setSelectedRemoteSnapshot(item);
                           setRollbackConfirmOpen(true);
@@ -1455,7 +1455,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
               <span className="text-[10px] sm:text-[11px] text-stone-400 dark:text-stone-500 leading-tight">
                 本地浏览器 IndexedDB 快照栈 (每次云端备份或回滚前自动生成临时保护点，断网即时恢复)
               </span>
-              <button
+              <button data-ui-action="secondary"
                 type="button"
                 onClick={() => {
                   saveLocalSnapshot(appData, '手动创建元数据备份');
@@ -1490,7 +1490,7 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
                       </div>
                     </div>
 
-                    <button
+                    <button data-ui-action="secondary"
                       onClick={() => handleRestoreLocalSnapshot(snap)}
                       className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 font-semibold transition text-xs"
                     >
@@ -1528,20 +1528,20 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
             </p>
 
             <div className="flex items-center justify-between pt-2">
-              <button
+              <button data-ui-action="secondary"
                 onClick={handleRegenerateKey}
                 className="text-xs text-rose-500 hover:underline"
               >
                 重置/生成新密钥
               </button>
               <div className="flex gap-2">
-                <button
+                <button data-ui-action="secondary"
                   onClick={() => setDeviceKeyModalOpen(false)}
                   className="px-4 py-2 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold"
                 >
                   关闭
                 </button>
-                <button
+                <button data-ui-action="secondary"
                   onClick={handleCopyDeviceKey}
                   className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-sm transition"
                 >
@@ -1579,13 +1579,13 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
             </div>
 
             <div className="flex items-center justify-end gap-2.5 pt-2">
-              <button
+              <button data-ui-action="secondary"
                 onClick={() => setImportKeyModalOpen(false)}
                 className="px-4 py-2 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold"
               >
                 取消
               </button>
-              <button
+              <button data-ui-action="secondary"
                 onClick={handleApplyImportKey}
                 disabled={!importKeyInput.trim()}
                 className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-sm transition disabled:opacity-50"
@@ -1632,13 +1632,13 @@ export const CloudSyncSettingsPanel: React.FC<CloudSyncSettingsPanelProps> = ({
             </div>
 
             <div className="flex items-center justify-end gap-2.5 pt-2">
-              <button
+              <button data-ui-action="secondary"
                 onClick={() => setRollbackConfirmOpen(false)}
                 className="px-4 py-2 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold"
               >
                 取消
               </button>
-              <button
+              <button data-ui-action="secondary"
                 onClick={handleConfirmRemoteRollback}
                 className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold shadow-sm transition"
               >

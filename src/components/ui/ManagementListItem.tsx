@@ -15,9 +15,9 @@ export function ManagementListItem({ title, summary, source, selected, batchMode
   onOpen: () => void; onSelect: () => void; onExport?: () => void; onDelete?: () => void;
 }) {
   return <div className={`min-w-0 p-3 border rounded-lg bg-white dark:bg-zinc-900 flex items-center flex-wrap sm:flex-nowrap gap-2 ${selected ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]' : 'border-[var(--line)]'}`}>
-    {batchMode && <button type="button" aria-label={`选择 ${title}`} aria-pressed={selected} className="shrink-0 p-1" onClick={onSelect}>{selected ? <CheckSquare className="w-4 h-4 text-[var(--accent)]" /> : <Square className="w-4 h-4" />}</button>}
+    {batchMode && <button data-ui-action="secondary" type="button" aria-label={`选择 ${title}`} aria-pressed={selected} className="shrink-0 p-1" onClick={onSelect}>{selected ? <CheckSquare className="w-4 h-4 text-[var(--accent)]" /> : <Square className="w-4 h-4" />}</button>}
     <div className="flex-1 min-w-0">
-      <button type="button" className="text-left w-full min-w-0" onClick={batchMode ? onSelect : onOpen}>
+      <button data-ui-action="secondary" type="button" className="text-left w-full min-w-0" onClick={batchMode ? onSelect : onOpen}>
         <span className="block truncate text-xs font-bold" title={title}>{title}</span>
         <span className="block truncate text-[10px] text-[var(--dim)] mt-1" title={summary}>{summary}</span>
       </button>

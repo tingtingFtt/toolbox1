@@ -82,7 +82,7 @@ export const ViewModeDropdown: React.FC<ViewModeDropdownProps> = ({
 
   return (
     <div ref={containerRef} className={`relative z-10 ${className}`}>
-      <BaseButton
+      <BaseButton variant="ghost"
         type="button"
         size="sm"
         onClick={toggleDropdown}
@@ -104,7 +104,7 @@ export const ViewModeDropdown: React.FC<ViewModeDropdownProps> = ({
         createPortal(
           <>
             <div className="fixed inset-0 z-[850]" onClick={() => setIsOpen(false)} />
-            <div
+            <div data-design-id="viewmodedropdown-surface-0" data-ui-surface="popover" data-appearance-portal="true"
               style={popStyle}
               className="dropdown-panel modal-card bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl p-1.5 animate-in fade-in zoom-in-95"
             >

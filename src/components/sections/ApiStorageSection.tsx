@@ -172,7 +172,7 @@ export const ApiStorageSection = (props: any) => {
                       className="h-[30px] px-2.5 rounded-lg bg-transparent border-0 border-b border-b-zinc-200 dark:border-b-zinc-800 hover:border-b-[var(--line-focus)] text-[var(--text-serif,#3f3f46)] dark:text-zinc-300 hover:text-[var(--accent)] hover:bg-black/5 dark:hover:bg-white/10 text-[10px] font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer active:bg-black/10 dark:active:bg-white/15"
                     />
 
-                    <button
+                    <button data-ui-action="primary"
               type="button"
               onClick={() => {
                 setApiBatchMode(!apiBatchMode);

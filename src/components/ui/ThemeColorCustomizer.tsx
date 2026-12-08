@@ -1,3 +1,4 @@
+import { ThemeTargetCoverage } from '../appearance/ThemeTargetCoverage';
 import { useDraftHistory } from "../../hooks/useDraftHistory";
 import { ThemeImportReview } from "../appearance/ThemeImportReview";
 import type { ComponentStyles } from "../../utils/appearanceStyles";
@@ -666,6 +667,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
           }}
         />
       )}
+      <ThemeTargetCoverage />
       <label className="flex items-center gap-2 text-xs">
         <input
           type="checkbox"
@@ -839,7 +841,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
             <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
               毛玻璃深浅模式微调：
             </span>
-            <BaseButton
+            <BaseButton variant="primary"
               type="button"
               onClick={() => {
                 const next = theme === "light" ? "dark" : "light";
@@ -922,7 +924,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
             </BaseButton>
 
             {/* Start Fresh Custom Draft */}
-            <BaseButton
+            <BaseButton variant="primary"
               type="button"
               onClick={handleStartFreshDraft}
               className="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-900 dark:text-amber-200 text-xs font-bold transition-colors shadow-xs cursor-pointer"
@@ -1016,7 +1018,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
                         >
                           <Download className="w-3.5 h-3.5" />
                         </BaseButton>
-                        <BaseButton
+                        <BaseButton variant="danger"
                           type="button"
                           onClick={(e) =>
                             handleDeleteCustomPalette(
@@ -1071,7 +1073,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
             className="flex items-center gap-2 w-full md:w-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <BaseButton
+            <BaseButton variant="primary"
               type="button"
               onClick={() => setIsWorkbenchOpen(!isWorkbenchOpen)}
               className="w-full md:w-auto justify-center px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-200 text-xs font-bold transition-colors shadow-xs cursor-pointer flex items-center gap-1.5"
@@ -1210,7 +1212,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
                     <span>从图片提取</span>
                   </BaseButton>
 
-                  <BaseButton
+                  <BaseButton variant="primary"
                     type="button"
                     onClick={handleGenerateRandomPalette}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-900 dark:text-amber-200 text-xs font-bold transition-colors shadow-xs cursor-pointer"
@@ -1302,7 +1304,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
 
                     {/* Tablet & Desktop Horizontal Tab Pill List */}
                     <div className="hidden sm:flex items-center gap-1 p-1 bg-zinc-100 dark:bg-zinc-800/80 rounded-xl border border-zinc-200 dark:border-zinc-700/60 overflow-x-auto">
-                      <BaseButton
+                      <BaseButton variant="primary"
                         type="button"
                         onClick={() => setActiveTab("bg")}
                         className={`flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
@@ -1315,7 +1317,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
                         <span>大背景与渐变渲染度</span>
                       </BaseButton>
 
-                      <BaseButton
+                      <BaseButton variant="primary"
                         type="button"
                         onClick={() => setActiveTab("buttons")}
                         className={`flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
@@ -1328,7 +1330,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
                         <span>按键与透明度调色</span>
                       </BaseButton>
 
-                      <BaseButton
+                      <BaseButton variant="primary"
                         type="button"
                         onClick={() => setActiveTab("header")}
                         className={`flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
@@ -1341,7 +1343,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
                         <span>顶栏与侧边栏</span>
                       </BaseButton>
 
-                      <BaseButton
+                      <BaseButton variant="primary"
                         type="button"
                         onClick={() => setActiveTab("cards")}
                         className={`flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
@@ -1354,7 +1356,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
                         <span>卡片与区块</span>
                       </BaseButton>
 
-                      <BaseButton
+                      <BaseButton variant="primary"
                         type="button"
                         onClick={() => setActiveTab("core")}
                         className={`flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
@@ -1367,7 +1369,7 @@ export const ThemeColorCustomizer: React.FC<ThemeColorCustomizerProps> = ({
                         <span>核心文字与状态</span>
                       </BaseButton>
 
-                      <BaseButton
+                      <BaseButton variant="primary"
                         type="button"
                         onClick={() => setActiveTab("inspect")}
                         className={`flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${

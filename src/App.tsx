@@ -4849,7 +4849,7 @@ export default function App() {
           <div className="w-10 h-10 border-4 border-blue-200 dark:border-blue-900 border-t-blue-600 dark:border-t-blue-500 rounded-full animate-spin"></div>
           <div className="text-sm font-semibold tracking-wide">{storageLoadError || '正在从缓存读取数据…'}</div>
           <div className="text-[10px] text-zinc-500">{storageLoadError ? '已有数据保留，请重试读取或从备份恢复。' : '请稍候，首次加载或数据量较大时可能需要几秒钟'}</div>
-          {storageLoadError && <button className="px-4 py-2 border" onClick={() => location.reload()}>重新读取</button>}
+          {storageLoadError && <button data-ui-action="secondary" className="px-4 py-2 border" onClick={() => location.reload()}>重新读取</button>}
         </div>
       </div>
     )}
@@ -4862,9 +4862,9 @@ export default function App() {
     >
       {storageSaveError && <div role="alert" aria-label="资料保存提醒" className="shrink-0 border-b border-amber-300 bg-amber-50 text-amber-950 dark:bg-amber-950 dark:text-amber-100 px-3 py-2 text-xs flex flex-wrap items-center gap-2">
         <span className="flex-1 min-w-0">{storageSaveError}</span>
-        <button className="underline" onClick={handleExportFullBackup}>导出当前资料</button>
-        <button className="underline" onClick={() => setAppData(previous => ({ ...previous }))}>重试保存</button>
-        <button className="underline" onClick={() => { if (confirm('重新读取会放弃当前未保存的修改。请先导出需要保留的资料，确定继续？')) location.reload(); }}>重新读取</button>
+        <button data-ui-action="secondary" className="underline" onClick={handleExportFullBackup}>导出当前资料</button>
+        <button data-ui-action="secondary" className="underline" onClick={() => setAppData(previous => ({ ...previous }))}>重试保存</button>
+        <button data-ui-action="secondary" className="underline" onClick={() => { if (confirm('重新读取会放弃当前未保存的修改。请先导出需要保留的资料，确定继续？')) location.reload(); }}>重新读取</button>
       </div>}
       {/* App Shell Container */}
       <div className="flex flex-1 overflow-hidden relative w-full h-full">
@@ -5400,7 +5400,7 @@ export default function App() {
               >
                 取消
               </BaseButton>
-              <BaseButton
+              <BaseButton variant="primary"
                 onClick={commitJsonWorldBookImport}
                 className="px-5 py-2 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-sm font-bold shadow-sm hover:opacity-90 flex items-center gap-1.5 transition-colors"
               >
@@ -5545,7 +5545,7 @@ export default function App() {
         if (!await saveAppData(snapshot, true)) throw new Error('导入数据保存失败，请释放空间并保留本页面');
         flushSync(() => setAppData(previous => { if (previous !== snapshot) return previous; appDataDirtyRef.current = false; return loadAppData(); }));
       }} appData={appData} updateAppData={updateAppData} showToast={showToast} />
-      {(detailLoading || detailLoadError) && <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40"><div className="bg-[var(--modal-solid-bg)] p-6 max-w-md w-[calc(100%-2rem)]"><p>{detailLoading ? '正在读取完整卡片数据…' : detailLoadError}</p><button className="mt-4 underline" onClick={() => setDetailCardId(null)}>关闭</button></div></div>}
+      {(detailLoading || detailLoadError) && <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40"><div className="bg-[var(--modal-solid-bg)] p-6 max-w-md w-[calc(100%-2rem)]"><p>{detailLoading ? '正在读取完整卡片数据…' : detailLoadError}</p><button data-ui-action="secondary" className="mt-4 underline" onClick={() => setDetailCardId(null)}>关闭</button></div></div>}
       <GlobalModals {...appModalProps} />
     </div>
     </TavernImportContext.Provider>

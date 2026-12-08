@@ -330,7 +330,7 @@ export const NormalCardsSection = (props: any) => {
         {/* ══════ NPC 配角与普通角色卡按键切换 (独立于分组和标签，同一套界面样式) ══════ */}
         <div className="flex items-center justify-between p-1 bg-zinc-100 dark:bg-zinc-800/80 rounded-lg border border-zinc-200 dark:border-zinc-700/60">
           <div className="flex items-center gap-1 w-full sm:w-auto">
-            <button
+            <button data-ui-action="primary"
               type="button"
               onClick={() => setNormalCardRoleTab && setNormalCardRoleTab('main')}
               className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -348,7 +348,7 @@ export const NormalCardsSection = (props: any) => {
               </span>
             </button>
 
-            <button
+            <button data-ui-action="primary"
               type="button"
               onClick={() => setNormalCardRoleTab && setNormalCardRoleTab('npc')}
               className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -405,7 +405,7 @@ export const NormalCardsSection = (props: any) => {
 
             <ViewModeDropdown viewMode={normalCardViewMode} setViewMode={setNormalCardViewMode} />
 
-            <button
+            <button data-ui-action="primary"
               type="button"
               onClick={() => {
                 setNormalCardBatchMode((prev: boolean) => {
@@ -590,7 +590,7 @@ export const NormalCardsSection = (props: any) => {
                     </div>
                   ) : (
                     <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-                      <button
+                      <button data-ui-action="secondary"
                         type="button"
                         onClick={() => setEditingNormalCard(item)}
                         className="flex items-center justify-center gap-1 px-2 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-medium rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer leading-tight"
@@ -599,7 +599,7 @@ export const NormalCardsSection = (props: any) => {
                         <Edit3 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[var(--accent,#607E95)]" />
                         <span>详情/修改</span>
                       </button>
-                      <button
+                      <button data-ui-action="danger"
                         type="button"
                         onClick={() => handleDeleteSingleNormalCard(item.id, item.fileName || item.charName || '未命名角色卡')}
                         className="flex items-center justify-center gap-1 px-2 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-medium rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-rose-200/60 dark:border-rose-800/40 transition-colors cursor-pointer leading-tight"

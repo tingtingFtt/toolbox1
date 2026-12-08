@@ -23,7 +23,7 @@ export const ButtonsInputsCustomizer: React.FC<ButtonsInputsCustomizerProps> = (
       <div className="p-3 sm:p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-700/60 space-y-2.5">
         <div className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
           <MousePointerClick className="w-3.5 h-3.5 text-amber-500" />
-          强调主按钮设置 (.btn-primary)
+          强调主按钮设置 （主要按钮）
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -62,7 +62,7 @@ export const ButtonsInputsCustomizer: React.FC<ButtonsInputsCustomizerProps> = (
       <div className="p-3 sm:p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-700/60 space-y-2.5">
         <div className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
           <MousePointerClick className="w-3.5 h-3.5 text-zinc-500" />
-          次级与普通按钮设置 (.btn-secondary)
+          次级与普通按钮设置 （普通按钮）
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -104,7 +104,7 @@ export const ButtonsInputsCustomizer: React.FC<ButtonsInputsCustomizerProps> = (
       <div className="p-3 sm:p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-700/60 space-y-2.5">
         <div className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
-          危险与删除按钮 (.btn-danger)
+          危险与删除按钮 （危险按钮）
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">

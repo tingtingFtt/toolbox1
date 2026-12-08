@@ -220,7 +220,7 @@ export function PresetDetailModal({
         {preview && (
           <div className="px-4 py-2 text-xs bg-[var(--btn-primary-bg)] border-b border-[var(--line)] flex flex-wrap items-center gap-2">
             <Eye className="w-3.5 h-3.5" /> 正在预览 {preview.versionLabel}
-            <button className={buttonClass} onClick={() => setPreview(null)}>
+            <button data-ui-action="secondary" className={buttonClass} onClick={() => setPreview(null)}>
               退出预览
             </button>
           </div>
@@ -229,7 +229,7 @@ export function PresetDetailModal({
           designPrefix="preset-detail" titleId="preset-detail-title" title={shown.name}
           version={preview?.versionLabel || draft.activeVersionLabel || 'v1'} badge={shown.category || '默认'}
           onClose={onClose}
-          actions={<button type="button" title="导出预设 JSON" aria-label="导出预设 JSON" className={detailIconButtonClass} onClick={() => {
+          actions={<button data-ui-action="secondary" type="button" title="导出预设 JSON" aria-label="导出预设 JSON" className={detailIconButtonClass} onClick={() => {
             const payload = preview ? json : parseJson();
             if (!payload) { setTab('json'); return; }
             triggerFileDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), `${shown.name}.json`);
@@ -333,7 +333,7 @@ export function PresetDetailModal({
                   onChange={(e) => setPromptSearch(e.target.value)}
                 />
                 {!preview && (
-                  <button className={`${buttonClass} shrink-0`} onClick={addPrompt}>
+                  <button data-ui-action="secondary" className={`${buttonClass} shrink-0`} onClick={addPrompt}>
                     <Plus className="w-3 h-3" />
                     新增
                   </button>
@@ -374,7 +374,7 @@ export function PresetDetailModal({
                         />
                         启用
                       </label>
-                      <button
+                      <button data-ui-action="danger"
                         title="删除提示词"
                         aria-label="删除提示词"
                         className={buttonClass}
@@ -442,7 +442,7 @@ export function PresetDetailModal({
                       </span>
                       {!preview &&
                         ([-1, 1] as const).map((direction) => (
-                          <button
+                          <button data-ui-action="secondary"
                             key={direction}
                             title={direction < 0 ? '上移' : '下移'}
                             aria-label={direction < 0 ? '上移' : '下移'}
@@ -498,7 +498,7 @@ export function PresetDetailModal({
                       </p>
                     </div>
                     {!preview && (
-                      <button
+                      <button data-ui-action="secondary"
                         className={`${buttonClass} shrink-0`}
                         onClick={() =>
                           openResource(tab === 'regex' ? 'regex' : 'script', resource.key)
@@ -581,7 +581,7 @@ export function PresetDetailModal({
                       {version.changeSummary || '历史版本'}
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      <button
+                      <button data-ui-action="secondary"
                         className={buttonClass}
                         onClick={() => {
                           setPreview(version);
@@ -591,11 +591,11 @@ export function PresetDetailModal({
                         <Eye className="w-3 h-3" />
                         预览版本
                       </button>
-                      <button className={buttonClass} onClick={() => onRestore(version)}>
+                      <button data-ui-action="secondary" className={buttonClass} onClick={() => onRestore(version)}>
                         <RefreshCw className="w-3 h-3" />
                         恢复此版本
                       </button>
-                      <button
+                      <button data-ui-action="secondary"
                         className={buttonClass}
                         onClick={() =>
                           triggerFileDownload(

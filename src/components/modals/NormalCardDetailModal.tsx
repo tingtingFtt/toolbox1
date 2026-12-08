@@ -788,7 +788,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                         </div>
                       )}
                       <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
-                        <button
+                        <button data-ui-action="secondary"
                           type="button"
                           onClick={() => coverInputRef.current?.click()}
                           className="px-3 py-1.5 rounded-lg bg-white text-zinc-900 text-xs font-bold hover:bg-zinc-100 shadow-md"
@@ -796,7 +796,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                           更换封面
                         </button>
                         {card.coverImage && (
-                          <button
+                          <button data-ui-action="secondary"
                             type="button"
                             onClick={() => updateCardState((prev) => ({ ...prev, coverImage: null }))}
                             className="px-3 py-1 rounded-lg bg-rose-600 text-white text-[11px] hover:bg-rose-700"
@@ -820,7 +820,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                         <span className="text-[10px] text-zinc-500">主角卡与 NPC 配角在列表中支持独立切换与管理</span>
                       </div>
                       <div className="flex items-center p-1 bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 w-full sm:w-auto">
-                        <button
+                        <button data-ui-action="secondary"
                           type="button"
                           onClick={() => updateCardState((prev) => ({ ...prev, isNpc: false, cardRole: 'main' }))}
                           className={`flex-1 sm:flex-initial px-3 py-1.5 !text-[13px] !leading-relaxed font-bold rounded-md transition-all whitespace-nowrap ${
@@ -831,7 +831,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                         >
                           主角色卡
                         </button>
-                        <button
+                        <button data-ui-action="primary"
                           type="button"
                           onClick={() => updateCardState((prev) => ({ ...prev, isNpc: true, cardRole: 'npc' }))}
                           className={`flex-1 sm:flex-initial px-3 py-1.5 !text-[13px] !leading-relaxed font-bold rounded-md transition-all whitespace-nowrap ${
@@ -976,7 +976,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                         {/* 按键放在小字下面，按键缩小 */}
                         <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
                           {!card.isNpc && card.cardRole !== 'npc' && (
-                            <button
+                            <button data-ui-action="primary"
                               type="button"
                               onClick={() => setShowGenerateNpcModal(true)}
                               className="px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-md flex items-center gap-1 transition-all shadow-xs whitespace-nowrap h-6"
@@ -985,7 +985,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                               <span>✨ 批量生成 NPC</span>
                             </button>
                           )}
-                          <button
+                          <button data-ui-action="secondary"
                             type="button"
                             onClick={() => setIsAddingNpc(!isAddingNpc)}
                             className="px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/80 hover:bg-purple-100 border border-purple-200 dark:border-purple-800 rounded-md flex items-center gap-1 transition-all whitespace-nowrap h-6"
@@ -1036,7 +1036,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                           <div className="flex items-center justify-between pt-1 flex-wrap gap-1.5">
                             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                               {['专属AI', '管家', '随从', '死党', '宿敌', '下属', '暗卫'].map((tag) => (
-                                <button
+                                <button data-ui-action="secondary"
                                   key={tag}
                                   type="button"
                                   onClick={() => setNpcRelationType(tag)}
@@ -1106,7 +1106,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
 
                                 <div className="flex items-center gap-1 flex-shrink-0">
                                   {target && (
-                                    <button
+                                    <button data-ui-action="secondary"
                                       type="button"
                                       onClick={() => handleOpenLinkedCard(target.id)}
                                       className="p-1 text-zinc-400 hover:text-blue-600 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
@@ -1115,7 +1115,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                                       <ExternalLink className="w-3 h-3" />
                                     </button>
                                   )}
-                                  <button
+                                  <button data-ui-action="danger"
                                     type="button"
                                     onClick={() => handleRemoveNpcAssociation(assoc.targetCardId)}
                                     className="p-1 text-zinc-400 hover:text-rose-500 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
@@ -1161,7 +1161,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                   <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap w-full sm:w-auto overflow-x-auto no-scrollbar">
                     {/* Mode switch: Read vs Edit */}
                     <div className="flex items-center p-0.5 bg-zinc-200 dark:bg-zinc-800 rounded-md">
-                      <button
+                      <button data-ui-action="primary"
                         type="button"
                         onClick={() => setDocViewMode('read')}
                         className={`px-2 py-0.5 text-[10px] font-semibold rounded h-5.5 sm:h-6 flex items-center transition-all ${
@@ -1170,7 +1170,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                       >
                         阅读排版
                       </button>
-                      <button
+                      <button data-ui-action="primary"
                         type="button"
                         onClick={() => setDocViewMode('edit')}
                         className={`px-2 py-0.5 text-[10px] font-semibold rounded h-5.5 sm:h-6 flex items-center transition-all ${
@@ -1413,7 +1413,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                               </span>
                             )}
                           </div>
-                          <button
+                          <button data-ui-action="danger"
                             type="button"
                             onClick={() => handleRemoveFamilyRelation(idx)}
                             className="text-zinc-400 hover:text-rose-500 p-1"
@@ -1434,7 +1434,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                       <Users className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                       {!card.isNpc && card.cardRole !== 'npc' ? '已绑定的 NPC 配角' : '所属主人设 / 关联角色'} ({linkedNpcAssocs.length})
                     </h3>
-                    <button
+                    <button data-ui-action="secondary"
                       type="button"
                       onClick={() => setTavernTab('details')}
                       className="text-[10px] text-purple-600 dark:text-purple-400 hover:underline"
@@ -1468,7 +1468,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                               )}
                             </div>
                             {target && (
-                              <button
+                              <button data-ui-action="secondary"
                                 type="button"
                                 onClick={() => handleOpenLinkedCard(target.id)}
                                 className="text-zinc-400 hover:text-blue-600 p-1"
@@ -1552,7 +1552,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                           <div className="font-mono !text-[13px] !leading-relaxed text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap flex-1">
                             {greet}
                           </div>
-                          <button
+                          <button data-ui-action="danger"
                             type="button"
                             onClick={() => {
                               updateCardState((prev) => ({
@@ -1816,7 +1816,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                             </span>
                             {assoc.note && <span className="!text-[13px] !leading-relaxed text-zinc-500">{assoc.note}</span>}
                           </div>
-                          <button
+                          <button data-ui-action="danger"
                             type="button"
                             onClick={() => {
                               updateCardState((prev) => ({
@@ -1869,7 +1869,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                         >
                           <BookOpen className="w-3 h-3" />
                           {wb}
-                          <button
+                          <button data-ui-action="secondary"
                             type="button"
                             onClick={() => {
                               updateCardState((prev) => ({
@@ -1922,7 +1922,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                         >
                           <Film className="w-3 h-3" />
                           {story}
-                          <button
+                          <button data-ui-action="secondary"
                             type="button"
                             onClick={() => {
                               updateCardState((prev) => ({
@@ -1973,7 +1973,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                       onClick={() => setShowExportDropdown(false)}
                     />
                     <div className="absolute right-0 bottom-full mb-1.5 w-52 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-xl z-50 p-1 space-y-0.5 text-left animate-in fade-in zoom-in-95">
-                      <button
+                      <button data-ui-action="secondary"
                         type="button"
                         onClick={handleExportJson}
                         className="w-full px-2.5 py-1.5 text-[10px] sm:text-xs rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 flex items-center justify-between text-left transition-colors"
@@ -1984,7 +1984,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                         </span>
                         <span className="text-[9px] text-zinc-400 font-mono">V2规范</span>
                       </button>
-                      <button
+                      <button data-ui-action="secondary"
                         type="button"
                         onClick={handleExportPng}
                         className="w-full px-2.5 py-1.5 text-[10px] sm:text-xs rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 flex items-center justify-between text-left transition-colors"
@@ -1995,7 +1995,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                         </span>
                         <span className="text-[9px] text-zinc-400 font-mono">内嵌卡图</span>
                       </button>
-                      <button
+                      <button data-ui-action="secondary"
                         type="button"
                         onClick={() => handleExportDoc('doc')}
                         className="w-full px-2.5 py-1.5 text-[10px] sm:text-xs rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 flex items-center justify-between text-left transition-colors"
@@ -2006,7 +2006,7 @@ export const NormalCardDetailModal: React.FC<NormalCardDetailModalProps> = ({
                         </span>
                         <span className="text-[9px] text-zinc-400 font-mono">人设档案</span>
                       </button>
-                      <button
+                      <button data-ui-action="secondary"
                         type="button"
                         onClick={() => handleExportDoc('txt')}
                         className="w-full px-2.5 py-1.5 text-[10px] sm:text-xs rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 flex items-center justify-between text-left transition-colors"

@@ -5,7 +5,7 @@
 :root[data-theme],
 body[data-theme] {
   --color-zinc-50: var(--bg-paper);
-  --color-zinc-100: var(--input-bg);
+  --color-zinc-100: var(--bg-muted, var(--bg-paper));
   --color-zinc-200: var(--line);
   --color-zinc-300: var(--line-focus);
   --color-zinc-400: var(--faint);
@@ -394,7 +394,7 @@ div[aria-label="关闭遮罩"] {
   background-color: #18181b !important;
 }
 
-:root.theme-flat .file-detail-modal input,
+:root.theme-flat .file-detail-modal input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 :root.theme-flat .file-detail-modal textarea,
 :root.theme-flat .file-detail-modal select {
   background-color: var(--input-bg, rgba(226, 208, 188, 0.25)) !important;
@@ -402,7 +402,7 @@ div[aria-label="关闭遮罩"] {
   color: var(--text, #2b3540) !important;
 }
 
-:root.theme-flat.dark .file-detail-modal input,
+:root.theme-flat.dark .file-detail-modal input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 :root.theme-flat.dark .file-detail-modal textarea,
 :root.theme-flat.dark .file-detail-modal select {
   background-color: #27272a !important;
@@ -428,17 +428,17 @@ div[aria-label="关闭遮罩"] {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
-:root.theme-flat .modal-panel input,
+:root.theme-flat .modal-panel input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 :root.theme-flat .modal-panel textarea,
-:root.theme-flat .dropdown-panel input {
+:root.theme-flat .dropdown-panel input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])) {
   background-color: var(--input-bg, #f4f4f5) !important;
   border: 1px solid var(--line, #e4e4e7) !important;
   border-radius: 0 !important;
 }
 
-:root.theme-flat.dark .modal-panel input,
+:root.theme-flat.dark .modal-panel input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 :root.theme-flat.dark .modal-panel textarea,
-:root.theme-flat.dark .dropdown-panel input {
+:root.theme-flat.dark .dropdown-panel input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])) {
   background-color: #27272a !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #f4f4f5 !important;
@@ -454,7 +454,7 @@ div[aria-label="关闭遮罩"] {
 }
 
 /* 输入框、文本框、选择框：三边相通，聚焦/选中时背景加深 */
-:root.theme-flat input, 
+:root.theme-flat input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 :root.theme-flat textarea, 
 :root.theme-flat select {
   background-color: var(--input-bg) !important;
@@ -669,11 +669,11 @@ div[aria-label="关闭遮罩"] {
 .toolbar-text,
 .mgmt-toolbar-text,
 [data-design-id*="toolbar"],
-[data-design-id*="toolbar"] input,
+[data-design-id*="toolbar"] input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 [data-design-id*="toolbar"] span,
-[data-design-id*="search"] input,
-.search-bar input,
-.search-input-box input,
+[data-design-id*="search"] input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
+.search-bar input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
+.search-input-box input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 .toolbar-filter-btn,
 .tag-filter-btn,
 .custom-select-trigger,
@@ -887,10 +887,10 @@ div[aria-label="关闭遮罩"] {
 
 .group-tag-manager-modal .tab-nav-bar button,
 .group-tag-manager-modal button,
-.group-tag-manager-modal input,
+.group-tag-manager-modal input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 .group-tag-manager-modal label,
 [data-design-id="group-tag-manager-modal"] button,
-[data-design-id="group-tag-manager-modal"] input,
+[data-design-id="group-tag-manager-modal"] input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 [data-design-id="group-tag-manager-modal"] label {
   font-size: 11px !important;
 }
@@ -957,6 +957,7 @@ div[aria-label="关闭遮罩"] {
 /* 5. 按钮与徽章系统 */
 .btn-primary-cta,
 button[data-variant="primary"],
+button[data-ui-action="primary"]:not([data-variant]),
 .base-button-primary,
 button.btn-primary,
 .home-gacha-btn,
@@ -973,8 +974,11 @@ button.primary-action-btn {
 
 .btn-secondary-action,
 button[data-variant="secondary"],
+button[data-ui-action="secondary"]:not([data-variant]),
 button[data-variant="outline"],
+button[data-ui-action="outline"]:not([data-variant]),
 button[data-variant="ghost"],
+button[data-ui-action="ghost"]:not([data-variant]),
 .base-button-secondary,
 .base-button-outline,
 .base-button-ghost,
@@ -999,6 +1003,7 @@ button.card-action-btn,
 
 .btn-danger-action,
 button[data-variant="danger"],
+button[data-ui-action="danger"]:not([data-variant]),
 .base-button-danger,
 button[data-design-id*="delete"],
 button.btn-danger,
@@ -1356,13 +1361,13 @@ html.dark:not(.theme-flat) .file-detail-modal .tab-nav-bar {
 }
 
 /* 详情页内卡片、输入框、文本跟随主题色系 */
-.file-detail-modal input,
+.file-detail-modal input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 .file-detail-modal textarea,
 .file-detail-modal select,
-:root.theme-flat .file-detail-modal input,
+:root.theme-flat .file-detail-modal input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 :root.theme-flat .file-detail-modal textarea,
 :root.theme-flat .file-detail-modal select,
-[data-theme] .file-detail-modal input,
+[data-theme] .file-detail-modal input:not(:where([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="hidden"])),
 [data-theme] .file-detail-modal textarea,
 [data-theme] .file-detail-modal select {
   background-color: var(--input-bg) !important;
@@ -1795,6 +1800,7 @@ body.dark .sub-block-card {
 
 [data-design-id$="-header-banner"] button.btn-primary,
 [data-design-id$="-header-banner"] button[data-variant="primary"],
+button[data-ui-action="primary"]:not([data-variant]),
 [data-design-id$="-header-banner"] button:first-of-type:not([data-variant="secondary"]):not([data-variant="outline"]),
 .sub-interface-banner button.btn-primary,
 .sub-interface-banner button[data-variant="primary"] {
@@ -1813,7 +1819,9 @@ body.dark .sub-block-card {
 
 [data-design-id$="-header-banner"] button.btn-secondary,
 [data-design-id$="-header-banner"] button[data-variant="secondary"],
+button[data-ui-action="secondary"]:not([data-variant]),
 [data-design-id$="-header-banner"] button[data-variant="outline"],
+button[data-ui-action="outline"]:not([data-variant]),
 .sub-interface-banner button.btn-secondary,
 .sub-interface-banner button[data-variant="secondary"] {
   border-bottom: 1px solid var(--line-focus, #9B8778) !important;

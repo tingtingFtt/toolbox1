@@ -58,6 +58,7 @@ export function Header({
           <header data-design-id="app-header" className="h-14 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 px-2.5 sm:px-4 flex items-center justify-between flex-shrink-0 z-30 gap-1 sm:gap-3 min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-shrink overflow-hidden">
               <BaseButton
+                variant="ghost"
                 designId="header-menu-btn"
                 onClick={() => setSidebarOpen((prev: boolean) => !prev)}
                 className="p-1.5 sm:p-2 text-zinc-600 dark:text-zinc-300 hover:text-[var(--accent,#486175)] transition-colors flex-shrink-0 cursor-pointer bg-transparent border-none"
@@ -74,6 +75,7 @@ export function Header({
                 <div className="flex items-center gap-0.5 sm:gap-1 ml-1 flex-shrink-0">
                   {/* 主页统一导入入口 */}
                   <BaseButton
+                variant="ghost"
                     designId="header-import-all-btn"
                     type="button"
                     onClick={() => tavernImport?.openCenter()}
@@ -87,6 +89,7 @@ export function Header({
 
                   {/* 数据导出中心 */}
                   <BaseButton
+                variant="ghost"
                     designId="header-export-all-btn"
                     type="button"
                     onClick={() => {
@@ -103,9 +106,9 @@ export function Header({
             </div>
 
             <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
-              {currentPage !== 'home' && tavernImport && <button type="button" aria-label="导入中心" title="导入中心：类型识别、单文件重试与删除" onClick={tavernImport.openCenter} className="p-1.5 sm:p-2 flex items-center gap-1 text-xs shrink-0"><Upload className="w-4 h-4" /><span className="hidden md:inline">导入中心</span></button>}
+              {currentPage !== 'home' && tavernImport && <button data-ui-action="secondary" type="button" aria-label="导入中心" title="导入中心：类型识别、单文件重试与删除" onClick={tavernImport.openCenter} className="p-1.5 sm:p-2 flex items-center gap-1 text-xs shrink-0"><Upload className="w-4 h-4" /><span className="hidden md:inline">导入中心</span></button>}
               {/* 命运抽卡按钮 (仅展示图标) */}
-              <button
+              <button data-ui-action="ghost"
                 data-design-id="header-gacha-btn"
                 type="button"
                 onClick={handleDrawRandomCard}
@@ -116,6 +119,7 @@ export function Header({
               </button>
 
               <BaseButton
+                variant="ghost"
                 designId="header-home-btn"
                 onClick={() => {
                   setCurrentPage('home');
@@ -133,6 +137,7 @@ export function Header({
               </BaseButton>
               
               <BaseButton
+                variant="ghost"
                 designId="header-theme-btn"
                 onClick={() => setShowThemeMenu(true)}
                 data-active={showThemeMenu ? "true" : undefined}
@@ -146,6 +151,7 @@ export function Header({
                 <Palette className="w-4 h-4 transition-colors" />
               </BaseButton>
               <BaseButton
+                variant="ghost"
                 designId="header-settings-btn"
                 onClick={() => setCurrentPage("settings")}
                 data-active={currentPage === 'settings' ? "true" : undefined}
