@@ -932,7 +932,7 @@ export function applyCustomPaletteCss(
     targetDocument.body.prepend(bgLayer);
   }
   extraRules.push(`:root:root body {isolation:isolate;background-color:${palette.bgPaper || "#FFFFFF"} !important;background-image:${backgroundType === "gradient" ? backgroundGradient : "none"} !important;background-attachment:fixed;background-size:cover;}
-    #root :is(.app-shell-root,#app-content){background:transparent !important;}`);
+    #root#root, #root :is(#app-root-container,.app-shell-root,#app-content){background:transparent !important;}`);
 
   const getBorderRule = (
     color?: string,
@@ -971,6 +971,14 @@ export function applyCustomPaletteCss(
   safePush("ok", palette.ok, "#15803D");
   safePush("accent-hover", palette.accentHover, "#B45309");
   safePush("bg-paper", palette.bgPaper, "#FFFDF5");
+  // Legacy flat-theme surfaces also paint this variable on #root and panels.
+  // Replace it together with the body background so the built-in theme cannot
+  // cover a custom solid color or the single image layer.
+  safePush(
+    "bg-gradient",
+    backgroundType === "gradient" ? backgroundGradient : "none",
+    "none",
+  );
   safePush("text", palette.text, "#291F18");
   safePush("text-serif", palette.textSerif || palette.text, "#1B140F");
   safePush("dim", palette.dim, "#786558");
