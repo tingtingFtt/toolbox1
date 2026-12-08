@@ -38,15 +38,15 @@ import {Header} from '/src/components/layout/Header.tsx';import {Sidebar} from '
 import {BaseButton} from '/src/components/ui/BaseButton.tsx';import {ActionButton} from '/src/components/ui/ActionButton.tsx';
 import {BaseCard} from '/src/components/ui/BaseCard.tsx';import {BaseInput} from '/src/components/ui/BaseInput.tsx';import {BaseBadge} from '/src/components/ui/BaseBadge.tsx';
 import {CustomSelect} from '/src/components/ui/CustomSelect.tsx';import {DetailPanel} from '/src/components/ui/DetailChrome.tsx';import {LiveThemePreview} from '/src/components/theme/LiveThemePreview.tsx';import {DynamicStyleEngine} from '/src/components/ui/DynamicStyleEngine.tsx';
-import {applyCustomPaletteCss} from '/src/utils/themeCustomizer.ts';import {cloneStyles} from '/src/utils/appearanceStyles.ts';import {THEME_FIELD_TARGETS} from '/src/utils/appearanceTargets.ts';import '/src/index.css';
+import {applyCustomPaletteCss,clearCustomCssOverrides} from '/src/utils/themeCustomizer.ts';import {cloneStyles} from '/src/utils/appearanceStyles.ts';import {THEME_FIELD_TARGETS} from '/src/utils/appearanceTargets.ts';import '/src/index.css';
 document.documentElement.classList.add('theme-flat','mapping-test');const css=document.createElement('style');css.textContent='.mapping-test *{transition:none!important;animation:none!important}';document.head.append(css);
-window.clone=cloneStyles;window.fields=THEME_FIELD_TARGETS;
+document.documentElement.dataset.theme='jinsha';document.body.dataset.theme='jinsha';window.clearTheme=clearCustomCssOverrides;window.clone=cloneStyles;window.fields=THEME_FIELD_TARGETS;
 function App(){const [palette,setPalette]=useState({accent:'#146379',bgPaper:'#fafbfc',text:'#333444',line:'#778899'}),[overrides,setOverrides]=useState({}),[sidebar,setSidebar]=useState(false),[menu,setMenu]=useState(false);window.setPalette=setPalette;window.override=setOverrides;window.palette=palette;useEffect(()=>{applyCustomPaletteCss(palette);window.applied=palette;},[palette]);const noop=()=>{};
 return <><DynamicStyleEngine overrides={overrides}/><div id="app-root-container" className="app-shell-root"><Header currentPage="st-cards" setCurrentPage={noop} setSidebarOpen={setSidebar} setShowThemeMenu={setMenu} showThemeMenu={menu} handleDrawRandomCard={noop}/><Sidebar sidebarOpen={sidebar} setSidebarOpen={setSidebar} currentPage="st-cards" setCurrentPage={noop} importBackupInputRef={{current:null}} setBigDataExportInitialScope={noop} setIsBigDataExportModalOpen={noop}/>
 <section className="flex gap-2 flex-wrap p-4">{['primary','secondary','danger','ghost','outline'].map(kind=><BaseButton key={kind} variant={kind} designId={'mapping-'+kind}>{kind}</BaseButton>)}<BaseButton disabled variant="primary" designId="mapping-disabled">disabled</BaseButton><button data-ui-action="primary" data-design-id="mapping-native">native primary</button><ActionButton action="delete" designId="mapping-action">delete action</ActionButton></section>
 <BaseCard designId="mapping-outer">outer<BaseCard nested designId="mapping-inner">inner</BaseCard></BaseCard><div data-design-id="mapping-decoy" className="bg-white border border-zinc-200">not a card</div>
 <DetailPanel data-design-id="card-detail-modal-panel" style={{height:160}}>detail</DetailPanel><div className="p-4"><BaseInput designId="mapping-input"/><textarea data-design-id="mapping-textarea"/><select data-design-id="mapping-select"><option>native select</option></select><input type="checkbox" data-design-id="mapping-checkbox"/><BaseBadge designId="mapping-badge">badge</BaseBadge><CustomSelect value="a" onChange={noop} options={[{value:'a',label:'映射下拉 A'},{value:'b',label:'映射下拉 B'}]}/></div>
-<LiveThemePreview draft={palette} componentOverrides={overrides}/></div></>;}
+<main id="app-content" className="min-h-screen"><div className="theme-gradient-panel" data-design-id="mapping-gradient-panel">panel</div><div className="custom-gradient-bg" data-design-id="mapping-readonly">read only</div></main><LiveThemePreview draft={palette} componentOverrides={overrides}/></div></>;}
 createRoot(document.getElementById('root')).render(<App/>);window.ready=true;
 `;
 const vite = await createServer({
@@ -251,8 +251,20 @@ try {
     await prop("mapping-input", "borderTopColor"),
     rgb(palette.inputFocus),
   );
-  assert.equal(await page.$eval('[data-ui-control="select"]',el=>getComputedStyle(el).backgroundColor),rgb(palette.inputBg));
-  assert.equal(await page.$eval('[data-ui-control="select"]',el=>getComputedStyle(el).color),rgb(palette.inputText));
+  assert.equal(
+    await page.$eval(
+      '[data-ui-control="select"]',
+      (el) => getComputedStyle(el).backgroundColor,
+    ),
+    rgb(palette.inputBg),
+  );
+  assert.equal(
+    await page.$eval(
+      '[data-ui-control="select"]',
+      (el) => getComputedStyle(el).color,
+    ),
+    rgb(palette.inputText),
+  );
   await page.click('[data-ui-control="select"]');
   await page.waitForSelector('[data-design-id="customselect-surface-0"]');
   assert.equal(
@@ -338,6 +350,73 @@ try {
   assert.equal(await prop("app-header", "borderBottomWidth"), "0px");
   assert.equal(await prop("app-sidebar", "borderTopWidth"), "4px");
   assert.equal(await prop("app-sidebar", "borderTopColor"), rgb(palette.line));
+  // Production paints backgrounds on #root, the app shell and the scrolling page.
+  // Checking only body misses the opaque built-in gradient covering the custom theme.
+  const pageBackgrounds = () =>
+    page.evaluate(() =>
+      ["#root", "#app-root-container", "#app-content"].map((selector) => {
+        const style = getComputedStyle(document.querySelector(selector));
+        return [selector, style.backgroundColor, style.backgroundImage];
+      }),
+    );
+  assert.deepEqual(
+    await pageBackgrounds(),
+    [
+      ["#root", "rgba(0, 0, 0, 0)", "none"],
+      ["#app-root-container", "rgba(0, 0, 0, 0)", "none"],
+      ["#app-content", "rgba(0, 0, 0, 0)", "none"],
+    ],
+    "built-in theme must not cover the custom page background",
+  );
+  assert.equal(await prop("mapping-gradient-panel", "backgroundImage"), "none");
+  assert.equal(await prop("mapping-readonly", "backgroundImage"), "none");
+  await page.evaluate(
+    (p) =>
+      window.setPalette({
+        ...p,
+        bgType: "gradient",
+        bgGradient: "linear-gradient(120deg, #ddffee 0%, #bbddcc 100%)",
+      }),
+    palette,
+  );
+  await page.waitForFunction(() => window.applied.bgType === "gradient");
+  const gradientCss = await page.evaluate(
+    () => getComputedStyle(document.body).backgroundImage,
+  );
+  assert.ok(
+    gradientCss.includes("120deg") &&
+      gradientCss.includes("rgb(221, 255, 238)"),
+  );
+  assert.equal(
+    await prop("mapping-gradient-panel", "backgroundImage"),
+    gradientCss,
+  );
+  assert.equal(await prop("mapping-readonly", "backgroundImage"), gradientCss);
+  await frame.waitForFunction(() =>
+    getComputedStyle(document.body).backgroundImage.includes("120deg"),
+  );
+  assert.equal(
+    await frame.evaluate(() => getComputedStyle(document.body).backgroundImage),
+    gradientCss,
+  );
+  // Switching the built-in style must not restore its background over the active custom theme.
+  for (const theme of ["wulan", "jinsha", "shilu"]) {
+    await page.evaluate((theme) => {
+      document.documentElement.dataset.theme = theme;
+      document.body.dataset.theme = theme;
+    }, theme);
+    assert.equal(
+      await page.evaluate(
+        () => getComputedStyle(document.body).backgroundImage,
+      ),
+      gradientCss,
+    );
+    assert.ok(
+      (await pageBackgrounds()).every(
+        ([, color, image]) => color === "rgba(0, 0, 0, 0)" && image === "none",
+      ),
+    );
+  }
   // An image is painted once: fit, blur and opacity must remain effective.
   await page.evaluate(
     (p) =>
@@ -366,6 +445,21 @@ try {
     await page.evaluate(() => getComputedStyle(document.body).backgroundImage),
     "none",
   );
+  assert.ok(
+    (await pageBackgrounds()).every(
+      ([, color, image]) => color === "rgba(0, 0, 0, 0)" && image === "none",
+    ),
+    "image layer must not be covered by an opaque app root",
+  );
+  assert.equal(await prop("mapping-gradient-panel", "backgroundImage"), "none");
+  // Removing a custom theme restores the built-in gradient without changing saved palettes.
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = "jinsha";
+    document.body.dataset.theme = "jinsha";
+    window.clearTheme();
+  });
+  assert.equal(await page.$("#custom-theme-bg-layer"), null);
+  assert.ok((await pageBackgrounds())[0][2].includes("radial-gradient"));
   assert.deepEqual(errors, []);
   console.log(
     "PASS complete appearance target contract: declared native roles; real Header/Sidebar parity; every surface, primary/secondary/danger background/text/border/hover; disabled, inputs/focus, badges, body portals, legacy IDs, local override priority, independent border sides/width and image fit/opacity/blur.",
